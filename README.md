@@ -65,7 +65,7 @@ python tests.py    # solo la suite de tests
 <!-- Reemplazar con la medición de tu máquina: python main.py, paso 7 -->
 | Ticks | Tiempo | Velocidad |
 |---|---|---|
-| ~1.000.000 | 0.164 s | ~6.1M ticks/s |
+| ~1.000.000 | 0.494 s | ~2.0M ticks/s |
 
 La meta se cumple con un margen de unas 30 veces. El pipeline usa una sola pasada de `groupby().resample().agg()`; una primera versión con siete pasadas separadas era 3 veces más lenta.
 
