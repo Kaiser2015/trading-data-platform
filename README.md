@@ -1,0 +1,127 @@
+# Trading Data Analysis Platform
+
+Plataforma en Python que convierte tick data en velas OHLCV, calcula indicadores multi-activo sin información del futuro, ejecuta un backtest vectorizado, lo concilia contra un motor de portafolio orientado a eventos y verifica todo con una suite de 28 tests.
+
+Proyecto final del Mes 1 de un plan de estudio de 15 meses en trading algorítmico con machine learning, basado en validación rigurosa y evidencia.
+
+---
+
+## Qué hace
+
+```mermaid
+flowchart LR
+    A[Ticks] --> B[OHLCV 5min y 1h]
+    B --> C[Indicadores]
+    C --> D[Contexto 1h]
+    D --> E[Señales]
+    E --> F[Backtest vectorizado]
+    F --> G[Portafolio OOP]
+    F --> H[Reporte]
+    G --> I[Conciliación]
+    F --> I
+```
+
+1. **Ingesta:** 1M de ticks (timestamp, precio, cantidad, lado del agresor) se convierten a velas OHLCV con `n_trades` y **delta** (volumen comprador menos vendedor).
+2. **Indicadores por activo:** retorno, SMA20, EMA20, ATR14, VWAP anclado por día y z-score de volumen.
+3. **Contexto multi-timeframe:** cada vela de 5 min recibe los indicadores de la última vela de 1h ya cerrada.
+4. **Estrategia y backtest:** señal de confluencia (precio vs VWAP + pendiente de la SMA20) con métricas por activo.
+5. **Portafolio orientado a eventos:** las señales se convierten en fills que actualizan posiciones, precio promedio y P&L.
+6. **Conciliación:** el P&L del portafolio y el del backtest, calculados por caminos independientes, deben coincidir.
+7. **Reporte:** resumen por activo, correlación de retornos, estimación de costos y veredicto frente a buy & hold.
+
+---
+
+## Arquitectura
+
+| Módulo | Responsabilidad |
+|---|---|
+| `data_engine.py` | Generación de ticks, ticks → OHLCV con delta, optimización de dtypes, Parquet y benchmark |
+| `modelos.py` | `Instrumento`, `Posicion` y `Portafolio`: contabilidad fill a fill, long y short |
+| `analytics.py` | Indicadores multi-activo y contexto multi-timeframe sin lookahead |
+| `estrategia.py` | Generación de señales y backtest vectorizado con métricas por activo |
+| `reporte.py` | Tabla resumen, matriz de correlación y veredicto |
+| `tests.py` | 28 tests: casos a mano, invariantes y perturbación |
+| `main.py` | Orquesta el pipeline completo |
+
+---
+
+## Cómo correrlo
+
+Requiere Python 3.10 o superior.
+
+```bash
+pip install numpy pandas pyarrow
+
+python main.py     # pipeline completo: datos, backtest, portafolio, reporte, tests y benchmark
+python tests.py    # solo la suite de tests
+```
+
+---
+
+## Resultados
+
+### Benchmark (checkpoint del Mes 1: 1M de ticks → OHLCV en menos de 5 s)
+
+<!-- Reemplazar con la medición de tu máquina: python main.py, paso 7 -->
+| Ticks | Tiempo | Velocidad |
+|---|---|---|
+| ~1.000.000 | 0.164 s | ~6.1M ticks/s |
+
+La meta se cumple con un margen de unas 30 veces. El pipeline usa una sola pasada de `groupby().resample().agg()`; una primera versión con siete pasadas separadas era 3 veces más lenta.
+
+### Tests
+
+**28/28 pasan.** La suite se validó corriéndola contra versiones anteriores del código con bugs conocidos: los detectó todos.
+
+### Backtest (datos sintéticos, velas de 5 min, sin costos)
+
+| | BTC | ETH | SOL |
+|---|---|---|---|
+| Retorno estrategia | +1.97% | −8.26% | −2.70% |
+| Retorno buy & hold | −16.38% | −6.48% | +22.11% |
+| Max drawdown estrategia | −11.48% | −25.35% | −19.59% |
+| Max drawdown buy & hold | −17.71% | −17.06% | −19.70% |
+| Cambios de posición | 29 | 45 | 38 |
+| Win rate (velas en mercado) | 50.51% | 48.39% | 45.74% |
+| Retorno tras costos aprox. (0.10% por unidad) | −1.13% | −12.76% | −6.80% |
+
+**Conclusión:** la estrategia supera al buy & hold en 1 de 3 activos, y rota demasiado (un cambio cada 6 a 10 velas): los costos estimados la hunden en los tres. Como los datos son un random walk sin tendencia, la ventaja esperada de cualquier estrategia es cero, así que el resultado de BTC se considera ruido. Esto es un resultado válido, no un fracaso: el objetivo del proyecto es que el proceso de evaluación sea correcto.
+
+### Conciliación OOP vs vectorizado
+
+| | P&L portafolio OOP | P&L backtest vectorizado |
+|---|---|---|
+| BTC | 799.83 | 799.83 |
+| ETH | −191.70 | −191.70 |
+| SOL | −0.08 | −0.08 |
+
+Dos implementaciones independientes de la misma estrategia (1 unidad por señal) coinciden al centavo.
+
+---
+
+## Decisiones de diseño
+
+- **Sin lookahead, verificado por tests.** Las señales se ejecutan al close que las genera y la posición rinde desde la vela siguiente (`shift(1)` por activo). Los tests alteran los datos del futuro y exigen que nada del pasado cambie.
+- **Contexto multi-timeframe sin velas en curso.** Las velas se etiquetan por su inicio (la de 1h "10:00" cierra a las 11:00), así que las columnas superiores se desplazan una vela antes del `merge_asof`.
+- **Z-score de volumen con ventana móvil.** Normalizar con la media de toda la historia filtra información futura; lo detectó la suite de tests.
+- **Grilla temporal regular.** Las velas sin ticks no se borran: se rellenan con precio plano y volumen cero, porque borrarlas distorsiona ventanas móviles y conteos.
+- **Formato long para multi-activo.** Toda operación que mira otras filas se agrupa por activo, y un test que baraja las filas lo garantiza.
+- **Precios en `float64`.** `float32` solo tiene unos 7 dígitos significativos, y los errores de redondeo en precios se acumulan en el P&L.
+- **Fallar en voz alta.** El portafolio lanza un error si falta el precio de una posición abierta, en vez de retornar un equity incorrecto.
+
+---
+
+## Limitaciones
+
+- Datos sintéticos (random walk): sirven para validar la mecánica, no para evaluar estrategias.
+- Sin comisiones ni slippage en el backtest; la estimación de costos del reporte es lineal y aproximada.
+- Ejecución idealizada al precio de cierre.
+- El portafolio opera una unidad fija por señal, sin position sizing.
+
+---
+
+## Próximos pasos
+
+- **Mes 2:** Volume Profile, market structure y conceptos SMC formulados como hipótesis comprobables.
+- **Mes 3:** data warehouse con más de un año de tick data real de Binance.
+- **Mes 4:** backtesting con costos realistas, position sizing, walk-forward y registro de experimentos.
