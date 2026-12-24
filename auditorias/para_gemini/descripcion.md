@@ -84,6 +84,7 @@ El archivo `casos_limite.csv` tiene diez casos cortos. Cada uno empieza con una 
 - El ATR y la señal ya vienen dados en las columnas `atr` y `senal`. No calcules indicadores ni completes horas.
 - `capital_inicial` reemplaza los 10.000 USDT, y `riesgo_por_operacion` reemplaza el `0.01` del tamaño de la compra.
 - `vela` es el orden dentro del caso, desde 1.
+- En la vela 1 no se opera, igual que en `velas_2020.csv`. Solo aporta la señal y el ATR que se usan en la vela 2.
 
 Los casos 1, 4 y 6 solo salen bien si aplicas el margen de redondeo de la sección 5.
 

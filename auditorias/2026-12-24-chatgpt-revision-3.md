@@ -10,7 +10,7 @@ Dictamen de ChatGPT: no aprobada, con tres condiciones de cierre y dos hallazgos
 | --- | --- | --- | --- |
 | Dos reglas distintas deben contar 1, 2, 2, 2, estén en el mismo archivo o en archivos separados | Alta | Cumplida. La huella de la señal incluye ahora el nombre de la función y siempre `analytics.py` | `test_conteo_de_dos_reglas_en_uno_o_dos_archivos` y `test_cambiar_los_indicadores_cambia_la_version_de_la_senal` |
 | Una vela sin activo debe rechazarse antes de simular | Media | Cumplida. El motor rechaza también velas sin fecha, faltantes, con `n_trades` vacío o con un mínimo mayor que la apertura o el cierre | `test_rechaza_datos_que_harian_perder_una_salida` |
-| La réplica de Gemini debe aplicar las reglas vigentes | Media | Pendiente de Gemini. Es correcto: Claude cambió la descripción después de que Gemini hizo la réplica | `para_gemini/casos_limite.csv` |
+| La réplica de Gemini debe aplicar las reglas vigentes | Media | Cumplida. Gemini reescribió su réplica con las reglas vigentes: coincide en las 1.330 ejecuciones y en 10 de 10 casos límite. Los dos ejemplos de la auditoría son los casos 01 y 03 | `para_gemini/casos_limite_gemini.csv` |
 
 ## Gravedad baja
 
