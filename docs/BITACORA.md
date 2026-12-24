@@ -2,6 +2,14 @@
 
 Lo más reciente va arriba. Una entrada por entrega.
 
+## 2026-12-24: segunda ronda de correcciones de la auditoría
+
+- ChatGPT confirmó que los 8 errores anteriores quedaron resueltos y encontró 5 nuevos. Los 5 se reprodujeron y se corrigieron. `tests_motor.py` pasa a 46 pruebas.
+- Corrección a lo escrito antes: vender todos los stops al mínimo de la vela **no** es el peor caso posible.
+- El motor también rechaza ahora precios vacíos o no positivos y capital no positivo.
+- Los resultados de la primera corrida siguen iguales, y la réplica de Gemini sigue coincidiendo.
+- El experimento #1 se guardó antes de que existiera la huella de la señal. Por eso, al volver a correr `laboratorio.py`, el registro cuenta 2 variantes y no 1.
+
 ## 2026-12-24: instrucciones para las IA
 
 - `AGENTS.md` decía que Codex escribe el código. Ahora lo limita a leer, probar y reportar.

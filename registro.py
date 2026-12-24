@@ -12,7 +12,9 @@ Uso:
 """
 from __future__ import annotations
 
+import ast
 import hashlib
+import inspect
 import json
 import math
 import sqlite3
@@ -31,8 +33,8 @@ from riesgo import Riesgo
 
 RUTA_REGISTRO = Path('registro.db')
 
-# Archivos cuyo cambio puede alterar un resultado
-CODIGO_QUE_IMPORTA = ['analytics.py', 'costos.py', 'estrategia.py', 'riesgo.py', 'modelos.py']
+# El motor: si cambia, el resultado puede cambiar, pero la estrategia sigue siendo la misma
+CODIGO_MOTOR = ['costos.py', 'estrategia.py', 'modelos.py', 'riesgo.py']
 
 _TABLA = """
 CREATE TABLE IF NOT EXISTS experimentos (
@@ -55,27 +57,61 @@ def _json(objeto: dict) -> str:
     return json.dumps(objeto, ensure_ascii=False, sort_keys=True)
 
 
-def version_codigo() -> str:
-    """Huella del código que calcula los resultados. Cambia si cambia una sola letra.
+def _huella_archivos(rutas: list[Path]) -> str:
+    """Huella de varios archivos. Cambia si cambia una sola letra.
 
     Los saltos de línea se igualan porque Git los cambia entre Windows y Linux.
     """
     h = hashlib.sha256()
-    for nombre in CODIGO_QUE_IMPORTA:
-        h.update(Path(__file__).with_name(nombre).read_bytes().replace(b'\r\n', b'\n'))
+    for ruta in rutas:
+        h.update(ruta.name.encode('utf-8') + ruta.read_bytes().replace(b'\r\n', b'\n'))
     return h.hexdigest()[:12]
 
 
-def _huella(df: pd.DataFrame, columnas: list[str]) -> str:
+def version_motor() -> str:
+    """Huella del código que simula las operaciones."""
+    return _huella_archivos([Path(__file__).with_name(n) for n in CODIGO_MOTOR])
+
+
+def version_senal(generar: Callable) -> str:
+    """Huella del código que decide cuándo comprar.
+
+    Incluye el archivo donde está escrita la función y todos los archivos del
+    proyecto que ese archivo importa, directa o indirectamente. El motor queda
+    fuera porque tiene su propia huella.
+
+    Raises:
+        ValueError: si `generar` no es una función normal, escrita con nombre en
+            un archivo. Una función anónima o creada dentro de otra puede
+            esconder números que no quedarían en `parametros`.
+    """
+    if not inspect.isfunction(generar) or '<' in generar.__qualname__ or generar.__closure__:
+        raise ValueError("La función de la señal debe estar escrita con nombre en un archivo, no ser "
+                         "anónima ni estar dentro de otra. Sus números van en `parametros`.")
+    pendientes, vistos = [Path(inspect.getsourcefile(generar)).resolve()], []
+    while pendientes:
+        ruta = pendientes.pop()
+        if ruta in vistos or ruta.name in CODIGO_MOTOR:
+            continue
+        vistos.append(ruta)
+        for nodo in ast.walk(ast.parse(ruta.read_bytes())):
+            nombres = ([a.name for a in nodo.names] if isinstance(nodo, ast.Import)
+                       else [nodo.module] if isinstance(nodo, ast.ImportFrom) and nodo.module else [])
+            pendientes += [r for n in nombres if (r := ruta.with_name(n.split('.')[0] + '.py')).exists()]
+    return _huella_archivos(sorted(vistos))
+
+
+def _huella(df: pd.DataFrame, columnas: list[str], decimales: int | None = None) -> str:
     """Resume en 12 letras la fecha, el activo y las columnas pedidas de cada vela.
 
-    Se redondea a 8 decimales para que dos computadores den la misma huella.
+    Sin `decimales` usa los números exactos: cambia con la diferencia más pequeña.
     """
     orden = df.assign(_t=df.index.to_numpy('datetime64[ns]').astype('int64')).sort_values(['ticker', '_t'])
     h = hashlib.sha256('|'.join(orden['ticker'].astype(str)).encode('utf-8'))
     h.update(orden['_t'].to_numpy('int64').tobytes())
     for col in columnas:
-        h.update(col.encode('utf-8') + (np.round(orden[col].to_numpy('float64'), 8) + 0.0).tobytes())
+        x = orden[col].to_numpy('float64')
+        h.update(col.encode('utf-8') + (x if decimales is None else np.round(x, decimales) + 0.0).tobytes())
     return h.hexdigest()[:12]
 
 
@@ -87,16 +123,19 @@ def huella_datos(df: pd.DataFrame, simulado: pd.DataFrame) -> dict:
         simulado: lo que recibe el motor, con su señal.
 
     Returns:
-        dict con activos, fechas, número de velas y dos huellas:
+        dict con activos, fechas, número de velas y tres huellas:
           - 'huella': las velas originales.
           - 'entrada': TODO lo que usa el motor (precios, actividad, ATR y
-            señal). Si cambia la función que genera la señal, cambia esta
-            huella aunque el nombre y los parámetros sean los mismos.
+            señal), con los números exactos. Identifica el experimento.
+          - 'entrada_redondeada': lo mismo a 8 decimales. Sirve para contar
+            variantes sin que el redondeo de otro computador parezca una nueva.
     """
+    del_motor = ['open', 'low', 'close', 'n_trades', 'ATR14', 'senal']
     velas = [c for c in ['open', 'high', 'low', 'close', 'volume', 'n_trades', 'delta'] if c in df]
     return {'activos': sorted(map(str, df['ticker'].unique())), 'desde': str(df.index.min()),
             'hasta': str(df.index.max()), 'velas': len(df), 'huella': _huella(df, velas),
-            'entrada': _huella(simulado, ['open', 'low', 'close', 'n_trades', 'ATR14', 'senal'])}
+            'entrada': _huella(simulado, del_motor),
+            'entrada_redondeada': _huella(simulado, del_motor, decimales=8)}
 
 
 def _metricas_a_dict(metricas: pd.DataFrame) -> dict:
@@ -104,6 +143,12 @@ def _metricas_a_dict(metricas: pd.DataFrame) -> dict:
         x = x.item() if hasattr(x, 'item') else x
         return None if isinstance(x, float) and not math.isfinite(x) else x
     return {str(t): {k: limpio(x) for k, x in fila.items()} for t, fila in metricas.iterrows()}
+
+
+def _iguales(a, b) -> bool:
+    if isinstance(a, float) and isinstance(b, float):
+        return math.isclose(a, b, rel_tol=1e-9, abs_tol=1e-9)
+    return a == b
 
 
 def correr_experimento(df: pd.DataFrame, estrategia: str, hipotesis: str, parametros: dict,
@@ -118,13 +163,14 @@ def correr_experimento(df: pd.DataFrame, estrategia: str, hipotesis: str, parame
         hipotesis: qué se espera y por qué, escrito ANTES de ver el resultado.
         parametros: los números de esta variante; se pasan a `generar`.
         generar: función (df, **parametros) -> df con la columna senal en 0 y 1.
+            Debe estar escrita con nombre en un archivo (ver version_senal).
         ruta: archivo del registro. Se cambia solo en los tests.
 
     Returns:
         (resultado, número del experimento en el registro).
 
     Raises:
-        ValueError: si falta el nombre o la hipótesis.
+        ValueError: si falta el nombre o la hipótesis, o si `generar` es anónima.
         RuntimeError: si el registro ya tiene este mismo experimento con otro
             resultado. No debería pasar nunca; si pasa, algo influye en el
             resultado y no se está guardando.
@@ -132,13 +178,14 @@ def correr_experimento(df: pd.DataFrame, estrategia: str, hipotesis: str, parame
     if not estrategia.strip() or not hipotesis.strip():
         raise ValueError("Todo experimento necesita nombre e hipótesis")
 
+    codigo = f'motor:{version_motor()} señal:{version_senal(generar)}'
     simulado = generar(df, **parametros)
     resultado = backtest_realista(simulado, capital_inicial, costos, riesgo)
     metricas = _metricas_a_dict(resultado.metricas)
 
     identidad = {'estrategia': estrategia, 'parametros': parametros, 'datos': huella_datos(df, simulado),
                  'capital': capital_inicial, 'costos': asdict(costos), 'riesgo': asdict(riesgo),
-                 'version_codigo': version_codigo()}
+                 'version_codigo': codigo}
     clave = hashlib.sha256(_json(identidad).encode('utf-8')).hexdigest()
     with closing(sqlite3.connect(ruta)) as con, con:
         con.execute(_TABLA)
@@ -147,11 +194,12 @@ def correr_experimento(df: pd.DataFrame, estrategia: str, hipotesis: str, parame
             'capital, costos, riesgo, version_codigo, metricas) VALUES (?,?,?,?,?,?,?,?,?,?,?)',
             (clave, datetime.now().isoformat(timespec='seconds'), estrategia, hipotesis, _json(parametros),
              _json(identidad['datos']), capital_inicial, _json(asdict(costos)), _json(asdict(riesgo)),
-             identidad['version_codigo'], _json(metricas)))
+             codigo, _json(metricas)))
         numero, guardadas = con.execute('SELECT id, metricas FROM experimentos WHERE clave = ?', (clave,)).fetchone()
     for ticker, m in json.loads(guardadas).items():
-        if not math.isclose(m['capital_final'], metricas[ticker]['capital_final'], rel_tol=1e-9):
-            raise RuntimeError(f"El experimento #{numero} ya existe con otro resultado en {ticker}")
+        distintas = [k for k in m if not _iguales(m[k], metricas[ticker].get(k))]
+        if distintas:
+            raise RuntimeError(f"El experimento #{numero} ya existe con otro resultado en {ticker}: {distintas}")
     return resultado, numero
 
 
@@ -168,19 +216,27 @@ def contar_intentos(ruta: Path = RUTA_REGISTRO) -> int:
 
     Cuenta como variante nueva cambiar la estrategia, sus parámetros, los
     límites de riesgo o el código que genera la señal: con todo eso se puede
-    elegir "la que mejor salió".
+    elegir "la que mejor salió". Si algo fuera del código cambia la señal sobre
+    las mismas velas, también cuenta.
 
-    No cuenta cambiar los costos ni el período de datos: son pruebas de
-    resistencia de una misma variante.
+    No cuenta cambiar los costos, el período de datos ni el código del motor:
+    son la misma variante bajo otras condiciones.
+
+    Ante la duda cuenta de más: eso hace la corrección del Sharpe más exigente. Por ejemplo, editar un comentario en el archivo de la
+    estrategia y volver a correrla suma una variante.
     """
     reg = leer_registro(ruta)
     if reg.empty:
         return 0
     datos = reg['datos'].map(json.loads)
-    reg = reg.assign(velas=datos.map(lambda d: d['huella']), entrada=datos.map(lambda d: d.get('entrada', '')))
-    # Con las MISMAS velas, dos entradas distintas delatan que cambió la señal
-    por_velas = reg.groupby(['estrategia', 'parametros', 'riesgo', 'velas'])['entrada'].nunique()
-    return int(por_velas.groupby(['estrategia', 'parametros', 'riesgo']).max().sum())
+    reg = reg.assign(velas=datos.map(lambda d: d['huella']),
+                     entrada=datos.map(lambda d: d.get('entrada_redondeada', '')),
+                     senal=reg['version_codigo'].map(lambda v: v.partition('señal:')[2]))
+    variante = ['estrategia', 'parametros', 'riesgo', 'senal']
+    # Con las MISMAS velas y el mismo código, dos entradas distintas delatan que
+    # algo más cambió la señal: cada una de más es otra variante
+    de_mas = reg.groupby([*variante, 'velas'])['entrada'].nunique() - 1
+    return int(len(reg[variante].drop_duplicates()) + de_mas.sum())
 
 
 if __name__ == '__main__':

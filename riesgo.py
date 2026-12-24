@@ -34,13 +34,15 @@ class Riesgo:
         por_operacion: pérdida máxima planeada en cada operación.
         multiplo_atr: distancia del stop al precio de entrada, en veces el ATR.
         caida_maxima: caída desde el máximo del capital que detiene el sistema.
+            Mínimo 0.001 (0,1 %): por debajo, el costo de una sola compra ya
+            detendría todo, y el margen de redondeo podría hacerlo sin pérdidas.
     """
     por_operacion: float = 0.01
     multiplo_atr: float = 2.0
     caida_maxima: float = 0.15
 
     def __post_init__(self) -> None:
-        if not (0 < self.por_operacion <= 1 and self.multiplo_atr > 0 and 0 < self.caida_maxima <= 1):
+        if not (0 < self.por_operacion <= 1 and self.multiplo_atr > 0 and 0.001 <= self.caida_maxima <= 1):
             raise ValueError(f"Límites de riesgo inválidos: {self}")
 
 

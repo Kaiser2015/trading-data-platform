@@ -11,6 +11,7 @@ Etapa 2:  solo_comprado, backtest_realista, conciliar_realista (con costos,
 from __future__ import annotations
 
 import math
+import zlib
 from dataclasses import dataclass
 
 import numpy as np
@@ -160,6 +161,10 @@ def _simular_activo(v: pd.DataFrame, capital_inicial: float, costos: Costos,
     ejecuciones: list[dict] = []
     curva_capital, curva_cantidad = np.empty(len(v)), np.empty(len(v))
     expuesto = np.zeros(len(v), dtype=bool)
+    # El azar se fija por vela, no por orden de llegada: la misma semilla da el
+    # mismo destino a cada vela aunque cambien las operaciones anteriores.
+    azar = np.random.default_rng([costos.semilla, zlib.crc32(str(v['ticker'].iloc[0]).encode())])
+    al_minimo = (azar.random(len(v)) < costos.prob_stop_al_minimo).tolist()
 
     def ejecutar(i: int, qty: float, precio: float, motivo: str) -> None:
         nonlocal efectivo, cantidad
@@ -191,7 +196,10 @@ def _simular_activo(v: pd.DataFrame, capital_inicial: float, costos: Costos,
             # 2) Durante la vela: salida de emergencia. Si abrió por debajo del
             #    stop, se vende a la apertura, que es peor.
             if operable[i] and cantidad > 0 and alcanza(minimo[i], stop):
-                referencia = minimo[i] if costos.stop_al_minimo else min(apertura[i], stop)
+                abrio_debajo = alcanza(apertura[i], stop)
+                if abrio_debajo and not al_minimo[i]:
+                    expuesto[i] = False     # se vendió en la apertura, igual que con la señal
+                referencia = minimo[i] if al_minimo[i] else min(apertura[i], stop)
                 ejecutar(i, -cantidad, costos.precio_venta(referencia), 'stop')
                 bloqueado = True
 
@@ -271,7 +279,7 @@ def backtest_realista(df_long: pd.DataFrame, capital_inicial: float = CAPITAL_IN
       4. Si el mínimo de la vela toca el stop, vende ahí, incluso en la misma
          vela de la compra. No vuelve a comprar hasta que la señal pase por 0.
          Límite del modelo: dentro de una vela de 1 hora no se sabe si el precio
-         saltó por debajo del stop. Costos(stop_al_minimo=True) da el peor caso.
+         saltó por debajo del stop. Ver Costos.prob_stop_al_minimo.
       5. Si al cierre el capital cayó hasta el límite, vende en la siguiente
          apertura y no opera más.
       6. En velas sin operaciones (n_trades == 0) no se compra ni se vende: son
@@ -287,13 +295,18 @@ def backtest_realista(df_long: pd.DataFrame, capital_inicial: float = CAPITAL_IN
         Resultado con curva, ejecuciones, operaciones y metricas.
 
     Raises:
-        ValueError: si hay señales distintas de 0 y 1, o dos velas del mismo
-            activo a la misma hora.
+        ValueError: si hay señales distintas de 0 y 1, dos velas del mismo activo
+            a la misma hora, precios vacíos o no positivos, o capital no positivo.
     """
     if not df_long['senal'].isin([0, 1]).all():
         raise ValueError("backtest_realista solo acepta señales 0 y 1: usa solo_comprado() antes")
     if pd.MultiIndex.from_arrays([df_long['ticker'], df_long.index]).has_duplicates:
         raise ValueError("hay velas duplicadas: el mismo activo aparece dos veces a la misma hora")
+    precios = df_long[['open', 'low', 'close']].to_numpy('float64')
+    if not (np.isfinite(precios).all() and (precios > 0).all()):
+        raise ValueError("hay precios vacíos, infinitos, cero o negativos")
+    if not (math.isfinite(capital_inicial) and capital_inicial > 0):
+        raise ValueError(f"el capital inicial debe ser positivo: {capital_inicial}")
 
     curvas, ejecuciones, metricas, por_activo = [], [], {}, {}
     for ticker, v in df_long.groupby('ticker'):

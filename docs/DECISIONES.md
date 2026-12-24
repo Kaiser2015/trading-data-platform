@@ -4,6 +4,9 @@ La más reciente va arriba. Una decisión no se borra: si cambia, se agrega otra
 
 | Fecha | Decisión | Razón |
 | --- | --- | --- |
+| 2026-12-24 | La prueba de stops de la etapa 3 exige ganar vendiendo todos al mínimo de la vela y, además, en el 95 % de 1.000 mezclas al azar. Reemplaza la decisión de más abajo sobre el mínimo de la vela | Vender siempre al mínimo no es el peor caso: una mezcla puede terminar peor (segunda revisión de ChatGPT) |
+| 2026-12-24 | La función de cada estrategia se escribe con nombre en un archivo, y sus números van en `parametros` | Así el registro detecta cualquier cambio en la señal y no cuenta variantes de menos |
+| 2026-12-24 | La tarea 11 se cierra cuando cada hallazgo está corregido o descartado con prueba y ninguno confirmado de gravedad alta o media queda abierto | Es el criterio del plan maestro. Una auditoría siempre puede encontrar algo menor |
 | 2026-12-24 | Codex solo lee y audita. No modifica el proyecto, salvo para guardar su informe en `auditorias/` | Solo una IA cambia el código, para que haya una única versión del sistema |
 | 2026-12-24 | En la etapa 3, una estrategia debe ganar también cuando cada stop se vende al mínimo de la vela | Con velas de 1 hora no se sabe si el precio saltó por debajo del stop. En la señal de ejemplo, ese supuesto cambia a ETH de +2,02 % a −1,34 % |
 | 2026-12-24 | Cambiar los límites de riesgo cuenta como probar otra variante; cambiar los costos o el período, no | Con el riesgo también se puede elegir "la que mejor salió" (hallazgo H10 de ChatGPT) |

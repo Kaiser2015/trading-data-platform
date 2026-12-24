@@ -10,7 +10,7 @@ Dictamen de ChatGPT: tarea 11 no aprobada, con 8 hallazgos confirmados y 2 sospe
 | H04 | Un stop puede ignorarse por redondeo | Alta | Corregido: margen de una parte en mil millones | `test_stop_con_decimales_no_se_escapa` |
 | H05 | Se puede perder más de lo planeado con un ATR diminuto | Alta | Corregido: no compra si el stop no queda bajo el mercado | `test_no_compra_si_el_stop_queda_sobre_el_mercado` y `test_sin_saltos_nunca_se_pierde_mas_de_lo_planeado` |
 | H06 | La parada por caída puede activarse tarde por redondeo | Alta | Corregido: mismo margen | `test_parada_con_decimales_no_se_escapa` |
-| H07 | Vender justo en el stop puede ser optimista | Sospecha | Se acepta la limitación y se mide el peor caso | `test_stop_al_minimo_es_el_peor_caso` |
+| H07 | Vender justo en el stop puede ser optimista | Sospecha | Se acepta la limitación y se mide con escenarios adversos | `test_stop_al_minimo_a_mano` |
 | H08 | El tiempo comprado no cuenta velas con stop | Baja | Corregido | `test_tiempo_comprado_cuenta_las_velas_con_stop` |
 | H09 | El registro confunde experimentos distintos | Alta | Corregido: la huella incluye todo lo que usa el motor | `test_registro_distingue_todo_lo_que_cambia_el_resultado` |
 | H10 | No cuenta como variante cambiar el riesgo | Media | Corregido | La misma de H09 |
@@ -35,4 +35,4 @@ En las 572 salidas por stop de la señal de ejemplo, sin la parada por caída, e
 | Venta en el stop | −10,56 % | +2,02 % |
 | Venta al mínimo de la vela | −12,26 % | −1,34 % |
 
-El resultado real está entre los dos. Por eso la etapa 3 exige que una estrategia gane también en el peor caso.
+**Corrección:** aquí decía que el resultado real está entre los dos y que el mínimo de la vela es el peor caso. Es falso. Una mezcla de ventas en el stop y al mínimo puede terminar peor que cualquiera de los dos extremos. Ver `2026-12-24-respuesta-revision-2.md`.

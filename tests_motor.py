@@ -13,6 +13,9 @@ Ejecutar:  python tests_motor.py
 from __future__ import annotations
 
 import contextlib
+import functools
+import importlib.util
+import linecache
 import math
 import sqlite3
 import sys
@@ -199,13 +202,59 @@ def test_sin_saltos_nunca_se_pierde_mas_de_lo_planeado():
     assert revisadas > 300, revisadas
 
 
-def test_stop_al_minimo_es_el_peor_caso():
+def test_stop_al_minimo_a_mano():
     # Hallazgo H07: stop en 96, la vela abre en 100 y su mínimo es 90
     m = _mercado([(99, 101, 98, 100, 1, 2), (100, 101, 90, 97, 1, 2)])
     normal = backtest_realista(m, 1_000, GRATIS, Riesgo())
-    peor = backtest_realista(m, 1_000, Costos(0, 0, stop_al_minimo=True), Riesgo())
+    adverso = backtest_realista(m, 1_000, Costos(0, 0, prob_stop_al_minimo=1), Riesgo())
     assert normal.metricas.loc['BTC', 'capital_final'] == 990
-    assert peor.metricas.loc['BTC', 'capital_final'] == 975
+    assert adverso.metricas.loc['BTC', 'capital_final'] == 975
+
+
+def test_mezcla_al_azar_de_stops():
+    m = _azar(3, n=1500)
+    mezcla = [backtest_realista(m, costos=Costos(prob_stop_al_minimo=0.5, semilla=k), riesgo=SIN_PARADA) for k in range(4)]
+    repetida = backtest_realista(m, costos=Costos(prob_stop_al_minimo=0.5, semilla=0), riesgo=SIN_PARADA)
+    assert mezcla[0].ejecuciones.equals(repetida.ejecuciones), "la misma semilla dio otro resultado"
+    assert len({r.metricas.loc['BTC', 'capital_final'] for r in mezcla}) == 4
+    en_minimo = total = 0
+    for r in mezcla:
+        for op in r.operaciones[r.operaciones['motivo_salida'] == 'stop'].itertuples():
+            vela, previa = m.loc[op.salida], m.index.get_loc(op.entrada) - 1
+            stop = op.precio_entrada - 2 * m['ATR14'].iloc[previa]
+            precio = op.precio_salida / (1 - 0.0005)
+            en_stop = math.isclose(precio, min(vela['open'], stop), rel_tol=1e-9)
+            assert en_stop or math.isclose(precio, vela['low'], rel_tol=1e-9)
+            en_minimo, total = en_minimo + (not en_stop), total + 1
+    assert 0.35 < en_minimo / total < 0.65, f"{en_minimo} de {total}"
+
+
+def test_siempre_al_minimo_no_es_el_peor_caso():
+    # Hallazgo R2-1: una mezcla puede terminar peor que vender siempre al mínimo,
+    # porque cambia el tamaño de las compras siguientes y el momento de la parada.
+    peores = 0
+    for semilla in range(12):
+        m = _azar(semilla)
+        siempre = backtest_realista(m, costos=Costos(prob_stop_al_minimo=1)).metricas.loc['BTC', 'capital_final']
+        mezclas = [backtest_realista(m, costos=Costos(prob_stop_al_minimo=0.5, semilla=k)).metricas.loc['BTC', 'capital_final']
+                   for k in range(12)]
+        peores += min(mezclas) < siempre - 1e-6
+    assert peores > 0
+
+
+def test_limite_de_caida_diminuto_se_rechaza():
+    # Hallazgo R2-5: con 0.0000000001, el margen de redondeo detenía todo sin pérdidas
+    _debe_fallar(ValueError, Riesgo, caida_maxima=1e-10)
+    m = _mercado([(100, 100, 100, 100, 0, 2)] * 3)
+    assert backtest_realista(m, riesgo=Riesgo(caida_maxima=0.001)).metricas.loc['BTC', 'detenido_el'] == ''
+
+
+def test_rechaza_precios_y_capital_imposibles():
+    for columna, valor in [('open', math.nan), ('close', 0.0), ('low', -1.0), ('open', math.inf)]:
+        m = _mercado([(100.0, 100.0, 100.0, 100.0, 1, 2)] * 3)
+        m.iloc[1, m.columns.get_loc(columna)] = valor
+        _debe_fallar(ValueError, backtest_realista, m)
+    _debe_fallar(ValueError, backtest_realista, _mercado([(100, 100, 100, 100, 1, 2)] * 3), 0)
 
 
 def test_rechaza_velas_duplicadas():
@@ -224,7 +273,9 @@ def test_tiempo_comprado_cuenta_las_velas_con_stop():
     # Compra y sale por stop en la misma vela: estuvo expuesto en 1 de 2 velas
     m = _mercado([(99, 101, 98, 100, 1, 2), (100, 101, 95, 97, 1, 2)])
     assert backtest_realista(m, 1_000, GRATIS).metricas.loc['BTC', 'tiempo_comprado_pct'] == 50
-    # Vende en la apertura de la tercera vela: esa ya no cuenta
+    # Hallazgo R2-4: salir en la apertura no cuenta esa vela, sea por señal o por stop con salto
+    m = _mercado([(99, 101, 98, 100, 1, 2), (100, 101, 99, 100, 1, 2), (90, 92, 89, 91, 1, 2), (91, 92, 90, 91, 1, 2)])
+    assert backtest_realista(m, 1_000, GRATIS).metricas.loc['BTC', 'tiempo_comprado_pct'] == 25
     m = _mercado([(99, 101, 98, 100, 1, 2), (100, 101, 99, 100, 0, 2), (100, 101, 99, 100, 0, 2), (100, 101, 99, 100, 0, 2)])
     assert backtest_realista(m, 1_000, GRATIS).metricas.loc['BTC', 'tiempo_comprado_pct'] == 25
 
@@ -416,11 +467,22 @@ def test_el_laboratorio_no_acepta_datos_del_examen():
         _debe_fallar(DatosInvalidosError, cargar_velas_diseno, Path(t))
 
 
+def _senal_umbral(df: pd.DataFrame, umbral: float) -> pd.DataFrame:
+    return df.assign(senal=(df['close'] > umbral).astype(int))
+
+
+def _senal_igual(df: pd.DataFrame) -> pd.DataFrame:
+    return df
+
+
+def _senal_apagada(df: pd.DataFrame) -> pd.DataFrame:
+    return df.assign(senal=0)
+
+
 def _probar(ruta: Path, nombre: str = 'prueba', hipotesis: str = 'h', umbral: float = 0.0, costos=Costos()):
     m = _azar(1).assign(volume=1.0)
     return registro.correr_experimento(
-        m, nombre, hipotesis, {'umbral': umbral},
-        lambda df, umbral: df.assign(senal=(df['close'] > umbral).astype(int)), costos=costos, ruta=ruta)[1]
+        m, nombre, hipotesis, {'umbral': umbral}, _senal_umbral, costos=costos, ruta=ruta)[1]
 
 
 def test_registro_guarda_todo_y_no_repite():
@@ -441,7 +503,7 @@ def test_registro_distingue_todo_lo_que_cambia_el_resultado():
         ruta = Path(t) / 'r.db'
         m = _mercado([(100, 101, 99, 100, 1, 2), (100, 101, 99, 100, 0, 2), (110, 111, 109, 110, 0, 2)]).assign(volume=1.0)
 
-        def correr(df, generar=lambda d: d, riesgo=Riesgo()):
+        def correr(df, generar=_senal_igual, riesgo=Riesgo()):
             r, n = registro.correr_experimento(df, 'x', 'h', {}, generar, GRATIS, riesgo, 1_000, ruta)
             return r.metricas.loc['BTC', 'capital_final'], n
 
@@ -449,7 +511,7 @@ def test_registro_distingue_todo_lo_que_cambia_el_resultado():
         assert correr(m.assign(n_trades=[5, 0, 5])) == (1_000, 2)            # cambia la actividad
         assert registro.contar_intentos(ruta) == 1, "otros datos no son otra variante"
         assert correr(m.assign(ATR14=4.0)) == (1_012.5, 3)                   # cambia un indicador
-        assert correr(m, generar=lambda d: d.assign(senal=0)) == (1_000, 4)  # cambia la función de la señal
+        assert correr(m, generar=_senal_apagada) == (1_000, 4)  # cambia la función de la señal
         assert correr(m, riesgo=Riesgo(por_operacion=0.02)) == (1_050, 5)    # cambia el riesgo
         assert correr(m) == (1_025, 1)
         assert registro.contar_intentos(ruta) == 4
@@ -469,17 +531,86 @@ def test_registro_exige_hipotesis():
         _debe_fallar(ValueError, _probar, Path(t) / 'r.db', hipotesis='  ')
 
 
-def test_version_de_codigo_ignora_saltos_de_linea():
-    antes, carpeta = registro.version_codigo(), Path(registro.__file__).parent
+def _escribir_estrategia(carpeta: Path, cuerpo: str, ayuda: str = 'NIVEL = 100\n'):
+    """Crea un archivo de estrategia en disco y devuelve su función `generar`."""
+    # write_bytes y no write_text: en Windows, write_text cambia los saltos de línea
+    (carpeta / 'ayuda_prueba.py').write_bytes(ayuda.encode('utf-8'))
+    (carpeta / 'estrategia_prueba.py').write_bytes(cuerpo.encode('utf-8'))
+    spec = importlib.util.spec_from_file_location('estrategia_prueba', carpeta / 'estrategia_prueba.py')
+    modulo = importlib.util.module_from_spec(spec)
+    linecache.clearcache()
+    spec.loader.exec_module(modulo)
+    return modulo.generar
+
+
+def test_registro_cuenta_estrategias_distintas_en_datos_distintos():
+    # Hallazgo R2-2: dos funciones distintas con el mismo nombre, probadas en
+    # períodos distintos, contaban como una sola variante
+    uno = 'def generar(df):\n    return df\n'
+    otro = 'def generar(df):\n    return df.assign(senal=1 - df["senal"])\n'
     with tempfile.TemporaryDirectory() as t:
-        for n in registro.CODIGO_QUE_IMPORTA:
+        carpeta, ruta = Path(t).resolve(), Path(t) / 'r.db'
+        a, b, c = (_azar(k).assign(volume=1.0) for k in (1, 2, 3))
+        registro.correr_experimento(a, 'x', 'h', {}, _escribir_estrategia(carpeta, uno), ruta=ruta)
+        registro.correr_experimento(b, 'x', 'h', {}, _escribir_estrategia(carpeta, uno), ruta=ruta)
+        assert registro.contar_intentos(ruta) == 1, "otro período no es otra variante"
+        registro.correr_experimento(c, 'x', 'h', {}, _escribir_estrategia(carpeta, otro), ruta=ruta)
+        assert registro.contar_intentos(ruta) == 2
+
+
+def test_version_de_senal_sigue_los_archivos_importados():
+    cuerpo = 'def generar(df):\n    import ayuda_prueba\n    return df\n'
+    with tempfile.TemporaryDirectory() as t:
+        carpeta = Path(t).resolve()
+        v = [registro.version_senal(_escribir_estrategia(carpeta, cuerpo, ayuda))
+             for ayuda in ['NIVEL = 100\n', 'NIVEL = 100\r\n', 'NIVEL = 200\n']]
+        assert v[0] == v[1] != v[2]
+
+
+def test_registro_rechaza_funciones_anonimas():
+    def interna(df):
+        return df
+
+    @functools.wraps(_senal_igual)              # toma prestado un nombre normal
+    def disfrazada(df):
+        return interna(df)
+    for f in [lambda d: d, interna, disfrazada, functools.partial(_senal_umbral, umbral=1)]:
+        _debe_fallar(ValueError, registro.version_senal, f)
+
+
+def test_registro_distingue_diferencias_minimas():
+    # Hallazgo R2-3: mínimos que solo difieren en el decimal 9 cambian la hora del
+    # stop, pero quedaban como el mismo experimento porque el capital final coincidía
+    with tempfile.TemporaryDirectory() as t:
+        ruta, horas, numeros = Path(t) / 'r.db', [], []
+        limite = 96 * (1 + 1e-9)
+        for minimo in [limite + 1e-9, limite - 1e-9]:
+            m = _mercado([(100, 101, 99, 100, 1, 2), (100, 101, minimo, 100, 1, 2),
+                          (96, 97, 95, 96, 0, 2), (96, 97, 96, 96, 0, 2)]).assign(volume=1.0)
+            r, n = registro.correr_experimento(m, 'x', 'h', {}, _senal_igual, GRATIS, ruta=ruta)
+            horas.append(r.ejecuciones.index[-1])
+            numeros.append(n)
+        assert horas[0] != horas[1] and numeros == [1, 2]
+
+        # Un indicador que cambia en el decimal 10 es otro experimento, pero no otra variante
+        ruta = Path(t) / 'r2.db'
+        m = _mercado([(100, 101, 99, 100, 1, 2.0), (100, 101, 99, 100, 0, 2.0), (100, 101, 99, 100, 0, 2.0)]).assign(volume=1.0)
+        numeros = [registro.correr_experimento(m.assign(ATR14=atr), 'x', 'h', {}, _senal_igual, GRATIS, ruta=ruta)[1]
+                   for atr in (2.0, 2.0 + 1e-10)]
+        assert numeros == [1, 2] and registro.contar_intentos(ruta) == 1
+
+
+def test_version_del_motor_ignora_saltos_de_linea():
+    antes, carpeta = registro.version_motor(), Path(registro.__file__).parent
+    with tempfile.TemporaryDirectory() as t:
+        for n in registro.CODIGO_MOTOR:
             texto = (carpeta / n).read_bytes().replace(b'\r\n', b'\n')
             (Path(t) / n).write_bytes(texto.replace(b'\n', b'\r\n'))
         original, registro.__file__ = registro.__file__, str(Path(t) / 'registro.py')
         try:
-            assert registro.version_codigo() == antes
+            assert registro.version_motor() == antes
             (Path(t) / 'riesgo.py').write_bytes(b'x = 1')
-            assert registro.version_codigo() != antes
+            assert registro.version_motor() != antes
         finally:
             registro.__file__ = original
 
