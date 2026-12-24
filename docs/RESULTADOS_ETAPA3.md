@@ -1,0 +1,49 @@
+# Resultados de la etapa 3
+
+**Veredicto: las dos estrategias se descartan.** Tendencia aprobó 4 de 8 pruebas y FVG ninguna. El examen final sigue cerrado.
+
+Reglas y límites: `HIPOTESIS.md`, aprobado antes de correr. Datos de diseño, de enero de 2020 a noviembre de 2025, con dos cuentas simuladas de 10.000 USDT. Para repetirlo: `python validacion.py`.
+
+| N.º | Prueba | Tendencia | FVG |
+| --- | --- | --- | --- |
+| 1 | Costos | **Aprueba.** +13.230 con costos por 1,5; +13.185 con stops al mínimo; ganan 1.000 de 1.000 mezclas | Falla. −2.243, −2.203 y 0 de 1.000 |
+| 2 | Datos nuevos | Falla. Sharpe de 1,45 a 0,99: conserva el 68 % y se exigía el 70 % | Falla. −0,25 y −0,34 |
+| 3 | Contra el azar | **Aprueba.** Supera a 1.000 de 1.000 | Falla. Supera a 561 de 1.000 |
+| 4 | Contra comprar y mantener | Falla. 6,51 contra 21,08 | Falla. −0,51 contra 21,08 |
+| 5 | Intervalo de confianza | **Aprueba.** Límite inferior de +0,529 % por operación | Falla. −0,157 % |
+| 6 | Corrección por intentos | Falla. 0,381 y se exigía 0,95 | Falla. 0,000 |
+| 7 | Sensibilidad | **Aprueba.** Ganan 6 de 6 | Falla. Gana 1 de 8 |
+| 8 | Tipo de mercado | Falla. BTC activó la parada de 15 % el 27 de octubre de 2022 | Falla. Las dos cuentas activaron la parada |
+
+| Cifra | Tendencia | FVG | Comprar y mantener |
+| --- | --- | --- | --- |
+| Ganancia total | +68,6 % | −6,5 % | +1.683 % |
+| Caída máxima | 10,6 % | 12,8 % | 79,9 % |
+| Sharpe anual | 1,19 | −0,18 | 1,04 |
+| Operaciones cerradas | 53 | 357 | 2 compras |
+
+## Qué se aprende
+
+**FVG no muestra ventaja.** Rinde como entrar al azar: supera al 56 % de las versiones aleatorias. En BTC y ETH, con estas reglas, el hueco no aporta información.
+
+**Tendencia muestra algo, pero no alcanza.** Le gana a todas las versiones al azar y no depende de un número exacto. Sus debilidades son reales:
+
+- La mayor parte de la ganancia viene de 2020 y 2021: 11.296 de 13.728 USDT.
+- Tres operaciones de 53 suman dos tercios de la ganancia.
+- La cuenta de BTC se detuvo en octubre de 2022 y no volvió a operar.
+
+## Debilidades de las pruebas mismas
+
+Se encontraron después de ver el resultado, así que **no cambian el veredicto**:
+
+- **Prueba 4.** Compara la ganancia total de una estrategia que invierte una parte pequeña del capital con otra que lo invierte todo. Eso favorece a comprar y mantener.
+- **Prueba 6.** Mezcla las variantes de dos ideas muy distintas. Eso agranda la varianza y sube el Sharpe que se atribuye a la suerte (1,33 anual).
+
+Aunque se quitaran las dos, tendencia fallaría la 2 y la 8. Si se quieren cambiar para el futuro, hay que hacerlo antes de escribir una hipótesis nueva.
+
+## Verificación
+
+- La segunda versión del motor (`_motor_simple`) da las mismas 820 ejecuciones y el mismo capital.
+- El Sharpe corregido reproduce el ejemplo publicado por sus autores (0,9004).
+- `tests_validacion.py`: una regla que hace trampa aprueba las ocho y las reglas al azar no.
+- El registro contiene las 18 variantes, incluidas las de sensibilidad.

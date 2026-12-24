@@ -4,6 +4,8 @@ La más reciente va arriba. Una decisión no se borra: si cambia, se agrega otra
 
 | Fecha | Decisión | Razón |
 | --- | --- | --- |
+| 2026-12-24 | Se descartan tendencia (4 de 8) y FVG (0 de 8). El examen final no se abre | Era la regla acordada antes de probar. Tendencia falló la prueba 2 por poco, y el límite no se ajusta |
+| 2026-12-24 | Kaiser aprueba las dos hipótesis y sus ocho pruebas | Antes de ver resultados |
 | 2026-12-24 | Los informes de ChatGPT se escriben en el chat y solo Claude actualiza `auditorias/`. Reemplaza el permiso anterior de Codex para guardar su informe | Así ChatGPT no necesita permiso de escritura en la carpeta |
 | 2026-12-24 | El motor rechaza datos incompletos en lugar de saltárselos: velas sin activo, sin fecha, faltantes o con precios imposibles | Una vela perdida puede ocultar una salida de emergencia (tercera auditoría) |
 | 2026-12-24 | La prueba de stops de la etapa 3 exige ganar vendiendo todos al mínimo de la vela y, además, en el 95 % de 1.000 mezclas al azar. Reemplaza la decisión de más abajo sobre el mínimo de la vela | Vender siempre al mínimo no es el peor caso: una mezcla puede terminar peor (segunda revisión de ChatGPT) |
@@ -29,4 +31,5 @@ La más reciente va arriba. Una decisión no se borra: si cambia, se agrega otra
 ## Pendientes
 
 - Comisión real de la cuenta de Binance (antes de la tarea 7).
+- Si solo aprueba la estrategia de tendencia, daría unas 3 operaciones en 90 días y no las 30 que pide la simulación. Decidir cómo medir la ejecución en ese caso (antes de la etapa 4).
 - Guardar `.env` fuera de OneDrive, que copiaría las claves a la nube (antes de la tarea 16).

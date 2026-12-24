@@ -1,0 +1,126 @@
+{
+  "nombre": "tendencia",
+  "parametros": {
+    "velas_entrada": 480,
+    "velas_salida": 240
+  },
+  "pruebas": [
+    {
+      "numero": 1,
+      "nombre": "Costos",
+      "aprobada": true,
+      "detalle": "costos x1,5: +13,230 | stops al mínimo: +13,185 | ganan 1000 de 1000 mezclas"
+    },
+    {
+      "numero": 2,
+      "nombre": "Datos nuevos",
+      "aprobada": false,
+      "detalle": "Sharpe anual hasta 2022: 1.45 | desde 2023: 0.99"
+    },
+    {
+      "numero": 3,
+      "nombre": "Contra el azar",
+      "aprobada": true,
+      "detalle": "supera a 1000 de 1000 versiones al azar (mediana del azar: +3,405)"
+    },
+    {
+      "numero": 4,
+      "nombre": "Contra comprar y mantener",
+      "aprobada": false,
+      "detalle": "ganancia entre caída máxima: 6.51 contra 21.08"
+    },
+    {
+      "numero": 5,
+      "nombre": "Intervalo de confianza",
+      "aprobada": true,
+      "detalle": "media por operación +2.154 % | límite inferior +0.529 % | 53 operaciones"
+    },
+    {
+      "numero": 6,
+      "nombre": "Corrección por intentos",
+      "aprobada": false,
+      "detalle": "Sharpe corregido 0.381 con 18 variantes"
+    },
+    {
+      "numero": 7,
+      "nombre": "Sensibilidad",
+      "aprobada": true,
+      "detalle": "ganan 6 de 6 | la peor: velas_entrada = 576, +8,636"
+    },
+    {
+      "numero": 8,
+      "nombre": "Tipo de mercado",
+      "aprobada": false,
+      "detalle": "subida: +17,397 | caída: -2,147 | lateral: -1,522 | parada por caída: BTC 2022-10-27"
+    }
+  ],
+  "aprobada": false,
+  "ganancia": 13727.900846981443,
+  "ganancia_pct": 68.63950423490722,
+  "caida_maxima_pct": 10.551058839746108,
+  "mantener_pct": 1683.2062834412857,
+  "caida_mantener_pct": 79.85663520601425,
+  "sharpe_anual": 1.193956854566761,
+  "sensibilidad": {
+    "velas_entrada = 384": 12542.462397423544,
+    "velas_salida = 192": 10439.018440043896,
+    "stop a 1.6 ATR": 18552.549266205635,
+    "velas_entrada = 576": 8636.260239420164,
+    "velas_salida = 288": 13749.231804053845,
+    "stop a 2.4 ATR": 13766.839438741154
+  },
+  "azar_percentiles": {
+    "5": 821.1702640707481,
+    "50": 3405.169258758975,
+    "95": 6824.745436841317
+  },
+  "mezclas_percentiles": {
+    "5": 13302.162656707385,
+    "50": 13461.818373047903,
+    "95": 13620.593886055965
+  },
+  "por_activo": {
+    "BTC": {
+      "retorno_total_pct": 41.2132939207,
+      "retorno_buyhold_pct": 1153.9486933132,
+      "max_drawdown_pct": -15.0579121151,
+      "max_drawdown_bh_pct": -77.1984866324,
+      "sharpe_anual": 0.7712605355,
+      "num_operaciones": 18,
+      "ganancia_media": 228.9627440037,
+      "profit_factor": 4.589820738,
+      "win_rate_pct": 44.4444444444,
+      "salidas_por_stop": 7,
+      "tiempo_comprado_pct": 18.4366805491,
+      "comision_total": 59.8317567214,
+      "capital_final": 14121.3293920672,
+      "posicion_abierta": false,
+      "detenido_el": "2022-10-27 20:00:00"
+    },
+    "ETH": {
+      "retorno_total_pct": 96.0657145491,
+      "retorno_buyhold_pct": 2212.4638735694,
+      "max_drawdown_pct": -12.9386282929,
+      "max_drawdown_bh_pct": -81.3430141271,
+      "sharpe_anual": 1.1920928511,
+      "num_operaciones": 35,
+      "ganancia_media": 274.4734701404,
+      "profit_factor": 4.756510269,
+      "win_rate_pct": 57.1428571429,
+      "salidas_por_stop": 14,
+      "tiempo_comprado_pct": 39.1755360173,
+      "comision_total": 153.5364737142,
+      "capital_final": 19606.5714549142,
+      "posicion_abierta": false,
+      "detenido_el": ""
+    }
+  },
+  "por_anio": {
+    "2020": 6632.789811291492,
+    "2021": 4663.141185250264,
+    "2022": -663.7049515883045,
+    "2023": 971.4710723033786,
+    "2024": 1322.0023624444948,
+    "2025": 802.2013672801186
+  }
+}

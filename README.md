@@ -42,12 +42,15 @@ flowchart LR
 | `costos.py` | Comisión y deslizamiento de cada ejecución |
 | `riesgo.py` | Tamaño de cada compra, stop y parada por caída máxima |
 | `registro.py` | Guarda todos los experimentos en SQLite, salgan bien o mal |
+| `estrategias.py` | Las dos estrategias de la etapa 3: tendencia y Fair Value Gap |
+| `validacion.py` | Las ocho pruebas que debe aprobar una estrategia |
 | `laboratorio.py` | Corre el backtest realista sobre los datos reales de diseño |
 | `descarga.py` | Velas reales de Binance: descarga, verificación, calidad y separación del examen final |
 | `reporte.py` | Tabla resumen, matriz de correlación y veredicto |
 | `tests.py` | 28 tests: casos a mano, invariantes y perturbación |
 | `tests_descarga.py` | 15 tests de la descarga, sin usar internet |
 | `tests_motor.py` | 49 tests de costos, riesgo, backtest realista y registro |
+| `tests_validacion.py` | 21 tests de las estrategias y de las ocho pruebas |
 | `main.py` | Orquesta el pipeline completo |
 
 ---
@@ -68,6 +71,9 @@ python tests_descarga.py   # tests de la descarga
 python laboratorio.py      # backtest realista con datos reales
 python registro.py         # lista de experimentos guardados
 python tests_motor.py      # tests de la etapa 2
+
+python validacion.py       # las ocho pruebas de la etapa 3 (tarda varios minutos)
+python tests_validacion.py # tests de la etapa 3
 ```
 
 ---

@@ -2,6 +2,18 @@
 
 Lo más reciente va arriba. Una entrada por entrega.
 
+## 2026-12-24: etapa 3, primer veredicto
+
+- Nuevos: `estrategias.py`, `validacion.py` y `tests_validacion.py` (21 pruebas).
+- Las dos estrategias se descartan. Detalle en `docs/RESULTADOS_ETAPA3.md`.
+- El registro tiene 18 variantes. Claude corrió la validación en su entorno y copió `registro.db`, que conserva el experimento #1 de Kaiser.
+- Falta que ChatGPT revise el veredicto (tarea 14).
+
+## 2026-12-24: etapa 2 cerrada
+
+- ChatGPT aprobó la tarea 11. La etapa 2 queda cerrada: motor con costos y riesgo, registro, réplica independiente y auditoría.
+- Se escribió la propuesta de las dos hipótesis de la etapa 3 en `docs/HIPOTESIS.md`. Falta que Kaiser la apruebe. No se ha probado ninguna.
+
 ## 2026-12-24: tercera auditoría
 
 - ChatGPT dejó tres condiciones para aprobar la tarea 11, y las tres están cumplidas: el conteo de variantes, el rechazo de datos incompletos y la réplica de Gemini con las reglas vigentes.
