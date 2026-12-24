@@ -36,6 +36,9 @@ RUTA_REGISTRO = Path('registro.db')
 # El motor: si cambia, el resultado puede cambiar, pero la estrategia sigue siendo la misma
 CODIGO_MOTOR = ['costos.py', 'estrategia.py', 'modelos.py', 'riesgo.py']
 
+# Los indicadores se calculan antes de la señal, así que siempre forman parte de ella
+CODIGO_INDICADORES = 'analytics.py'
+
 _TABLA = """
 CREATE TABLE IF NOT EXISTS experimentos (
     id             INTEGER PRIMARY KEY,
@@ -51,6 +54,16 @@ CREATE TABLE IF NOT EXISTS experimentos (
     version_codigo TEXT NOT NULL,
     metricas       TEXT NOT NULL
 )"""
+
+
+def _normalizar(x):
+    """Escribe de una sola forma los números iguales: 2, 2.0 y np.int64(2) quedan como 2."""
+    if isinstance(x, dict):
+        return {str(k): _normalizar(v) for k, v in x.items()}
+    if isinstance(x, (list, tuple)):
+        return [_normalizar(v) for v in x]
+    x = x.item() if isinstance(x, np.generic) else x
+    return int(x) if isinstance(x, float) and x.is_integer() else x
 
 
 def _json(objeto: dict) -> str:
@@ -76,9 +89,10 @@ def version_motor() -> str:
 def version_senal(generar: Callable) -> str:
     """Huella del código que decide cuándo comprar.
 
-    Incluye el archivo donde está escrita la función y todos los archivos del
-    proyecto que ese archivo importa, directa o indirectamente. El motor queda
-    fuera porque tiene su propia huella.
+    Incluye el nombre de la función, el archivo donde está escrita, los archivos
+    del proyecto que ese archivo importa (directa o indirectamente) y
+    analytics.py. El nombre hace falta porque dos reglas distintas pueden estar
+    en el mismo archivo. El motor queda fuera porque tiene su propia huella.
 
     Raises:
         ValueError: si `generar` no es una función normal, escrita con nombre en
@@ -88,7 +102,8 @@ def version_senal(generar: Callable) -> str:
     if not inspect.isfunction(generar) or '<' in generar.__qualname__ or generar.__closure__:
         raise ValueError("La función de la señal debe estar escrita con nombre en un archivo, no ser "
                          "anónima ni estar dentro de otra. Sus números van en `parametros`.")
-    pendientes, vistos = [Path(inspect.getsourcefile(generar)).resolve()], []
+    pendientes = [Path(inspect.getsourcefile(generar)).resolve(), Path(__file__).resolve().with_name(CODIGO_INDICADORES)]
+    vistos: list[Path] = []
     while pendientes:
         ruta = pendientes.pop()
         if ruta in vistos or ruta.name in CODIGO_MOTOR:
@@ -98,7 +113,7 @@ def version_senal(generar: Callable) -> str:
             nombres = ([a.name for a in nodo.names] if isinstance(nodo, ast.Import)
                        else [nodo.module] if isinstance(nodo, ast.ImportFrom) and nodo.module else [])
             pendientes += [r for n in nombres if (r := ruta.with_name(n.split('.')[0] + '.py')).exists()]
-    return _huella_archivos(sorted(vistos))
+    return f'{generar.__qualname__}@{_huella_archivos(sorted(vistos, key=lambda r: r.name))}'
 
 
 def _huella(df: pd.DataFrame, columnas: list[str], decimales: int | None = None) -> str:
@@ -146,7 +161,7 @@ def _metricas_a_dict(metricas: pd.DataFrame) -> dict:
 
 
 def _iguales(a, b) -> bool:
-    if isinstance(a, float) and isinstance(b, float):
+    if isinstance(a, (int, float)) and isinstance(b, (int, float)):
         return math.isclose(a, b, rel_tol=1e-9, abs_tol=1e-9)
     return a == b
 
@@ -183,8 +198,9 @@ def correr_experimento(df: pd.DataFrame, estrategia: str, hipotesis: str, parame
     resultado = backtest_realista(simulado, capital_inicial, costos, riesgo)
     metricas = _metricas_a_dict(resultado.metricas)
 
+    parametros, costos_, riesgo_ = (_normalizar(d) for d in (parametros, asdict(costos), asdict(riesgo)))
     identidad = {'estrategia': estrategia, 'parametros': parametros, 'datos': huella_datos(df, simulado),
-                 'capital': capital_inicial, 'costos': asdict(costos), 'riesgo': asdict(riesgo),
+                 'capital': _normalizar(float(capital_inicial)), 'costos': costos_, 'riesgo': riesgo_,
                  'version_codigo': codigo}
     clave = hashlib.sha256(_json(identidad).encode('utf-8')).hexdigest()
     with closing(sqlite3.connect(ruta)) as con, con:
@@ -193,7 +209,7 @@ def correr_experimento(df: pd.DataFrame, estrategia: str, hipotesis: str, parame
             'INSERT OR IGNORE INTO experimentos (clave, fecha, estrategia, hipotesis, parametros, datos, '
             'capital, costos, riesgo, version_codigo, metricas) VALUES (?,?,?,?,?,?,?,?,?,?,?)',
             (clave, datetime.now().isoformat(timespec='seconds'), estrategia, hipotesis, _json(parametros),
-             _json(identidad['datos']), capital_inicial, _json(asdict(costos)), _json(asdict(riesgo)),
+             _json(identidad['datos']), capital_inicial, _json(costos_), _json(riesgo_),
              codigo, _json(metricas)))
         numero, guardadas = con.execute('SELECT id, metricas FROM experimentos WHERE clave = ?', (clave,)).fetchone()
     for ticker, m in json.loads(guardadas).items():
@@ -229,6 +245,8 @@ def contar_intentos(ruta: Path = RUTA_REGISTRO) -> int:
     if reg.empty:
         return 0
     datos = reg['datos'].map(json.loads)
+    for columna in ['parametros', 'riesgo']:        # las filas viejas guardaban 2.0 donde ahora va 2
+        reg[columna] = reg[columna].map(lambda t: _json(_normalizar(json.loads(t))))
     reg = reg.assign(velas=datos.map(lambda d: d['huella']),
                      entrada=datos.map(lambda d: d.get('entrada_redondeada', '')),
                      senal=reg['version_codigo'].map(lambda v: v.partition('señal:')[2]))

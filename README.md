@@ -47,7 +47,7 @@ flowchart LR
 | `reporte.py` | Tabla resumen, matriz de correlación y veredicto |
 | `tests.py` | 28 tests: casos a mano, invariantes y perturbación |
 | `tests_descarga.py` | 15 tests de la descarga, sin usar internet |
-| `tests_motor.py` | 46 tests de costos, riesgo, backtest realista y registro |
+| `tests_motor.py` | 49 tests de costos, riesgo, backtest realista y registro |
 | `main.py` | Orquesta el pipeline completo |
 
 ---

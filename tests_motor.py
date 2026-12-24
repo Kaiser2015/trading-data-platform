@@ -249,11 +249,25 @@ def test_limite_de_caida_diminuto_se_rechaza():
     assert backtest_realista(m, riesgo=Riesgo(caida_maxima=0.001)).metricas.loc['BTC', 'detenido_el'] == ''
 
 
-def test_rechaza_precios_y_capital_imposibles():
-    for columna, valor in [('open', math.nan), ('close', 0.0), ('low', -1.0), ('open', math.inf)]:
-        m = _mercado([(100.0, 100.0, 100.0, 100.0, 1, 2)] * 3)
-        m.iloc[1, m.columns.get_loc(columna)] = valor
-        _debe_fallar(ValueError, backtest_realista, m)
+def test_rechaza_datos_que_harian_perder_una_salida():
+    # Tercera auditoría: sin el activo, groupby descartaba la vela de la caída y una
+    # pérdida de 10 aparecía como ganancia de 23
+    base = _mercado([(100.0, 100.0, 100.0, 100.0, 1, 2), (100.0, 100.0, 99.0, 100.0, 1, 2),
+                     (100.0, 100.0, 90.0, 90.0, 1, 2), (110.0, 110.0, 110.0, 110.0, 1, 2)])
+    base['n_trades'] = base['n_trades'].astype(float)
+    assert backtest_realista(base, 1_000, Costos(), Riesgo()).metricas.loc['BTC', 'capital_final'] == 990
+    for columna, valor in [('ticker', None), ('ticker', math.nan), ('ticker', ' '), ('open', math.nan), ('low', math.nan),
+                           ('close', 0.0), ('low', -1.0), ('open', math.inf), ('n_trades', math.nan), ('n_trades', -1.0),
+                           ('low', 100.5), ('senal', math.nan)]:
+        m = base.copy()
+        if columna in ('ticker', 'senal'):
+            m[columna] = m[columna].astype(object)
+        m.iloc[2, m.columns.get_loc(columna)] = valor
+        _debe_fallar(ValueError, backtest_realista, m, 1_000)
+    _debe_fallar(ValueError, backtest_realista, base.drop(base.index[2]), 1_000)        # falta una vela
+    _debe_fallar(ValueError, backtest_realista, base.iloc[:0], 1_000)
+    sin_fecha = base.set_axis(pd.DatetimeIndex([*base.index[:3], pd.NaT], name='timestamp'))
+    _debe_fallar(ValueError, backtest_realista, sin_fecha, 1_000)
     _debe_fallar(ValueError, backtest_realista, _mercado([(100, 100, 100, 100, 1, 2)] * 3), 0)
 
 
@@ -278,6 +292,9 @@ def test_tiempo_comprado_cuenta_las_velas_con_stop():
     assert backtest_realista(m, 1_000, GRATIS).metricas.loc['BTC', 'tiempo_comprado_pct'] == 25
     m = _mercado([(99, 101, 98, 100, 1, 2), (100, 101, 99, 100, 0, 2), (100, 101, 99, 100, 0, 2), (100, 101, 99, 100, 0, 2)])
     assert backtest_realista(m, 1_000, GRATIS).metricas.loc['BTC', 'tiempo_comprado_pct'] == 25
+    # B02: si el mínimo es la misma apertura, da igual a cuál de los dos precios se venda
+    m = _mercado([(99, 101, 98, 100, 1, 2), (100, 101, 99, 100, 1, 2), (90, 92, 90, 91, 1, 2), (91, 92, 90, 91, 1, 2)])
+    assert [backtest_realista(m, 1_000, Costos(0, 0, p)).metricas.loc['BTC', 'tiempo_comprado_pct'] for p in (0, 1)] == [25, 25]
 
 
 def test_salto_por_debajo_del_stop_vende_a_la_apertura():
@@ -531,16 +548,21 @@ def test_registro_exige_hipotesis():
         _debe_fallar(ValueError, _probar, Path(t) / 'r.db', hipotesis='  ')
 
 
-def _escribir_estrategia(carpeta: Path, cuerpo: str, ayuda: str = 'NIVEL = 100\n'):
-    """Crea un archivo de estrategia en disco y devuelve su función `generar`."""
+def _cargar(carpeta: Path, archivo: str, cuerpo: str, funcion: str):
+    """Escribe un archivo de estrategia en disco y devuelve una de sus funciones."""
     # write_bytes y no write_text: en Windows, write_text cambia los saltos de línea
-    (carpeta / 'ayuda_prueba.py').write_bytes(ayuda.encode('utf-8'))
-    (carpeta / 'estrategia_prueba.py').write_bytes(cuerpo.encode('utf-8'))
-    spec = importlib.util.spec_from_file_location('estrategia_prueba', carpeta / 'estrategia_prueba.py')
+    (carpeta / f'{archivo}.py').write_bytes(cuerpo.encode('utf-8'))
+    spec = importlib.util.spec_from_file_location(archivo, carpeta / f'{archivo}.py')
     modulo = importlib.util.module_from_spec(spec)
     linecache.clearcache()
     spec.loader.exec_module(modulo)
-    return modulo.generar
+    return getattr(modulo, funcion)
+
+
+def _escribir_estrategia(carpeta: Path, cuerpo: str, ayuda: str = 'NIVEL = 100\n'):
+    """Un archivo de estrategia con otro de ayuda al lado. Devuelve su función `generar`."""
+    (carpeta / 'ayuda_prueba.py').write_bytes(ayuda.encode('utf-8'))
+    return _cargar(carpeta, 'estrategia_prueba', cuerpo, 'generar')
 
 
 def test_registro_cuenta_estrategias_distintas_en_datos_distintos():
@@ -556,6 +578,50 @@ def test_registro_cuenta_estrategias_distintas_en_datos_distintos():
         assert registro.contar_intentos(ruta) == 1, "otro período no es otra variante"
         registro.correr_experimento(c, 'x', 'h', {}, _escribir_estrategia(carpeta, otro), ruta=ruta)
         assert registro.contar_intentos(ruta) == 2
+
+
+def test_conteo_de_dos_reglas_en_uno_o_dos_archivos():
+    # Condición de cierre de la tercera auditoría: A y B, dos días, conteo 1, 2, 2, 2
+    regla = 'def {}(df, umbral):\n    return df.assign(senal=(df["close"] {} umbral).astype(int))\n'
+    a, b = regla.format('regla_a', '>='), regla.format('regla_b', '<')
+    dias = [_mercado([(100, 100, 100, 100, 0, 2), (100, 100, 100, 100, 0, 2), (110, 110, 110, 110, 0, 2)]).assign(volume=1.0)
+            for _ in range(2)]
+    dias[1].index = dias[1].index + pd.Timedelta(days=1)
+    for juntas in (True, False):
+        with tempfile.TemporaryDirectory() as t:
+            carpeta, ruta, conteo = Path(t).resolve(), Path(t) / 'r.db', []
+            f = {n: _cargar(carpeta, 'reglas' if juntas else f'archivo_{n}', a + b if juntas else cuerpo, f'regla_{n}')
+                 for n, cuerpo in (('a', a), ('b', b))}
+            for dia, n in [(0, 'a'), (1, 'b'), (0, 'b'), (1, 'a')]:
+                registro.correr_experimento(dias[dia], 'x', 'h', {'umbral': 100}, f[n], ruta=ruta)
+                conteo.append(registro.contar_intentos(ruta))
+            assert conteo == [1, 2, 2, 2], f"juntas={juntas}: {conteo}"
+
+
+def test_numeros_iguales_no_son_variantes_distintas():
+    # Hallazgo B01: multiplo_atr=2 y multiplo_atr=2.0 contaban como dos variantes
+    m = _azar(1).assign(volume=1.0)
+    with tempfile.TemporaryDirectory() as t:
+        ruta, numeros = Path(t) / 'r.db', []
+        for multiplo, umbral in [(2, 100), (2.0, 100.0), (np.float64(2), np.int64(100)), (2.5, 100)]:
+            numeros.append(registro.correr_experimento(m, 'x', 'h', {'umbral': umbral}, _senal_umbral,
+                                                       riesgo=Riesgo(multiplo_atr=multiplo), ruta=ruta)[1])
+        assert numeros == [1, 1, 1, 2] and registro.contar_intentos(ruta) == 2
+
+
+def test_cambiar_los_indicadores_cambia_la_version_de_la_senal():
+    antes, carpeta = registro.version_senal(_senal_igual), Path(registro.__file__).parent
+    with tempfile.TemporaryDirectory() as t:
+        (Path(t) / 'analytics.py').write_bytes((carpeta / 'analytics.py').read_bytes() + b'\n# otro\n')
+        original, registro.__file__ = registro.__file__, str(Path(t) / 'registro.py')
+        try:
+            generar = _cargar(Path(t).resolve(), 'sola', 'def generar(df):\n    return df\n', 'generar')
+            con_cambio = registro.version_senal(generar)
+            (Path(t) / 'analytics.py').write_bytes((carpeta / 'analytics.py').read_bytes())
+            assert registro.version_senal(generar) != con_cambio
+        finally:
+            registro.__file__ = original
+    assert registro.version_senal(_senal_igual) == antes
 
 
 def test_version_de_senal_sigue_los_archivos_importados():

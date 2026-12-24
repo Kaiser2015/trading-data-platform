@@ -19,7 +19,7 @@ import pandas as pd
 
 from costos import Costos
 from modelos import Portafolio
-from riesgo import Riesgo, alcanza, calcular_compra, debe_detenerse
+from riesgo import MARGEN, Riesgo, alcanza, calcular_compra, debe_detenerse
 
 
 def generar_senales(df_long: pd.DataFrame) -> pd.DataFrame:
@@ -196,8 +196,7 @@ def _simular_activo(v: pd.DataFrame, capital_inicial: float, costos: Costos,
             # 2) Durante la vela: salida de emergencia. Si abrió por debajo del
             #    stop, se vende a la apertura, que es peor.
             if operable[i] and cantidad > 0 and alcanza(minimo[i], stop):
-                abrio_debajo = alcanza(apertura[i], stop)
-                if abrio_debajo and not al_minimo[i]:
+                if alcanza(apertura[i], stop) and (not al_minimo[i] or minimo[i] == apertura[i]):
                     expuesto[i] = False     # se vendió en la apertura, igual que con la señal
                 referencia = minimo[i] if al_minimo[i] else min(apertura[i], stop)
                 ejecutar(i, -cantidad, costos.precio_venta(referencia), 'stop')
@@ -268,6 +267,35 @@ def _metricas_activo(v: pd.DataFrame, capital: np.ndarray, cantidad: np.ndarray,
     }
 
 
+def _validar_entrada(df_long: pd.DataFrame, capital_inicial: float) -> None:
+    """Rechaza todo lo que haría perder una vela o una salida sin avisar.
+
+    Raises:
+        ValueError: con el primer problema encontrado.
+    """
+    if not (math.isfinite(capital_inicial) and capital_inicial > 0):
+        raise ValueError(f"el capital inicial debe ser positivo: {capital_inicial}")
+    if df_long.empty:
+        raise ValueError("no hay velas")
+    if df_long['ticker'].isna().any() or (df_long['ticker'].astype(str).str.strip() == '').any():
+        raise ValueError("hay velas sin activo: groupby las descartaría en silencio")
+    if not isinstance(df_long.index, pd.DatetimeIndex) or df_long.index.hasnans:
+        raise ValueError("hay velas sin fecha")
+    if not df_long['senal'].isin([0, 1]).all():
+        raise ValueError("backtest_realista solo acepta señales 0 y 1: usa solo_comprado() antes")
+    if pd.MultiIndex.from_arrays([df_long['ticker'], df_long.index]).has_duplicates:
+        raise ValueError("hay velas duplicadas: el mismo activo aparece dos veces a la misma hora")
+    numeros = df_long[['open', 'low', 'close', 'n_trades']].to_numpy('float64')
+    if not (np.isfinite(numeros).all() and (numeros[:, :3] > 0).all() and (numeros[:, 3] >= 0).all()):
+        raise ValueError("hay precios vacíos, infinitos, cero o negativos, o n_trades inválido")
+    if (numeros[:, 1] > numeros[:, [0, 2]].min(axis=1) * (1 + MARGEN)).any():
+        raise ValueError("hay velas con un mínimo mayor que su apertura o su cierre")
+    for ticker, g in df_long.groupby('ticker'):
+        pasos = np.diff(np.sort(g.index.to_numpy('datetime64[ns]')))
+        if len(pasos) and (pasos != pasos[0]).any():
+            raise ValueError(f"a {ticker} le faltan velas: usa completar_grilla() antes")
+
+
 def backtest_realista(df_long: pd.DataFrame, capital_inicial: float = CAPITAL_INICIAL,
                       costos: Costos = Costos(), riesgo: Riesgo = Riesgo()) -> Resultado:
     """Backtest con costos, tamaño según el riesgo y sin ventas en corto.
@@ -295,18 +323,9 @@ def backtest_realista(df_long: pd.DataFrame, capital_inicial: float = CAPITAL_IN
         Resultado con curva, ejecuciones, operaciones y metricas.
 
     Raises:
-        ValueError: si hay señales distintas de 0 y 1, dos velas del mismo activo
-            a la misma hora, precios vacíos o no positivos, o capital no positivo.
+        ValueError: si los datos no son confiables (ver _validar_entrada).
     """
-    if not df_long['senal'].isin([0, 1]).all():
-        raise ValueError("backtest_realista solo acepta señales 0 y 1: usa solo_comprado() antes")
-    if pd.MultiIndex.from_arrays([df_long['ticker'], df_long.index]).has_duplicates:
-        raise ValueError("hay velas duplicadas: el mismo activo aparece dos veces a la misma hora")
-    precios = df_long[['open', 'low', 'close']].to_numpy('float64')
-    if not (np.isfinite(precios).all() and (precios > 0).all()):
-        raise ValueError("hay precios vacíos, infinitos, cero o negativos")
-    if not (math.isfinite(capital_inicial) and capital_inicial > 0):
-        raise ValueError(f"el capital inicial debe ser positivo: {capital_inicial}")
+    _validar_entrada(df_long, capital_inicial)
 
     curvas, ejecuciones, metricas, por_activo = [], [], {}, {}
     for ticker, v in df_long.groupby('ticker'):

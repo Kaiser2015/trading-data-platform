@@ -6,7 +6,7 @@ Instrucciones para Codex y para cualquier otra IA de OpenAI que abra este proyec
 
 Solo lees, pruebas y reportas. **No modifiques, crees, muevas ni borres archivos del proyecto,** aunque encuentres un error y sepas arreglarlo. Claude es la única IA que cambia el código. Así siempre hay una sola versión del sistema.
 
-La única excepción es el informe de tu auditoría: puedes guardarlo como archivo nuevo en `auditorias/`, con el nombre `AAAA-MM-DD-chatgpt-tema.md`. No edites los informes que ya existen.
+Tu informe tampoco va en un archivo: escríbelo completo en el chat. Kaiser le pasa el enlace a Claude, que lo guarda y lo responde en `auditorias/`.
 
 Si Kaiser te pide cambiar código, recuérdale esta regla y pregúntale si quiere hacer una excepción antes de tocar nada.
 

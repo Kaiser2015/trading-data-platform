@@ -4,6 +4,8 @@ La más reciente va arriba. Una decisión no se borra: si cambia, se agrega otra
 
 | Fecha | Decisión | Razón |
 | --- | --- | --- |
+| 2026-12-24 | Los informes de ChatGPT se escriben en el chat y solo Claude actualiza `auditorias/`. Reemplaza el permiso anterior de Codex para guardar su informe | Así ChatGPT no necesita permiso de escritura en la carpeta |
+| 2026-12-24 | El motor rechaza datos incompletos en lugar de saltárselos: velas sin activo, sin fecha, faltantes o con precios imposibles | Una vela perdida puede ocultar una salida de emergencia (tercera auditoría) |
 | 2026-12-24 | La prueba de stops de la etapa 3 exige ganar vendiendo todos al mínimo de la vela y, además, en el 95 % de 1.000 mezclas al azar. Reemplaza la decisión de más abajo sobre el mínimo de la vela | Vender siempre al mínimo no es el peor caso: una mezcla puede terminar peor (segunda revisión de ChatGPT) |
 | 2026-12-24 | La función de cada estrategia se escribe con nombre en un archivo, y sus números van en `parametros` | Así el registro detecta cualquier cambio en la señal y no cuenta variantes de menos |
 | 2026-12-24 | La tarea 11 se cierra cuando cada hallazgo está corregido o descartado con prueba y ninguno confirmado de gravedad alta o media queda abierto | Es el criterio del plan maestro. Una auditoría siempre puede encontrar algo menor |

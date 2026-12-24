@@ -2,6 +2,13 @@
 
 Lo más reciente va arriba. Una entrada por entrega.
 
+## 2026-12-24: tercera auditoría
+
+- ChatGPT dejó tres condiciones para aprobar la tarea 11. Dos están cumplidas: el conteo de variantes y el rechazo de datos incompletos.
+- La tercera depende de Gemini: su réplica usa las reglas anteriores, porque la descripción cambió después de que la hizo. Se le preparó `casos_limite.csv`.
+- También se corrigieron los dos hallazgos de gravedad baja. `tests_motor.py` pasa a 49 pruebas.
+- Los resultados de la primera corrida siguen iguales.
+
 ## 2026-12-24: segunda ronda de correcciones de la auditoría
 
 - ChatGPT confirmó que los 8 errores anteriores quedaron resueltos y encontró 5 nuevos. Los 5 se reprodujeron y se corrigieron. `tests_motor.py` pasa a 46 pruebas.

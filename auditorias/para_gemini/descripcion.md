@@ -77,8 +77,19 @@ Una posición abierta al final no se vende: se valora al último cierre.
 
 **Margen de redondeo.** En las comparaciones `minimo(t) <= stop`, `capital <= 85 % del máximo` y `apertura(t) <= stop`, dos números que difieren en menos de una parte en mil millones se consideran iguales.
 
-## 6. Qué entregar
+## 6. Casos límite
+
+El archivo `casos_limite.csv` tiene diez casos cortos. Cada uno empieza con una cuenta nueva y usa las mismas reglas de las secciones 4 y 5, con estas diferencias:
+
+- El ATR y la señal ya vienen dados en las columnas `atr` y `senal`. No calcules indicadores ni completes horas.
+- `capital_inicial` reemplaza los 10.000 USDT, y `riesgo_por_operacion` reemplaza el `0.01` del tamaño de la compra.
+- `vela` es el orden dentro del caso, desde 1.
+
+Los casos 1, 4 y 6 solo salen bien si aplicas el margen de redondeo de la sección 5.
+
+## 7. Qué entregar
 
 1. El código completo.
 2. Por activo: número de compras, número de ventas por cada motivo, capital final, comisión total, caída máxima al cierre y fecha en que se detuvo.
 3. Un archivo `resultado_gemini.csv` con una fila por ejecución y estas columnas: `activo`, `fecha`, `lado` (compra o venta), `motivo`, `cantidad` (negativa en las ventas), `precio` (con deslizamiento) y `comision`. Usa todos los decimales, sin redondear.
+4. Un archivo `casos_limite_gemini.csv` con una fila por ejecución de los casos límite y estas columnas: `caso`, `vela`, `lado`, `motivo`, `cantidad`, `precio`, `comision` y `capital_final`. En `capital_final` repite el capital del caso tras la última vela. Si un caso no tiene ejecuciones, pon una fila con `lado` igual a `ninguna`, las demás columnas en 0 y su `capital_final`.
