@@ -232,12 +232,17 @@ def validar(h: Hipotesis, velas: pd.DataFrame, sharpes: list[float], avisar: Cal
         sharpes: resultado de sharpes_de_todas_las_variantes().
         registro: argumentos extra para correr_experimento (los tests cambian `ruta`).
 
+    Raises:
+        RuntimeError: si los tres cálculos de ganancia no coinciden, o si el
+            registro tiene variantes que no están en `sharpes`.
+
     Returns:
         (resultado, capital total vela por vela). El resultado es un dict con
         'pruebas' (número, nombre, aprobada y detalle), 'aprobada' y las cifras.
     """
-    def correr(datos=velas, parametros=h.parametros, costos=Costos(), riesgo=Riesgo()) -> Resultado:
-        return correr_experimento(datos, h.nombre, h.texto, parametros, h.generar, costos, riesgo, **registro)[0]
+    def correr(datos=velas, parametros=h.parametros, costos=Costos(), riesgo=Riesgo(), desde=None) -> Resultado:
+        return correr_experimento(datos, h.nombre, h.texto, parametros, h.generar, costos, riesgo,
+                                  desde=desde, **registro)[0]
 
     pruebas: list[dict] = []
 
@@ -248,6 +253,9 @@ def validar(h: Hipotesis, velas: pd.DataFrame, sharpes: list[float], avisar: Cal
     base = correr()
     if not conciliar_realista(base)['coinciden'].all():
         raise RuntimeError("Los tres cálculos de ganancia no coinciden: no se puede validar")
+    if contar_intentos(**registro) > len(sharpes):
+        raise RuntimeError(f"El registro tiene {contar_intentos(**registro)} variantes y aquí solo hay {len(sharpes)}. "
+                           "Toda idea que se haya probado debe estar en HIPOTESIS, también las descartadas")
     simulado = h.generar(velas, **h.parametros)
     inicial = CAPITAL_INICIAL * velas['ticker'].nunique()
     curva = cuenta_total(base)
@@ -261,9 +269,10 @@ def validar(h: Hipotesis, velas: pd.DataFrame, sharpes: list[float], avisar: Cal
     anotar('Costos', caros > 0 and al_minimo > 0 and ganan >= EXIGIDO * REPETICIONES,
            f"costos x1,5: {caros:+,.0f} | stops al mínimo: {al_minimo:+,.0f} | ganan {ganan} de {REPETICIONES} mezclas")
 
-    # 2. Datos nuevos
+    # 2. Datos nuevos. Los dos tramos empiezan con cuenta nueva, pero el segundo
+    # calcula su señal con la historia anterior, que en 2023 ya se conocía.
     antes = _sharpe_total(correr(velas[velas.index < CORTE_TRAMOS])) * math.sqrt(365)
-    despues = _sharpe_total(correr(velas[velas.index >= CORTE_TRAMOS])) * math.sqrt(365)
+    despues = _sharpe_total(correr(desde=CORTE_TRAMOS)) * math.sqrt(365)
     anotar('Datos nuevos', antes > 0 and despues > 0 and despues >= RETENCION_MINIMA * antes,
            f"Sharpe anual hasta 2022: {antes:.2f} | desde 2023: {despues:.2f}")
 
@@ -290,11 +299,10 @@ def validar(h: Hipotesis, velas: pd.DataFrame, sharpes: list[float], avisar: Cal
 
     # 6. Corrección por intentos
     sharpe, retornos = sharpe_diario(curva, inicial)
-    intentos = max(contar_intentos(**registro), len(sharpes))
     z = (retornos - retornos.mean()) / (retornos.std() or 1.0)
     dsr = deflated_sharpe(sharpe, len(retornos), float((z ** 3).mean()), float((z ** 4).mean()),
-                          float(np.var(sharpes, ddof=1)), intentos)
-    anotar('Corrección por intentos', dsr >= EXIGIDO, f"Sharpe corregido {dsr:.3f} con {intentos} variantes")
+                          float(np.var(sharpes, ddof=1)), len(sharpes))
+    anotar('Corrección por intentos', dsr >= EXIGIDO, f"Sharpe corregido {dsr:.3f} con {len(sharpes)} variantes")
 
     # 7. Sensibilidad
     ganan_todas = {n: ganancia(correr(parametros=p, riesgo=r)) for n, p, r in variantes_de_sensibilidad(h.parametros)}

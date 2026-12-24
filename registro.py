@@ -130,12 +130,13 @@ def _huella(df: pd.DataFrame, columnas: list[str], decimales: int | None = None)
     return h.hexdigest()[:12]
 
 
-def huella_datos(df: pd.DataFrame, simulado: pd.DataFrame) -> dict:
+def huella_datos(df: pd.DataFrame, simulado: pd.DataFrame, desde: pd.Timestamp | None = None) -> dict:
     """Describe los datos de un experimento.
 
     Args:
         df: velas antes de generar la señal.
         simulado: lo que recibe el motor, con su señal.
+        desde: ver correr_experimento.
 
     Returns:
         dict con activos, fechas, número de velas y tres huellas:
@@ -147,10 +148,11 @@ def huella_datos(df: pd.DataFrame, simulado: pd.DataFrame) -> dict:
     """
     del_motor = ['open', 'low', 'close', 'n_trades', 'ATR14', 'senal']
     velas = [c for c in ['open', 'high', 'low', 'close', 'volume', 'n_trades', 'delta'] if c in df]
-    return {'activos': sorted(map(str, df['ticker'].unique())), 'desde': str(df.index.min()),
-            'hasta': str(df.index.max()), 'velas': len(df), 'huella': _huella(df, velas),
-            'entrada': _huella(simulado, del_motor),
-            'entrada_redondeada': _huella(simulado, del_motor, decimales=8)}
+    datos = {'activos': sorted(map(str, df['ticker'].unique())), 'desde': str(df.index.min()),
+             'hasta': str(df.index.max()), 'velas': len(df), 'huella': _huella(df, velas),
+             'entrada': _huella(simulado, del_motor),
+             'entrada_redondeada': _huella(simulado, del_motor, decimales=8)}
+    return datos if desde is None else {**datos, 'simulado_desde': str(desde)}
 
 
 def _metricas_a_dict(metricas: pd.DataFrame) -> dict:
@@ -169,7 +171,8 @@ def _iguales(a, b) -> bool:
 def correr_experimento(df: pd.DataFrame, estrategia: str, hipotesis: str, parametros: dict,
                        generar: Callable[..., pd.DataFrame], costos: Costos = Costos(),
                        riesgo: Riesgo = Riesgo(), capital_inicial: float = CAPITAL_INICIAL,
-                       ruta: Path = RUTA_REGISTRO) -> tuple[Resultado, int]:
+                       ruta: Path = RUTA_REGISTRO,
+                       desde: pd.Timestamp | None = None) -> tuple[Resultado, int]:
     """Corre un backtest y lo guarda. Es la única puerta para probar estrategias.
 
     Args:
@@ -180,6 +183,8 @@ def correr_experimento(df: pd.DataFrame, estrategia: str, hipotesis: str, parame
         generar: función (df, **parametros) -> df con la columna senal en 0 y 1.
             Debe estar escrita con nombre en un archivo (ver version_senal).
         ruta: archivo del registro. Se cambia solo en los tests.
+        desde: primera vela que se simula, con cuenta nueva. Las anteriores solo
+            dan historia a la señal y a los indicadores: ese día ya se conocían.
 
     Returns:
         (resultado, número del experimento en el registro).
@@ -195,11 +200,13 @@ def correr_experimento(df: pd.DataFrame, estrategia: str, hipotesis: str, parame
 
     codigo = f'motor:{version_motor()} señal:{version_senal(generar)}'
     simulado = generar(df, **parametros)
+    if desde is not None:
+        simulado = simulado[simulado.index >= desde]
     resultado = backtest_realista(simulado, capital_inicial, costos, riesgo)
     metricas = _metricas_a_dict(resultado.metricas)
 
     parametros, costos_, riesgo_ = (_normalizar(d) for d in (parametros, asdict(costos), asdict(riesgo)))
-    identidad = {'estrategia': estrategia, 'parametros': parametros, 'datos': huella_datos(df, simulado),
+    identidad = {'estrategia': estrategia, 'parametros': parametros, 'datos': huella_datos(df, simulado, desde),
                  'capital': _normalizar(float(capital_inicial)), 'costos': costos_, 'riesgo': riesgo_,
                  'version_codigo': codigo}
     clave = hashlib.sha256(_json(identidad).encode('utf-8')).hexdigest()
@@ -227,6 +234,19 @@ def leer_registro(ruta: Path = RUTA_REGISTRO) -> pd.DataFrame:
         return pd.read_sql_query('SELECT * FROM experimentos ORDER BY id', con)
 
 
+def _resultado(metricas: str) -> str:
+    """Lo que ganó, operó y pagó cada activo, en una sola forma comparable."""
+    return _json({t: [round(m['capital_final'], 6), m['num_operaciones'], round(m['comision_total'], 6)]
+                  for t, m in json.loads(metricas).items()})
+
+
+def _misma_senal(a: pd.DataFrame, b: pd.DataFrame) -> bool:
+    """True si dos versiones del código dieron lo mismo en todas las velas donde se probaron las dos."""
+    x, y = (g.groupby('velas')['entrada'].agg(frozenset) for g in (a, b))
+    comunes = x.index.intersection(y.index)
+    return len(comunes) > 0 and all(x[v] == y[v] for v in comunes)
+
+
 def contar_intentos(ruta: Path = RUTA_REGISTRO) -> int:
     """Cuántas variantes distintas se han probado. La etapa 3 corrige el Sharpe con este número.
 
@@ -236,10 +256,11 @@ def contar_intentos(ruta: Path = RUTA_REGISTRO) -> int:
     las mismas velas, también cuenta.
 
     No cuenta cambiar los costos, el período de datos ni el código del motor:
-    son la misma variante bajo otras condiciones.
+    son la misma variante bajo otras condiciones. Tampoco cuenta editar el
+    código sin cambiar la señal, siempre que las dos versiones se hayan corrido
+    sobre las mismas velas: entre dos resultados iguales no se puede elegir.
 
-    Ante la duda cuenta de más: eso hace la corrección del Sharpe más exigente. Por ejemplo, editar un comentario en el archivo de la
-    estrategia y volver a correrla suma una variante.
+    Ante la duda cuenta de más: eso hace la corrección del Sharpe más exigente.
     """
     reg = leer_registro(ruta)
     if reg.empty:
@@ -247,14 +268,29 @@ def contar_intentos(ruta: Path = RUTA_REGISTRO) -> int:
     datos = reg['datos'].map(json.loads)
     for columna in ['parametros', 'riesgo']:        # las filas viejas guardaban 2.0 donde ahora va 2
         reg[columna] = reg[columna].map(lambda t: _json(_normalizar(json.loads(t))))
-    reg = reg.assign(velas=datos.map(lambda d: d['huella']),
+    reg = reg.assign(velas=datos.map(lambda d: d['huella'] + d.get('simulado_desde', '')),
                      entrada=datos.map(lambda d: d.get('entrada_redondeada', '')),
-                     senal=reg['version_codigo'].map(lambda v: v.partition('señal:')[2]))
-    variante = ['estrategia', 'parametros', 'riesgo', 'senal']
-    # Con las MISMAS velas y el mismo código, dos entradas distintas delatan que
-    # algo más cambió la señal: cada una de más es otra variante
-    de_mas = reg.groupby([*variante, 'velas'])['entrada'].nunique() - 1
-    return int(len(reg[variante].drop_duplicates()) + de_mas.sum())
+                     senal=reg['version_codigo'].map(lambda v: v.partition('señal:')[2]),
+                     resultado=reg['metricas'].map(_resultado))
+
+    # Las filas de antes de que existiera la huella de la señal sobran si otra
+    # fila de la misma estrategia dio exactamente el mismo resultado
+    claves = pd.MultiIndex.from_frame(reg[['estrategia', 'parametros', 'riesgo', 'resultado']])
+    vieja = (reg['senal'] == '').to_numpy()
+    reg = reg[~(vieja & claves.isin(claves[~vieja]))]
+
+    total = 0
+    for _, grupo in reg.groupby(['estrategia', 'parametros', 'riesgo']):
+        distintas: list[pd.DataFrame] = []
+        for _, version in grupo.groupby('senal'):
+            iguales = [_misma_senal(version, d) for d in distintas]
+            # Si coincide con varias, las une a todas: son la misma variante
+            juntas = pd.concat([version, *(d for d, igual in zip(distintas, iguales) if igual)])
+            distintas = [d for d, igual in zip(distintas, iguales) if not igual] + [juntas]
+        # Con las MISMAS velas y el mismo código, dos entradas distintas delatan que
+        # algo más cambió la señal: cada una de más es otra variante
+        total += sum(1 + int((d.groupby('velas')['entrada'].nunique() - 1).sum()) for d in distintas)
+    return total
 
 
 if __name__ == '__main__':

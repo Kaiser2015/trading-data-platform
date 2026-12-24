@@ -492,6 +492,11 @@ def _senal_igual(df: pd.DataFrame) -> pd.DataFrame:
     return df
 
 
+def _senal_con_memoria(df: pd.DataFrame, velas: int) -> pd.DataFrame:
+    """Compra si el cierre supera el promedio de las últimas velas. Sin historia suficiente, 0."""
+    return df.assign(senal=(df['close'] > df['close'].rolling(velas).mean()).astype(int))
+
+
 def _senal_apagada(df: pd.DataFrame) -> pd.DataFrame:
     return df.assign(senal=0)
 
@@ -622,6 +627,60 @@ def test_cambiar_los_indicadores_cambia_la_version_de_la_senal():
         finally:
             registro.__file__ = original
     assert registro.version_senal(_senal_igual) == antes
+
+
+def test_desde_da_historia_sin_heredar_la_cuenta():
+    # Tarea 14: el segundo tramo empieza con cuenta nueva, pero su señal conoce las velas anteriores
+    m = _azar(1).assign(volume=1.0)
+    corte = m.index[200]
+    with tempfile.TemporaryDirectory() as t:
+        ruta = Path(t) / 'r.db'
+        completo, _ = registro.correr_experimento(m, 'x', 'h', {'velas': 60}, _senal_con_memoria, ruta=ruta)
+        tramo, numero = registro.correr_experimento(m, 'x', 'h', {'velas': 60}, _senal_con_memoria, ruta=ruta, desde=corte)
+        assert numero == 2 and registro.contar_intentos(ruta) == 1, "otro tramo no es otra variante"
+    assert tramo.curva.index[0] == corte and tramo.curva['capital'].iloc[0] == 10_000
+    esperado = _senal_con_memoria(m, 60)
+    esperado = backtest_realista(esperado[esperado.index >= corte])
+    pd.testing.assert_frame_equal(tramo.ejecuciones, esperado.ejecuciones)
+    sin_historia = backtest_realista(_senal_con_memoria(m[m.index >= corte], 60))
+    assert not sin_historia.ejecuciones.equals(tramo.ejecuciones), "la historia no cambia nada: el test no prueba nada"
+
+
+def test_editar_el_codigo_sin_cambiar_la_senal_no_suma():
+    a, b, c = (_azar(s).assign(volume=1.0) for s in (1, 2, 3))
+    alta, tope = 'df["close"] > 100', '(df["close"] > 100) & (df["close"] < 106)'
+
+    def contar(*corridas) -> int:
+        """Variantes que quedan en un registro nuevo tras correr cada (velas, condición, comentario)."""
+        with tempfile.TemporaryDirectory() as t:
+            carpeta, ruta = Path(t).resolve(), Path(t) / 'r.db'
+            for velas, condicion, comentario in corridas:
+                cuerpo = f'# {comentario}\ndef generar(df):\n    return df.assign(senal=({condicion}).astype(int))\n'
+                registro.correr_experimento(velas, 'x', 'h', {}, _escribir_estrategia(carpeta, cuerpo), ruta=ruta)
+            return registro.contar_intentos(ruta)
+
+    assert contar((a, alta, 'uno'), (a, alta, 'dos')) == 1, "solo cambió un comentario"
+    assert contar((a, alta, 'uno'), (b, alta, 'dos')) == 2, "sin velas en común no se sabe: cuenta"
+    for i in range(6):      # cambia el orden en que se comparan
+        assert contar((a, alta, f'uno {i}'), (b, alta, f'dos {i}'), (a, alta, f'tres {i}'), (b, alta, f'tres {i}')) == 1
+    # Iguales en `a` y distintas en `b` y en `c`: son dos variantes, ni una ni tres
+    assert contar(*[(velas, regla, '') for velas in (a, b, c) for regla in (alta, tope)]) == 2
+
+
+def test_las_filas_sin_huella_no_cuentan_dos_veces():
+    # Tarea 14, H14-02: el experimento #1 se guardó antes de que existiera la huella de la señal
+    m = _azar(1).assign(volume=1.0)
+    with tempfile.TemporaryDirectory() as t:
+        ruta = Path(t) / 'r.db'
+        registro.correr_experimento(m, 'x', 'h', {}, _senal_igual, ruta=ruta)
+        with contextlib.closing(sqlite3.connect(ruta)) as con, con:
+            con.execute("UPDATE experimentos SET clave = 'vieja', version_codigo = '69683f68c158', "
+                        "datos = json_remove(datos, '$.entrada', '$.entrada_redondeada')")
+        assert registro.contar_intentos(ruta) == 1
+        registro.correr_experimento(m, 'x', 'h', {}, _senal_igual, ruta=ruta)
+        assert len(registro.leer_registro(ruta)) == 2 and registro.contar_intentos(ruta) == 1
+        registro.correr_experimento(m, 'x', 'h', {}, _senal_apagada, ruta=ruta)
+        assert registro.contar_intentos(ruta) == 2, "otra señal, con otro resultado, sí cuenta"
 
 
 def test_version_de_senal_sigue_los_archivos_importados():

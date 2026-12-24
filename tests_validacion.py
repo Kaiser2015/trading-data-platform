@@ -259,14 +259,17 @@ def _moneda(df: pd.DataFrame, semilla: int) -> pd.DataFrame:
     return df.assign(senal=np.repeat(g.random(len(df) // 12 + 1) > 0.5, 12)[:len(df)].astype(int))
 
 
-def _validar(generar, parametros: dict) -> dict:
+def _validar(generar, parametros: dict, semilla: int = 8, escondida: bool = False) -> dict:
+    """Las ocho pruebas en pequeño. `escondida` corre antes otra idea sin incluirla en la lista."""
     h = Hipotesis('prueba', 'solo para el test', generar, parametros)
     originales = validacion.REPETICIONES, validacion.REMUESTREOS
     validacion.REPETICIONES, validacion.REMUESTREOS = 40, 500
     try:
         with tempfile.TemporaryDirectory() as t:
-            ruta, v = Path(t) / 'r.db', _dos(8, dias=100)
+            ruta, v = Path(t) / 'r.db', _dos(semilla, dias=100)
             sharpes = validacion.sharpes_de_todas_las_variantes(v, {'prueba': h}, ruta=ruta)
+            if escondida:
+                validacion.correr_experimento(v, 'otra', 'nadie la mencionó', {'semilla': 7}, _moneda, ruta=ruta)
             return validacion.validar(h, v, sharpes, lambda _: None, ruta=ruta)[0]
     finally:
         validacion.REPETICIONES, validacion.REMUESTREOS = originales
@@ -283,6 +286,31 @@ def test_una_regla_al_azar_no_aprueba():
         r = _validar(_moneda, {'semilla': semilla})
         falladas = {p['numero'] for p in r['pruebas'] if not p['aprobada']}
         assert not r['aprobada'] and len(falladas) >= 4, falladas
+
+
+def test_datos_nuevos_usa_la_historia_anterior():
+    # Tarea 14, H14-01: al cortar las velas en 2023, tendencia perdía los días anteriores
+    # y empezaba a operar tarde, aunque esa historia ya se conocía.
+    p, v = {'velas_entrada': 240, 'velas_salida': 120}, _dos(6, dias=100)
+    corte = validacion.CORTE_TRAMOS
+
+    def sharpe(simulado: pd.DataFrame) -> float:
+        return sharpe_diario(cuenta_total(backtest_realista(simulado)), 20_000)[0] * math.sqrt(365)
+    completa = tendencia(v, **p)
+    con_historia, sin_historia = sharpe(completa[completa.index >= corte]), sharpe(tendencia(v[v.index >= corte], **p))
+    assert abs(con_historia - sin_historia) > 0.05, "la historia no cambia nada: el test no prueba nada"
+    detalle = _validar(tendencia, p, semilla=6)['pruebas'][1]['detalle']
+    assert detalle.endswith(f'desde 2023: {con_historia:.2f}'), f'{detalle} | con historia {con_historia:.2f}'
+
+
+def test_validar_exige_todas_las_variantes():
+    # Probar una idea y no incluirla en la lista haría más fácil la prueba 6
+    try:
+        _validar(_moneda, {'semilla': 50}, escondida=True)
+    except RuntimeError as e:
+        assert 'HIPOTESIS' in str(e)
+    else:
+        raise AssertionError("aceptó una validación con una variante escondida")
 
 
 def test_las_ocho_pruebas_en_orden():

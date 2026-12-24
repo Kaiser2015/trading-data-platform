@@ -2,6 +2,15 @@
 
 Lo más reciente va arriba. Una entrada por entrega.
 
+## 2026-12-24: tarea 14 cerrada, con una corrección
+
+- ChatGPT repitió la validación y ratificó el veredicto: las dos estrategias se descartan.
+- Encontró un error de Claude en la prueba 2: el código borraba la historia anterior a 2023. Corregido, tendencia pasa de 4 a 5 pruebas de 8 y sigue descartada.
+- El registro contaba dos veces el ejemplo del Mes 1. Ahora son 17 variantes y no 18.
+- Los demás resultados no cambiaron, y ningún límite se movió.
+- `tests_motor.py` pasa a 52 pruebas y `tests_validacion.py` a 23. Las nuevas fallan con el código anterior.
+- El detalle está en `auditorias/2026-12-24-chatgpt-tarea-14.md`. Falta que Kaiser decida si se construye el bot en modo demo.
+
 ## 2026-12-24: etapa 3, primer veredicto
 
 - Nuevos: `estrategias.py`, `validacion.py` y `tests_validacion.py` (21 pruebas).

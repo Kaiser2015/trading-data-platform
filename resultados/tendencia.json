@@ -14,8 +14,8 @@
     {
       "numero": 2,
       "nombre": "Datos nuevos",
-      "aprobada": false,
-      "detalle": "Sharpe anual hasta 2022: 1.45 | desde 2023: 0.99"
+      "aprobada": true,
+      "detalle": "Sharpe anual hasta 2022: 1.45 | desde 2023: 1.33"
     },
     {
       "numero": 3,
@@ -39,7 +39,7 @@
       "numero": 6,
       "nombre": "Corrección por intentos",
       "aprobada": false,
-      "detalle": "Sharpe corregido 0.381 con 18 variantes"
+      "detalle": "Sharpe corregido 0.397 con 17 variantes"
     },
     {
       "numero": 7,

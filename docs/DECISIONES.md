@@ -4,6 +4,8 @@ La más reciente va arriba. Una decisión no se borra: si cambia, se agrega otra
 
 | Fecha | Decisión | Razón |
 | --- | --- | --- |
+| 2026-12-24 | Se corrige la prueba 2: la cuenta empieza de cero en 2023, pero la señal conoce la historia anterior. Tendencia queda en 5 de 8 y sigue descartada. Reemplaza la razón de la decisión siguiente | Es lo que decía la regla aprobada, y el código no la cumplía (hallazgo H14-01 de ChatGPT). El límite de 70 % no cambió |
+| 2026-12-24 | Editar el código de una estrategia sin cambiar su señal no cuenta como otra variante. Si el registro tiene una variante que la validación no incluye, la validación se detiene | La prueba 6 debe usar tantos resultados como intentos (hallazgo H14-02) |
 | 2026-12-24 | Se descartan tendencia (4 de 8) y FVG (0 de 8). El examen final no se abre | Era la regla acordada antes de probar. Tendencia falló la prueba 2 por poco, y el límite no se ajusta |
 | 2026-12-24 | Kaiser aprueba las dos hipótesis y sus ocho pruebas | Antes de ver resultados |
 | 2026-12-24 | Los informes de ChatGPT se escriben en el chat y solo Claude actualiza `auditorias/`. Reemplaza el permiso anterior de Codex para guardar su informe | Así ChatGPT no necesita permiso de escritura en la carpeta |
@@ -31,5 +33,6 @@ La más reciente va arriba. Una decisión no se borra: si cambia, se agrega otra
 ## Pendientes
 
 - Comisión real de la cuenta de Binance (antes de la tarea 7).
-- Si solo aprueba la estrategia de tendencia, daría unas 3 operaciones en 90 días y no las 30 que pide la simulación. Decidir cómo medir la ejecución en ese caso (antes de la etapa 4).
+- Ninguna estrategia aprobó la etapa 3. Decidir si se construye el bot para probar solo su mecánica en modo demo, sin dinero real. Claude propone usar la señal de FVG: da unas 60 señales en 90 días y tendencia da 3, cuando la simulación pide 30 operaciones.
+- Aprobar o cambiar las propuestas de `RESULTADOS_ETAPA3.md` (antes de escribir otra hipótesis).
 - Guardar `.env` fuera de OneDrive, que copiaría las claves a la nube (antes de la tarea 16).
