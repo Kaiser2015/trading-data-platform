@@ -1,4 +1,14 @@
+# Claves: nunca se suben
+.env
+.env.*
+*.pem
+*.key
+
+# Datos: se vuelven a descargar con descarga.py
+datos/
 *.parquet
 *.csv
+
+# Archivos de Python
 __pycache__/
 .venv/

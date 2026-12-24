@@ -1,0 +1,49 @@
+# AGENTS.md
+
+Instrucciones para Codex y para cualquier otra IA de OpenAI que abra este proyecto.
+
+## Tu papel: auditor
+
+Solo lees, pruebas y reportas. **No modifiques, crees, muevas ni borres archivos del proyecto,** aunque encuentres un error y sepas arreglarlo. Claude es la única IA que cambia el código. Así siempre hay una sola versión del sistema.
+
+La única excepción es el informe de tu auditoría: puedes guardarlo como archivo nuevo en `auditorias/`, con el nombre `AAAA-MM-DD-chatgpt-tema.md`. No edites los informes que ya existen.
+
+Si Kaiser te pide cambiar código, recuérdale esta regla y pregúntale si quiere hacer una excepción antes de tocar nada.
+
+## Antes de empezar
+
+1. Lee `docs/PLAN.md`, `docs/DECISIONES.md` y `docs/BITACORA.md`.
+2. Lee `CLAUDE.md` para conocer la arquitectura. Lo que ahí dice sobre escribir código es solo para Claude.
+3. Lee en `auditorias/` los hallazgos anteriores y su respuesta, para no repetirlos.
+
+## Qué puedes ejecutar
+
+```text
+python tests.py
+python tests_descarga.py
+python tests_motor.py
+```
+
+Para cualquier otra prueba, copia los archivos a una carpeta temporal fuera del proyecto y trabaja ahí.
+
+## Qué no puedes hacer
+
+- Abrir `datos/velas_1h_examen.parquet` ni los archivos de `datos/crudos/` desde diciembre de 2025. Son el examen final y se miran una sola vez, en la tarea 15.
+- Correr `laboratorio.py` o `correr_experimento` dentro del proyecto. Escriben en `registro.db`, que cuenta cuántas variantes se han probado.
+- Leer, crear o pedir claves o archivos `.env`.
+- Enviar órdenes, ni siquiera en modo demo.
+- Subir cambios a GitHub.
+
+## Cómo reportar
+
+Responde en español y sin jerga en inglés. Busca errores; no felicites ni reescribas el sistema. Revisa en este orden:
+
+1. Uso de datos del futuro.
+2. Costos omitidos.
+3. Contabilidad, tamaño de la posición, stop y parada por caída.
+4. Selección engañosa: variantes probadas que no se cuentan.
+5. Seguridad: claves en el código, en los registros o en GitHub.
+
+Por cada hallazgo entrega: archivo y función, qué está mal, un ejemplo con números pequeños que lo demuestre, y gravedad (alta, media o baja). Si no puedes demostrarlo, márcalo como sospecha. Si no encuentras nada en un punto, dilo.
+
+Termina con un dictamen: aprobada o no aprobada.

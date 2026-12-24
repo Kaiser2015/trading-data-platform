@@ -38,9 +38,16 @@ flowchart LR
 | `data_engine.py` | Generación de ticks, ticks → OHLCV con delta, optimización de dtypes, Parquet y benchmark |
 | `modelos.py` | `Instrumento`, `Posicion` y `Portafolio`: contabilidad fill a fill, long y short |
 | `analytics.py` | Indicadores multi-activo y contexto multi-timeframe sin lookahead |
-| `estrategia.py` | Generación de señales y backtest vectorizado con métricas por activo |
+| `estrategia.py` | Generación de señales, backtest vectorizado del Mes 1 y backtest realista de la etapa 2 (costos, tamaño según el riesgo, sin ventas en corto) |
+| `costos.py` | Comisión y deslizamiento de cada ejecución |
+| `riesgo.py` | Tamaño de cada compra, stop y parada por caída máxima |
+| `registro.py` | Guarda todos los experimentos en SQLite, salgan bien o mal |
+| `laboratorio.py` | Corre el backtest realista sobre los datos reales de diseño |
+| `descarga.py` | Velas reales de Binance: descarga, verificación, calidad y separación del examen final |
 | `reporte.py` | Tabla resumen, matriz de correlación y veredicto |
 | `tests.py` | 28 tests: casos a mano, invariantes y perturbación |
+| `tests_descarga.py` | 15 tests de la descarga, sin usar internet |
+| `tests_motor.py` | 38 tests de costos, riesgo, backtest realista y registro |
 | `main.py` | Orquesta el pipeline completo |
 
 ---
@@ -54,6 +61,13 @@ pip install numpy pandas pyarrow
 
 python main.py     # pipeline completo: datos, backtest, portafolio, reporte, tests y benchmark
 python tests.py    # solo la suite de tests
+
+python descarga.py         # baja las velas reales de BTC y ETH (sin cuenta ni claves)
+python tests_descarga.py   # tests de la descarga
+
+python laboratorio.py      # backtest realista con datos reales
+python registro.py         # lista de experimentos guardados
+python tests_motor.py      # tests de la etapa 2
 ```
 
 ---
@@ -67,7 +81,7 @@ python tests.py    # solo la suite de tests
 |---|---|---|
 | ~1.000.000 | 0.494 s | ~2.0M ticks/s |
 
-La meta se cumple con un margen de unas 30 veces. El pipeline usa una sola pasada de `groupby().resample().agg()`; una primera versión con siete pasadas separadas era 3 veces más lenta.
+La meta se cumple con un margen de unas 10 veces. El pipeline usa una sola pasada de `groupby().resample().agg()`; una primera versión con siete pasadas separadas era 3 veces más lenta.
 
 ### Tests
 
@@ -112,6 +126,8 @@ Dos implementaciones independientes de la misma estrategia (1 unidad por señal)
 ---
 
 ## Limitaciones
+
+Las cuatro son del backtest del Mes 1. El backtest realista de la etapa 2 usa datos reales, cobra costos, ejecuta en la apertura de la vela siguiente y calcula el tamaño según el riesgo.
 
 - Datos sintéticos (random walk): sirven para validar la mecánica, no para evaluar estrategias.
 - Sin comisiones ni slippage en el backtest; la estimación de costos del reporte es lineal y aproximada.

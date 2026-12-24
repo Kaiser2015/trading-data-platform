@@ -1,0 +1,37 @@
+# Bitácora
+
+Lo más reciente va arriba. Una entrada por entrega.
+
+## 2026-12-24: instrucciones para las IA
+
+- `AGENTS.md` decía que Codex escribe el código. Ahora lo limita a leer, probar y reportar.
+- `CLAUDE.md` describe también la etapa 2, el examen final bajo llave y las reglas del registro.
+
+## 2026-12-24: réplica de Gemini y correcciones de la auditoría
+
+- Gemini repitió el cálculo sin ver el código: 1.330 de 1.330 ejecuciones iguales.
+- ChatGPT encontró 8 errores y 2 sospechas en el código. Los 8 se reprodujeron y se corrigieron, cada uno con su prueba. `tests_motor.py` pasa de 28 a 38 pruebas.
+- Los resultados de la primera corrida no cambian: ninguno de los errores llegó a ocurrir con esos datos.
+- El detalle está en `auditorias/`. Falta que ChatGPT revise las correcciones.
+
+## 2026-12-23: motor con costos, riesgo y registro (tareas 7, 8 y 9)
+
+- Nuevos: `costos.py`, `riesgo.py`, `registro.py`, `laboratorio.py` y `tests_motor.py` (28 pruebas). `estrategia.py` se amplió; las funciones del Mes 1 no cambiaron.
+- La ganancia se calcula por tres caminos y coincide.
+- Primera corrida con datos reales, con la señal de ejemplo del Mes 1: BTC −10,56 % y ETH +2,02 %. La parada por caída de 15 % detuvo las dos cuentas en junio de 2020.
+- Detalle encontrado en `generar_senales`: cuando la SMA20 no cambia, el redondeo puede hacerla parecer creciente. Pasa en 3 velas de ETH de 51.864. No se corrigió porque es la señal de ejemplo; las estrategias de la etapa 3 deben comparar `cierre > cierre de hace 20 velas`.
+- Falta la réplica de Gemini (tarea 10) y la auditoría de ChatGPT (tarea 11).
+
+## 2026-12-23: primera descarga real, etapa 1 cerrada
+
+- 83 meses de BTC y 83 de ETH, todos verificados con su CHECKSUM.
+- Datos de diseño: 51.833 velas por activo, de enero de 2020 a noviembre de 2025. Cero duplicados y cero velas imposibles.
+- Faltan 31 horas por activo (0,06 %), en 15 tramos entre 2020 y 2023. Son exactamente las mismas en BTC y ETH, lo que apunta a paradas de Binance y no a errores de descarga.
+- El año del examen final está completo: ningún hueco. No se miraron sus precios.
+
+## 2026-12-23: protección de claves y descarga de datos
+
+- `.gitignore` ahora excluye `.env` y la carpeta `datos/`.
+- Nuevo módulo `descarga.py` con 15 pruebas propias en `tests_descarga.py`.
+- Corregido el README: la velocidad supera la meta unas 10 veces, no 30 (hallazgo de ChatGPT).
+- **Probado con archivos fabricados, no con los de Binance.** La primera descarga real la hace Kaiser.

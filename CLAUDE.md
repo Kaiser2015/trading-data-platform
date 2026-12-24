@@ -1,0 +1,95 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Project
+
+Python (3.10+) platform that turns synthetic tick data into OHLCV candles, computes multi-asset indicators without lookahead, runs a vectorized backtest, and reconciles it against an event-driven portfolio. Month-1 final project of a study plan in algorithmic trading. All code, identifiers, docstrings, and output are in **Spanish** — keep new code consistent with that (e.g. `senal`, `posicion`, `generar_*`, `agregar_*`).
+
+## Commands
+
+```bash
+pip install numpy pandas pyarrow
+
+python main.py      # full pipeline: data, backtest, portfolio, reconciliation, report, tests, benchmark
+python tests.py     # custom runner: runs all test_* functions, reports each, exits 1 on any failure
+pytest tests.py     # also works (pytest is not a listed dependency)
+pytest tests.py::test_mtf_sin_lookahead           # single test via pytest
+python -c "import tests; tests.test_reducir_short()"  # single test without pytest
+```
+
+There is no build step, linter config, or package structure — flat modules imported by name. Tests use ~1M ticks and are cached via `functools.lru_cache` fixtures (`_ticks`, `_ohlcv_5m`, `_ohlcv_1h`, `_pipeline`); tests must treat these as read-only.
+
+## Architecture
+
+Pipeline (orchestrated in `main.py`):
+
+```
+ticks -> OHLCV (5min, 1h) -> indicators -> 1h context -> signals
+      -> vectorized backtest -> OOP portfolio (fills) -> reconciliation -> report
+```
+
+- `data_engine.py` — `generar_ticks` (seeded random walk for BTC/ETH/SOL; tests depend on seed determinism), `ticks_a_ohlcv` (single `groupby('ticker').resample().agg()` pass, adds `n_trades` and `delta`), dtype optimization, Parquet I/O, benchmark (checkpoint: 1M ticks → OHLCV in < 5 s).
+- `analytics.py` — `agregar_indicadores` (retorno, SMA20, EMA20, ATR14, vwap_dia, vol_zscore) and `contexto_multi_timeframe` (merge_asof of higher-TF columns).
+- `estrategia.py` — `generar_senales` (VWAP + SMA20 slope confluence → `senal` ∈ {1, -1, 0}) and `backtest` (returns `(df, metricas)`; metric column names are a contract checked by `test_columnas_metricas` and consumed by `reporte.py`).
+- `modelos.py` — event-driven `Posicion` / `Portafolio`: fill-by-fill accounting for long/short including flips. Cash convention: `cash -= qty * precio`.
+- `reporte.py` — summary table, return correlation, linear cost estimate, verdict. Prints *and* returns a dict.
+- `main.py` — also contains the bridge `simular_portafolio` (signal diffs per ticker → fills) and `conciliar`, which requires OOP P&L and vectorized linear P&L to match exactly (`np.isclose`).
+
+### Invariants that the tests enforce (don't break them)
+
+- **Long format everywhere:** DatetimeIndex (candle *start*) + `ticker` column. Any operation that looks at other rows (`shift`, `rolling`, `ewm`, `cumsum`, `diff`, `pct_change`) must be grouped by `ticker`. `test_backtest_invariante_al_orden` shuffles rows to catch violations.
+- **No lookahead:** signal at close of t is executed at that close; position earns from t+1 via per-ticker `shift(1)` (`senal_ejecutable`). Perturbation tests alter future data and require past values to be unchanged. Rolling windows only — never full-history normalization (e.g. `vol_zscore` uses a 288-candle window).
+- **Multi-timeframe:** because resample labels candles by start, higher-TF columns are `shift(1)`-ed per ticker before `merge_asof(direction='backward')` so only closed candles are used.
+- **Regular time grid:** empty candles are kept (flat price = forward-filled close, volume/delta = 0), not dropped.
+- **Prices stay `float64`** (`optimizar_dtypes` skips price columns).
+- **No mutation of inputs:** functions copy their DataFrame arguments (`test_no_mutacion`).
+- **Fail loudly:** `Portafolio.equity` raises `KeyError` on a missing price for an open position; invalid fills raise `FillInvalidoError` without touching state.
+- Test style: hand-computed cases come in long/short mirror pairs; `_pct` metrics are on a 0–100 scale.
+
+## Etapa 2 y plan del proyecto
+
+Lo de arriba describe el proyecto final del Mes 1, que se conserva sin cambios. Encima se construye un bot de BTC y ETH en modo simulado. Antes de trabajar, lee `docs/PLAN.md` (etapas y reglas), `docs/DECISIONES.md` (qué se decidió y por qué) y `docs/BITACORA.md` (qué se hizo).
+
+```bash
+python descarga.py         # baja las velas reales (datos públicos, sin claves)
+python laboratorio.py      # backtest realista sobre los datos de diseño
+python registro.py         # experimentos guardados
+python tests_descarga.py
+python tests_motor.py
+```
+
+- `descarga.py`: velas de 1 hora verificadas. `cargar_velas_diseno()` completa las horas que faltan con precio plano y `n_trades = 0`.
+- `costos.py` y `riesgo.py`: comisión, deslizamiento, tamaño de cada compra, stop y parada por caída máxima.
+- `estrategia.py`: `backtest_realista` es el motor de la etapa 2. A diferencia del `backtest` del Mes 1, ejecuta en la **apertura de la vela siguiente**, solo está comprado o fuera, y cobra costos.
+- `registro.py`: `correr_experimento` corre un backtest y lo guarda en `registro.db`.
+
+### Quién hace qué
+
+- **Claude** es la única IA que cambia el código.
+- **ChatGPT y Codex** auditan. Sus instrucciones están en `AGENTS.md`.
+- **Gemini** repite los cálculos desde una descripción escrita, sin ver el código.
+- **Kaiser** aprueba y es el único que maneja claves y dinero.
+
+### Reglas de la etapa 2 en adelante
+
+- **Examen final bajo llave:** no abras `datos/velas_1h_examen.parquet` ni los meses de `datos/crudos/` desde diciembre de 2025. Se miran una sola vez, en la tarea 15.
+- **Toda estrategia se prueba con `correr_experimento`,** nunca con `backtest_realista` suelto. La hipótesis se escribe antes de ver el resultado. `registro.db` no se borra ni se edita.
+- **Los límites de las ocho pruebas de la etapa 3 no se ajustan** después de ver un resultado.
+- **Las comparaciones de precios contra un límite usan `riesgo.alcanza`,** no `<=` directo: el redondeo puede saltarse un stop.
+- **Las señales nuevas comparan `close > close` de hace 20 velas** en lugar de la SMA20 contra la anterior: es lo mismo, sin error de redondeo.
+- **Todo hallazgo de una auditoría** se reproduce primero, se corrige con una prueba que falle sin la corrección, y se responde en `auditorias/`.
+- **Cada entrega** actualiza `docs/BITACORA.md`, y `docs/DECISIONES.md` si se decidió algo.
+
+## Cómo trabajar conmigo
+- Responde en español.
+- Claude escribe y modifica la lógica de señales, backtest y riesgo; yo la apruebo. Si encuentras un problema, explica la causa raíz y cómo detectarlo, no solo la corrección.
+- Antes de cambios en varios archivos, propón un plan y espera mi aprobación.
+- Nunca toques credenciales ni archivos .env, ni envíes órdenes reales.
+
+## Bugs mecánicos que suelo cometer (revisa siempre)
+- Funciones sin return.
+- Mutar argumentos sin .copy().
+- Métodos que devuelven un objeto nuevo y no se reasignan (astype, dropna, sort_values, fillna).
+- Precedencia de & y | sin paréntesis; comparaciones imposibles.
+- Métricas _pct sin multiplicar por 100.

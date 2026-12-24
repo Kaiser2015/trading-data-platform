@@ -1,0 +1,27 @@
+# Decisiones
+
+La más reciente va arriba. Una decisión no se borra: si cambia, se agrega otra que la reemplaza.
+
+| Fecha | Decisión | Razón |
+| --- | --- | --- |
+| 2026-12-24 | Codex solo lee y audita. No modifica el proyecto, salvo para guardar su informe en `auditorias/` | Solo una IA cambia el código, para que haya una única versión del sistema |
+| 2026-12-24 | En la etapa 3, una estrategia debe ganar también cuando cada stop se vende al mínimo de la vela | Con velas de 1 hora no se sabe si el precio saltó por debajo del stop. En la señal de ejemplo, ese supuesto cambia a ETH de +2,02 % a −1,34 % |
+| 2026-12-24 | Cambiar los límites de riesgo cuenta como probar otra variante; cambiar los costos o el período, no | Con el riesgo también se puede elegir "la que mejor salió" (hallazgo H10 de ChatGPT) |
+| 2026-12-24 | No se compra si el stop no queda por debajo del precio de mercado | La compra se cerraría en el acto y perdería más de lo planeado (hallazgo H05) |
+| 2026-12-23 | Cada activo tiene su propia cuenta simulada de 10.000 USDT | Permite ver qué aporta cada uno. Repartir el capital entre los dos se decide después |
+| 2026-12-23 | Tras una salida por stop, no se vuelve a comprar hasta que la señal se apague | Sin esta regla, el bot recompraría en la vela siguiente con la misma señal que acaba de fallar |
+| 2026-12-23 | La parada por caída de 15 % es definitiva | Volver a encender el sistema debe ser una decisión de Kaiser, no automática |
+| 2026-12-23 | Las horas sin velas se completan con precio plano y volumen cero, y el backtest no puede operar en ellas | Mantiene la grilla regular de la plataforma sin simular compras que eran imposibles |
+| 2026-12-23 | Claude escribe la lógica de señales, backtest y riesgo; Kaiser la aprueba. Reemplaza la regla anterior de `CLAUDE.md` | A Kaiser le falta tiempo para escribirla él mismo |
+| 2026-12-23 | Los datos se guardan en dos archivos: diseño (hasta noviembre de 2025) y examen (desde diciembre de 2025) | Así es difícil usar el examen final por accidente |
+| 2026-12-23 | Los huecos se reportan y no se rellenan al descargar | Rellenar es una decisión, y debe tomarse viendo cuántos son |
+| 2026-12-23 | El delta se calcula con el volumen comprador de cada vela | Binance ya lo publica, y evita descargar ticks |
+| 2026-12-23 | Simulación de 90 días y al menos 30 operaciones | Con pocas operaciones no hay qué comparar (observación de ChatGPT) |
+| 2026-12-23 | Modo demo de Binance en lugar de la testnet | La testnet reinicia los saldos cada mes |
+| 2026-12-23 | Comprado o fuera, sin ventas en corto | En spot no se puede vender lo que no se tiene |
+| 2026-12-23 | Velas de 1 hora | En velas de 5 minutos los costos estimados pesan demasiado |
+
+## Pendientes
+
+- Comisión real de la cuenta de Binance (antes de la tarea 7).
+- Guardar `.env` fuera de OneDrive, que copiaría las claves a la nube (antes de la tarea 16).
