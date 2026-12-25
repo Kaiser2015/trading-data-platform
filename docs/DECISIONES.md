@@ -4,6 +4,10 @@ La más reciente va arriba. Una decisión no se borra: si cambia, se agrega otra
 
 | Fecha | Decisión | Razón |
 | --- | --- | --- |
+| 2026-12-25 | El proyecto incluye ML, más datos del mercado y noticias, y avanza por rondas dentro de la etapa 3. En cada una entra una sola cosa, y se queda si mejora al sistema anterior | Es el alcance del documento V3.0. Así se sabe qué aporta cada parte |
+| 2026-12-25 | El bot se construye cuando el sistema completo apruebe el examen final. Reemplaza la propuesta de probarlo ya con la señal de FVG | Tendrá que leer en vivo los mismos datos que use ese sistema, y todavía no se sabe cuáles son |
+| 2026-12-25 | Cripto sigue siendo el mercado del proyecto. Otros mercados quedan para una ronda opcional al final | Tiene datos gratuitos y detallados, y el motor ya está hecho para él. No es el más fácil ni el más seguro |
+| 2026-12-25 | Los meses del documento V3.0 dejan de ser un calendario de estudio. Cada ronda trae una lección corta de estadística o de ML | Kaiser quiere aprender esas dos partes sin frenar el proyecto |
 | 2026-12-24 | Se corrige la prueba 2: la cuenta empieza de cero en 2023, pero la señal conoce la historia anterior. Tendencia queda en 5 de 8 y sigue descartada. Reemplaza la razón de la decisión siguiente | Es lo que decía la regla aprobada, y el código no la cumplía (hallazgo H14-01 de ChatGPT). El límite de 70 % no cambió |
 | 2026-12-24 | Editar el código de una estrategia sin cambiar su señal no cuenta como otra variante. Si el registro tiene una variante que la validación no incluye, la validación se detiene | La prueba 6 debe usar tantos resultados como intentos (hallazgo H14-02) |
 | 2026-12-24 | Se descartan tendencia (4 de 8) y FVG (0 de 8). El examen final no se abre | Era la regla acordada antes de probar. Tendencia falló la prueba 2 por poco, y el límite no se ajusta |
@@ -32,7 +36,6 @@ La más reciente va arriba. Una decisión no se borra: si cambia, se agrega otra
 
 ## Pendientes
 
-- Comisión real de la cuenta de Binance (antes de la tarea 7).
-- Ninguna estrategia aprobó la etapa 3. Decidir si se construye el bot para probar solo su mecánica en modo demo, sin dinero real. Claude propone usar la señal de FVG: da unas 60 señales en 90 días y tendencia da 3, cuando la simulación pide 30 operaciones.
-- Aprobar o cambiar las propuestas de `RESULTADOS_ETAPA3.md` (antes de escribir otra hipótesis).
+- Comisión real de la cuenta de Binance (antes de la etapa 4). Mientras tanto se usa 0,10 %.
+- Aprobar o cambiar las reglas de la ronda 2 (`HIPOTESIS_RONDA2.md`), que ya incluyen los cambios a las pruebas 4, 5 y 6. Antes las critica ChatGPT.
 - Guardar `.env` fuera de OneDrive, que copiaría las claves a la nube (antes de la tarea 16).

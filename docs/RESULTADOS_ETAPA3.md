@@ -46,7 +46,7 @@ Aunque se quitaran la 4 y la 6, tendencia fallaría la 8: la cuenta de BTC cayó
 
 ## Propuestas para la próxima hipótesis
 
-Kaiser debe aprobarlas antes de que se escriba una hipótesis nueva. No se aplican a tendencia ni a FVG.
+Kaiser debe aprobarlas antes de probar una hipótesis nueva. No se aplican a tendencia ni a FVG. Quedaron definidas en `HIPOTESIS_RONDA2.md`.
 
 - **Prueba 4:** comparar con comprar y mantener a igual riesgo.
 - **Prueba 5:** remuestrear juntas las operaciones que coinciden en el tiempo.

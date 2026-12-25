@@ -49,7 +49,7 @@ ticks -> OHLCV (5min, 1h) -> indicators -> 1h context -> signals
 
 ## Etapa 2 y plan del proyecto
 
-Lo de arriba describe el proyecto final del Mes 1, que se conserva sin cambios. Encima se construye un bot de BTC y ETH en modo simulado. Antes de trabajar, lee `docs/PLAN.md` (etapas y reglas), `docs/DECISIONES.md` (qué se decidió y por qué) y `docs/BITACORA.md` (qué se hizo).
+Lo de arriba describe el proyecto final del Mes 1, que se conserva sin cambios. Encima se construye un sistema que opera criptomonedas en modo simulado y avanza por rondas. Antes de trabajar, lee `docs/PLAN.md` (etapas, rondas y reglas), `docs/DECISIONES.md` (qué se decidió y por qué) y `docs/BITACORA.md` (qué se hizo).
 
 ```bash
 python descarga.py         # baja las velas reales (datos públicos, sin claves)
@@ -73,7 +73,8 @@ python tests_motor.py
 
 ### Reglas de la etapa 2 en adelante
 
-- **Examen final bajo llave:** no abras `datos/velas_1h_examen.parquet` ni los meses de `datos/crudos/` desde diciembre de 2025. Se miran una sola vez, en la tarea 15.
+- **Examen final bajo llave:** no abras `datos/velas_1h_examen.parquet` ni los meses de `datos/crudos/` desde diciembre de 2025. Se miran una sola vez, en la tarea 15. De las monedas nuevas no se descarga ningún mes desde diciembre de 2025.
+- **Las reglas de cada ronda se aprueban y se suben a GitHub antes de probar nada.** Las de la ronda 2 están en `docs/HIPOTESIS_RONDA2.md`.
 - **Toda estrategia se prueba con `correr_experimento`,** nunca con `backtest_realista` suelto. La hipótesis se escribe antes de ver el resultado. `registro.db` no se borra ni se edita.
 - **Los límites de las ocho pruebas de la etapa 3 no se ajustan** después de ver un resultado.
 - **Las comparaciones de precios contra un límite usan `riesgo.alcanza`,** no `<=` directo: el redondeo puede saltarse un stop.

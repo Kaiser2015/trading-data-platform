@@ -29,6 +29,7 @@ Para cualquier otra prueba, copia los archivos a una carpeta temporal fuera del 
 ## Qué no puedes hacer
 
 - Abrir `datos/velas_1h_examen.parquet` ni los archivos de `datos/crudos/` desde diciembre de 2025. Son el examen final y se miran una sola vez, en la tarea 15.
+- Descargar o probar datos de otras monedas antes de que Kaiser apruebe las reglas de esa ronda. Los meses desde diciembre de 2025 no se descargan en ningún caso.
 - Correr `laboratorio.py` o `correr_experimento` dentro del proyecto. Escriben en `registro.db`, que cuenta cuántas variantes se han probado.
 - Leer, crear o pedir claves o archivos `.env`.
 - Enviar órdenes, ni siquiera en modo demo.

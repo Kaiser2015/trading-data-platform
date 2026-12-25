@@ -2,6 +2,14 @@
 
 Lo más reciente va arriba. Una entrada por entrega.
 
+## 2026-12-25: reglas de la ronda 2, sin probar nada
+
+- Kaiser aprobó seguir por rondas en la etapa 3. La ruta está en `docs/PLAN.md`.
+- `docs/HIPOTESIS_RONDA2.md` propone probar la misma tendencia con unas 30 monedas en una sola cuenta. Cambian las pruebas 4, 5 y 6, y el archivo dice en qué son más fáciles que las de la ronda 1.
+- El archivo de Binance tiene más de 700 pares contra USDT. 83 no deben entrar, y desde junio de 2026 también hay acciones vendidas como fichas. Solo se miraron nombres y fechas, ningún precio.
+- No cambió ningún programa ni `registro.db`.
+- Falta que ChatGPT critique las reglas y que Kaiser las apruebe.
+
 ## 2026-12-24: tarea 14 cerrada, con una corrección
 
 - ChatGPT repitió la validación y ratificó el veredicto: las dos estrategias se descartan.

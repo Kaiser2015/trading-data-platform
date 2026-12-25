@@ -144,6 +144,4 @@ Las cuatro son del backtest del Mes 1. El backtest realista de la etapa 2 usa da
 
 ## Próximos pasos
 
-- **Mes 2:** Volume Profile, market structure y conceptos SMC formulados como hipótesis comprobables.
-- **Mes 3:** data warehouse con más de un año de tick data real de Binance.
-- **Mes 4:** backtesting con costos realistas, position sizing, walk-forward y registro de experimentos.
+El proyecto dejó de seguir el calendario de estudio y avanza por rondas: más monedas, aprendizaje automático, datos del mercado y noticias. En cada una entra una sola cosa nueva, y se queda solo si mejora al sistema anterior. El detalle está en `docs/PLAN.md`.
