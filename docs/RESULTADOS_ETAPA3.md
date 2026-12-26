@@ -38,6 +38,7 @@ Reglas y límites: `HIPOTESIS.md`, aprobado antes de correr. Datos de diseño, d
 
 Se encontraron después de ver el resultado, así que **no cambian el veredicto**:
 
+- **Prueba 3.** Baraja BTC y ETH por separado. Como se mueven juntas, eso puede hacer pasar un solo acierto por dos (lo mostró la crítica de ChatGPT a la ronda 2). Al mover las dos juntas, tendencia también supera a 1.000 de 1.000.
 - **Prueba 4.** Compara la ganancia total de una estrategia que invierte una parte pequeña del capital con otra que lo invierte todo. Eso favorece a comprar y mantener.
 - **Prueba 5.** Trata cada operación como independiente, pero BTC y ETH a veces ganan con el mismo movimiento: dos operaciones simultáneas de octubre de 2020 suman el 58 % de la ganancia de tendencia. Si se agrupan las que coinciden en el tiempo, el límite inferior baja de +0,529 % a +0,291 %, y aprueba igual.
 - **Prueba 6.** Mezcla las variantes de ideas muy distintas. Eso agranda la varianza y sube el Sharpe que se atribuye a la suerte (1,31 anual).

@@ -4,6 +4,7 @@ La más reciente va arriba. Una decisión no se borra: si cambia, se agrega otra
 
 | Fecha | Decisión | Razón |
 | --- | --- | --- |
+| 2026-12-25 | Kaiser aprueba las reglas de la ronda 2 (`HIPOTESIS_RONDA2.md`), con tres niveles para decidir si las 30 monedas se quedan | Antes de probar nada. ChatGPT pedía un solo nivel, con evidencia fuerte. En una simulación, una mejora real solo lo alcanzó entre 22 y 38 veces de cada 100 |
 | 2026-12-25 | El proyecto incluye ML, más datos del mercado y noticias, y avanza por rondas dentro de la etapa 3. En cada una entra una sola cosa, y se queda si mejora al sistema anterior | Es el alcance del documento V3.0. Así se sabe qué aporta cada parte |
 | 2026-12-25 | El bot se construye cuando el sistema completo apruebe el examen final. Reemplaza la propuesta de probarlo ya con la señal de FVG | Tendrá que leer en vivo los mismos datos que use ese sistema, y todavía no se sabe cuáles son |
 | 2026-12-25 | Cripto sigue siendo el mercado del proyecto. Otros mercados quedan para una ronda opcional al final | Tiene datos gratuitos y detallados, y el motor ya está hecho para él. No es el más fácil ni el más seguro |
@@ -37,5 +38,4 @@ La más reciente va arriba. Una decisión no se borra: si cambia, se agrega otra
 ## Pendientes
 
 - Comisión real de la cuenta de Binance (antes de la etapa 4). Mientras tanto se usa 0,10 %.
-- Aprobar o cambiar las reglas de la ronda 2 (`HIPOTESIS_RONDA2.md`), que ya incluyen los cambios a las pruebas 4, 5 y 6. Antes las critica ChatGPT.
 - Guardar `.env` fuera de OneDrive, que copiaría las claves a la nube (antes de la tarea 16).

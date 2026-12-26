@@ -2,6 +2,14 @@
 
 Lo más reciente va arriba. Una entrada por entrega.
 
+## 2026-12-25: las reglas de la ronda 2, corregidas
+
+- ChatGPT encontró seis fallas en la propuesta, cuatro de gravedad alta. Las seis se comprobaron y se corrigieron antes de probar nada.
+- La más importante: la prueba contra el azar trataba las 30 monedas como independientes. En mercados inventados aprobaba 32 de cada 100 reglas sin ninguna ventaja. La nueva aprueba 6.
+- La ronda 1 tenía el mismo defecto en pequeño. Se repitió bien y el resultado no cambia.
+- El detalle está en `auditorias/2026-12-25-chatgpt-reglas-ronda-2.md`.
+- Kaiser aprobó la versión corregida el mismo día. No se ha probado ninguna estrategia con ella.
+
 ## 2026-12-25: reglas de la ronda 2, sin probar nada
 
 - Kaiser aprobó seguir por rondas en la etapa 3. La ruta está en `docs/PLAN.md`.
