@@ -50,13 +50,13 @@ flowchart LR
 | `monedas.py` | Separa monedas con el mismo nombre y elige las 30 de cada mes |
 | `cartera.py` | Motor de una sola cuenta para muchas monedas, con un tope de riesgo total |
 | `validacion_ronda2.py` | Las ocho pruebas de la ronda 2 y la comparación con BTC y ETH |
-| `ensayo_ronda2.py` | Las ocho pruebas en 200 mercados inventados donde ninguna regla puede ganar |
+| `ensayo_ronda2.py` | Las ocho pruebas en 200 mercados inventados donde ninguna regla tiene ventaja, y la prueba 3 sola en otros 1.000 |
 | `reporte.py` | Tabla resumen, matriz de correlación y veredicto |
 | `tests.py` | 28 tests: casos a mano, invariantes y perturbación |
 | `tests_descarga.py` | 15 tests de la descarga, sin usar internet |
 | `tests_motor.py` | 52 tests de costos, riesgo, backtest realista y registro |
 | `tests_validacion.py` | 23 tests de las estrategias y de las ocho pruebas |
-| `tests_ronda2.py` | 75 tests de la ronda 2: descarga, listas, motor y pruebas |
+| `tests_ronda2.py` | 87 tests de la ronda 2: descarga, listas, motor y pruebas |
 | `main.py` | Orquesta el pipeline completo |
 
 ---

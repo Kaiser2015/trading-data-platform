@@ -2,6 +2,18 @@
 
 Lo más reciente va arriba. Una entrada por entrega.
 
+## 2026-12-26: ronda 2, correcciones de la auditoría
+
+- Kaiser corrió la descarga: 711 pares, 573 monedas distintas y 36 elegidas cada mes, hasta noviembre de 2025. Los datos están bien.
+- ChatGPT no aprobó el motor y encontró diez fallas, dos de gravedad alta. Las diez se repitieron. Nueve están corregidas, cada una con su prueba.
+- Ninguna cambia los datos descargados. Se comprobó con el código corregido: las listas salen idénticas.
+- La décima es la prueba 3, que dejaba pasar demasiadas reglas sin ventaja. Kaiser aprobó exigir 995 calendarios superados y no 950. En 1.000 mercados nuevos sin ventaja, la suerte pasa 3 de cada 100 veces, y antes 9. En 200 con ventaja, la reconoce 82 de cada 100, y antes 94.
+- Kaiser repitió la descarga con el programa corregido. Los datos salieron idénticos.
+- `tests_ronda2.py` pasa de 75 a 87 pruebas. Los módulos de la ronda 1 y `registro.db` no cambiaron.
+- El programa de las ocho pruebas se corrió completo con la descarga real y precios inventados, para que no falle a mitad de camino el día que cuente.
+- Nadie ha corrido la estrategia con las 30 monedas reales. El detalle está en `auditorias/2026-12-26-chatgpt-motor-ronda-2.md`.
+- Falta que ChatGPT revise las correcciones. Después se corren las ocho pruebas, una sola vez.
+
 ## 2026-12-25: ronda 2, descarga y motor listos
 
 - Las reglas aprobadas están en GitHub desde las 19:58, antes de que existiera el código.

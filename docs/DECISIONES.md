@@ -4,6 +4,11 @@ La más reciente va arriba. Una decisión no se borra: si cambia, se agrega otra
 
 | Fecha | Decisión | Razón |
 | --- | --- | --- |
+| 2026-12-26 | Kaiser aprueba que la prueba 3 exija superar a 995 de 1.000 calendarios al azar, y no a 950. Reemplaza la decisión del 25 de diciembre | Con 950 la suerte pasaba 9 de cada 100 veces, y con 995 pasa 3. Se decidió antes de ver un resultado con datos reales. Con 996 daría casi lo mismo, y 995 se había fijado antes de comprobarlo |
+| 2026-12-26 | Una vela imposible detiene la descarga. Reemplaza lo que decía `DETALLES_RONDA2.md`, que la dejaba como una hora sin operaciones | Descartarla puede esconder un stop (hallazgo H02 de ChatGPT). Es la misma razón de la decisión del 24 de diciembre sobre datos incompletos |
+| 2026-12-26 | El rival de la prueba 4 solo compra y vende cuando hay mercado | Con un precio que no existe podía perder lo que en realidad habría ganado, y eso favorecía a la estrategia (hallazgo H07) |
+| 2026-12-26 | Un mes sin monedas, o una señal corrida a un puesto que no existe, detiene la validación | Las reglas no dicen qué hacer, y no se improvisa a mitad de una prueba (hallazgo H04) |
+| 2026-12-26 | Cada experimento de la ronda 2 guarda también las listas completas y el código de las pruebas con que se hizo | Dos validaciones distintas no deben parecer la misma (hallazgo H08) |
 | 2026-12-25 | La cuenta única tiene su propio motor, `cartera.py`. El de la ronda 1 no se toca | Los resultados de la ronda 1 se pueden repetir igual, y el registro no los cuenta otra vez |
 | 2026-12-25 | Los casos que las reglas no describen quedan en `DETALLES_RONDA2.md`, escritos antes de ver un resultado | El archivo de reglas aprobado no se edita |
 | 2026-12-25 | La prueba 3 se queda en 950 de 1.000, aunque el ensayo mostró que es más fácil de lo previsto. ChatGPT la revisa antes de correr nada | Ninguna decisión depende solo de ella: las ocho juntas no dejaron pasar ninguno de 200 mercados sin ventaja |

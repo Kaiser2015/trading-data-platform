@@ -2,17 +2,25 @@
 ensayo_ronda2.py — Módulo 17: las ocho pruebas en mercados inventados.
 
 Antes de usar datos reales, todo el proceso de la ronda 2 se corre en 200
-mercados donde ninguna regla puede ganar: el precio de cada hora sube o baja
-sin que nada anterior ayude a saberlo, y encima hay costos. Si más de 10
-aprueban las ocho pruebas, las pruebas están mal y se corrigen.
+mercados donde ninguna regla tiene ventaja: el precio de cada hora sube o baja
+sin que nada anterior ayude a saber hacia dónde. Una regla puede ganar ahí por
+suerte, pero no en promedio, y encima paga costos. Si más de 10 aprueban las
+ocho pruebas, las pruebas están mal y se corrigen.
 
 Lo que sí imitan los mercados inventados es lo que podría engañar a las
 pruebas: monedas que se mueven juntas, épocas tranquilas y épocas violentas,
 saltos, monedas que nacen y mueren, y volúmenes que cambian de puesto.
 
-Uso (no usa datos reales ni escribe en registro.db):
-    python ensayo_ronda2.py          los 200 mercados: cerca de una hora con numba, y muchas más sin él
-    python ensayo_ronda2.py 3        solo los 3 primeros
+La prueba 3 tiene un ensayo propio: 800 mercados más sin ventaja, para saber
+cuántas veces aprueba por suerte, y 200 con una ventaja conocida, para saber
+cuántas veces la detecta. Por suerte debe aprobar como máximo 5 de cada 100. Con
+esa frecuencia exacta, en 800 mercados saldrían más de 52 solo 2 o 3 veces de
+cada 100, así que ese es el límite.
+
+Uso (no usa datos reales ni escribe en registro.db; con numba tarda horas):
+    python ensayo_ronda2.py               las ocho pruebas en 200 mercados
+    python ensayo_ronda2.py --prueba3     la prueba 3 en otros 1.000
+    python ensayo_ronda2.py 3             las ocho pruebas en 3 mercados, para mirar cómo funciona
 
 Si se interrumpe, vuelve a correrlo: sigue donde iba, mientras no cambie el código.
 """
@@ -22,24 +30,32 @@ import json
 import sys
 import tempfile
 import time
+from collections.abc import Callable
 from concurrent.futures import ProcessPoolExecutor
+from functools import partial
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
 from analytics import agregar_indicadores
-from cartera import armar_mercado, tabla_de_puestos
-from descarga import completar_grilla, lista_meses
+from cartera import CAPITAL_CARTERA, armar_mercado, simular, tabla_de_puestos
+from descarga import lista_meses
 from descarga_ronda2 import PRIMER_MES, PRIMERA_LISTA, PUESTOS_GUARDADOS, ULTIMO_MES
 from estrategias import tendencia
-from monedas import GRANDES, HORA, listas_mensuales, resumir_por_dia, separar_monedas
+from monedas import GRANDES, HORA, Moneda, listas_mensuales, resumir_por_dia, separar_monedas
 from registro import _huella_archivos
 from validacion import CARPETA_RESULTADOS
-from validacion_ronda2 import FIN, INICIO, PRINCIPAL, Datos, validar, variantes_de_la_prueba_7
+from validacion_ronda2 import (EXIGIDO_AZAR, FIN, INICIO, PRINCIPAL, REPETICIONES, Datos, agitacion, calendarios_al_azar,
+                               ganancia_final, validar, variantes_de_la_prueba_7)
 
-MERCADOS = 200
-MAXIMO_APROBADOS = 10
+# Las semillas 0 a 199 fueron el primer ensayo, y de la 2500 a la 2739 se usaron para escoger el límite de la
+# prueba 3. Ninguna sirve para comprobarlo: las de aquí son nuevas
+OCHO_PRUEBAS = range(1000, 1200)
+SOLO_PRUEBA_3 = range(1200, 2000)
+CON_VENTAJA, VENTAJA = range(3000, 3200), 0.035
+MAXIMO_APROBADOS = 10                       # las ocho pruebas, de los 200 de OCHO_PRUEBAS
+MAXIMO_PRUEBA_3 = 52                        # de los 800 de SOLO_PRUEBA_3: 5 de cada 100, más el margen del azar
 CODIGO = ['cartera.py', 'ensayo_ronda2.py', 'estrategias.py', 'monedas.py', 'riesgo.py', 'validacion_ronda2.py']
 DESDE_EL_INICIO, NACEN = 48, 26             # monedas que ya existían en octubre de 2019 y monedas nuevas
 MUEREN, SALTAN, PAUSAN = 12, 2, 2
@@ -65,12 +81,20 @@ def _sacudidas(g: np.random.Generator, forma: tuple[int, int]) -> np.ndarray:
     return np.sqrt(3 / g.chisquare(5, forma))
 
 
-def mercado_inventado(semilla: int) -> dict[str, pd.DataFrame]:
-    """Velas de 1 hora de unas 74 monedas cuyo precio no se puede predecir.
+def mercado_inventado(semilla: int, ventaja: float = 0.0) -> dict[str, pd.DataFrame]:
+    """Velas de 1 hora de unas 74 monedas cuyo precio no se puede predecir, salvo que se pida una ventaja.
 
-    En cada hora, el precio esperado al cierre es el de la apertura. El mínimo y
-    el máximo salen de la distribución exacta de un camino con esa apertura, ese
-    cierre y esa volatilidad, para que vender en un stop tampoco dé ventaja.
+    En cada hora, el precio esperado al cierre es el de la apertura. El mínimo
+    sale de la distribución exacta de un camino con esa apertura, ese cierre y
+    esa volatilidad, para que vender en un stop tampoco dé ventaja. El máximo
+    también, pero cada uno por su lado: no sirven para probar una regla que
+    dependa de cuál se tocó primero.
+
+    Args:
+        ventaja: fuerza de las tendencias. Con 0 no hay. Con más, los precios
+            tienden a seguir unos 20 días en la misma dirección, y una regla de
+            tendencia gana en promedio. Sirve para saber si las pruebas detectan
+            una ventaja que sí existe.
 
     Returns:
         Nombre -> velas publicadas, como las que entrega descarga_ronda2.leer_velas.
@@ -88,6 +112,10 @@ def mercado_inventado(semilla: int) -> dict[str, pd.DataFrame]:
     sola = propia * _epocas(g, dia[-1] + 1, m)[:, dia] * _sacudidas(g, (m, n))
     volatilidad = np.sqrt((beta * comun) ** 2 + sola ** 2)
     cambio = beta * comun * g.normal(size=(1, n)) + sola * g.normal(size=(m, n)) - volatilidad ** 2 / 2
+    if ventaja:
+        otro = np.random.default_rng([semilla, 77])                 # aparte, para no cambiar el resto del mercado
+        rumbos = 0.77 * _ondas(otro, dia[-1] + 1, 1, 20, 1.0) + 0.64 * _ondas(otro, dia[-1] + 1, m, 20, 1.0)
+        cambio += ventaja * volatilidad * rumbos[:, dia]
 
     log_cierre = np.log(np.r_[9000, 200, g.lognormal(1, 2, m - 2)])[:, None] + np.cumsum(cambio, axis=1)
     log_abre = log_cierre - cambio
@@ -129,22 +157,26 @@ def mercado_inventado(semilla: int) -> dict[str, pd.DataFrame]:
     return velas
 
 
-def _para_ronda1(velas: dict[str, pd.DataFrame]) -> pd.DataFrame:
-    """BTC y ETH en el formato de la ronda 1, con sus indicadores."""
-    partes = [v[v.index >= INICIO].assign(ticker=t, volume=v['volumen_usdt'] / v['close'], delta=0.0)
-              for t, v in ((g, velas[g]) for g in GRANDES)]
-    return agregar_indicadores(completar_grilla(pd.concat(partes).drop(columns=['volumen_usdt', 'compra_usdt'])))
+def _para_ronda1(monedas: list[Moneda]) -> pd.DataFrame:
+    """BTC y ETH en el formato de la ronda 1, con sus indicadores. Son las mismas velas que usa la ronda 2."""
+    partes = [m.velas[m.velas.index >= INICIO].assign(ticker=m.nombre, volume=m.velas['volumen_usdt'] / m.velas['close'],
+                                                      delta=0.0) for m in monedas if m.nombre in GRANDES]
+    return agregar_indicadores(pd.concat(partes).drop(columns=['volumen_usdt', 'compra_usdt']))
 
 
-def armar_datos(velas: dict[str, pd.DataFrame]) -> Datos:
-    """Hace con velas inventadas lo mismo que descarga_ronda2 y validacion_ronda2 con las reales."""
+def armar_datos(velas: dict[str, pd.DataFrame], completos: bool = True) -> Datos:
+    """Hace con velas inventadas lo mismo que descarga_ronda2 y validacion_ronda2 con las reales.
+
+    Args:
+        completos: False prepara solo lo que usa la prueba 3, que es más rápido.
+    """
     monedas = [x for nombre, v in velas.items() for x in separar_monedas(nombre, v, FIN)]
     meses = [pd.Timestamp(x) for x in lista_meses(PRIMERA_LISTA, ULTIMO_MES)]
     listas = listas_mensuales(resumir_por_dia(monedas), meses, PUESTOS_GUARDADOS)
     usadas = set(listas['moneda']) | set(GRANDES)
-    variantes = {(v.entrada, v.salida) for v in [PRINCIPAL, *variantes_de_la_prueba_7()]}
+    variantes = {(v.entrada, v.salida) for v in [PRINCIPAL, *(variantes_de_la_prueba_7() if completos else [])]}
     mercado = armar_mercado((x for x in monedas if x.nombre in usadas), INICIO, FIN, sorted(variantes), tendencia)
-    return Datos(mercado, tabla_de_puestos(mercado, listas), _para_ronda1(velas))
+    return Datos(mercado, tabla_de_puestos(mercado, listas), _para_ronda1(monedas) if completos else pd.DataFrame())
 
 
 def ensayar(semilla: int) -> dict:
@@ -153,12 +185,35 @@ def ensayar(semilla: int) -> dict:
     datos = armar_datos(mercado_inventado(semilla))
     with tempfile.TemporaryDirectory() as t:
         r, _ = validar(datos, avisar=lambda _: None, ruta=Path(t) / 'registro.db')
-    cifras = {c: round(r[c], 4) for c in ['ganancia', 'sharpe_anual', 'azar_superado', 'mensual_limite_inferior',
+    cifras = {c: round(r[c], 4) for c in ['ganancia', 'sharpe_anual', 'azar_superado', 'agitacion', 'mensual_limite_inferior',
                                           'sharpe_corregido', 'sharpe_de_la_suerte']}
     return {'semilla': semilla, 'aprobadas': [p['numero'] for p in r['pruebas'] if p['aprobada']],
             'decision': r['decision'], **cifras, 'sharpe_btc_eth': round(r['comparacion']['sharpe_anual'], 4),
             'operaciones': r['metricas']['num_operaciones'], 'monedas_perdidas': r['metricas']['monedas_perdidas'],
             'segundos': round(time.perf_counter() - inicio, 1)}
+
+
+def sharpe_rapido(capital: np.ndarray) -> float:
+    """Sharpe diario de una cuenta que empieza a las 00:00. Es el de validacion.sharpe_diario, sin pasar por pandas."""
+    cierres = np.r_[CAPITAL_CARTERA, capital[23::24]]
+    x = np.diff(cierres) / cierres[:-1]
+    desviacion = x.std(ddof=1)
+    return float(x.mean() / desviacion) if desviacion > 0 else 0.0
+
+
+def medir_prueba_3(semilla: int, ventaja: float = 0.0) -> dict:
+    """La prueba 3 sola, en un mercado inventado: cuántos calendarios supera la estrategia.
+
+    También cuenta cuántos superaría si se comparara el Sharpe, que fue la otra
+    forma de corregir la prueba que se consideró.
+    """
+    datos = armar_datos(mercado_inventado(semilla, ventaja), completos=False)
+    capital = simular(datos.mercado, datos.senales(PRINCIPAL), riesgo=PRINCIPAL.riesgo)[0]
+    azar = calendarios_al_azar(datos, lambda x: (ganancia_final(x), sharpe_rapido(x)))
+    ganancia, sharpe = ganancia_final(capital), sharpe_rapido(capital)
+    return {'semilla': semilla, 'ganancia': round(ganancia, 2), 'sharpe_anual': round(sharpe * 365 ** 0.5, 4),
+            'azar_superado': int((ganancia > azar[:, 0]).sum()), 'azar_superado_en_sharpe': int((sharpe > azar[:, 1]).sum()),
+            'agitacion': round(agitacion(datos), 2)}
 
 
 def resumir(filas: list[dict]) -> dict:
@@ -170,22 +225,47 @@ def resumir(filas: list[dict]) -> dict:
             'ganancia_mediana': float(np.median([f['ganancia'] for f in filas]))}
 
 
-def main() -> int:
-    cuantos = int(sys.argv[1]) if len(sys.argv) > 1 else MERCADOS
-    CARPETA_RESULTADOS.mkdir(exist_ok=True)
-    ruta = CARPETA_RESULTADOS / 'ensayo_ronda2.json'
+def resumir_prueba_3(filas: list[dict]) -> dict:
+    """Cuántos mercados aprueban la prueba 3 con el límite nuevo, con el anterior y comparando el Sharpe."""
+    ganancia, sharpe = (np.array([f[c] for f in filas]) for c in ('azar_superado', 'azar_superado_en_sharpe'))
+    return {'mercados': len(filas), 'aprueban': int((ganancia >= EXIGIDO_AZAR * REPETICIONES).sum()),
+            'aprobaban_con_950': int((ganancia >= 0.95 * REPETICIONES).sum()),
+            'aprobarian_por_sharpe_con_950': int((sharpe >= 0.95 * REPETICIONES).sum()),
+            'sharpe_medio': round(float(np.mean([f['sharpe_anual'] for f in filas])), 3),
+            'agitacion_media': round(float(np.mean([f['agitacion'] for f in filas])), 2)}
+
+
+def _correr(funcion: Callable[[int], dict], semillas: range, resumen: Callable[[list[dict]], dict], ruta: Path) -> dict:
+    """Corre los mercados que falten, guarda cada uno al terminar y devuelve el resumen."""
     version = _huella_archivos([Path(__file__).with_name(n) for n in CODIGO])
     previo = json.loads(ruta.read_text(encoding='utf-8')) if ruta.exists() else {}
-    filas = previo['mercados'][:cuantos] if previo.get('version') == version else []
+    filas = previo['mercados'][:len(semillas)] if previo.get('version') == version else []
     with ProcessPoolExecutor() as grupo:
-        for f in grupo.map(ensayar, range(len(filas), cuantos)):
+        for f in grupo.map(funcion, semillas[len(filas):]):
             filas.append(f)
-            print(f"  mercado {f['semilla']:>3}: aprueba {len(f['aprobadas'])} de 8 {f['aprobadas']}, {f['decision']}", flush=True)
-            ruta.write_text(json.dumps({'version': version, 'resumen': resumir(filas), 'mercados': filas},
+            print(f"  mercado {f['semilla']}: supera a {f['azar_superado']} calendarios"
+                  + (f", aprueba {f['aprobadas']}, {f['decision']}" if 'aprobadas' in f else ''), flush=True)
+            ruta.write_text(json.dumps({'version': version, 'resumen': resumen(filas), 'mercados': filas},
                                        ensure_ascii=False, indent=1), encoding='utf-8')
-    r = resumir(filas)
-    print(json.dumps(r, ensure_ascii=False, indent=2))
-    bien = r['aprueban_las_ocho'] <= MAXIMO_APROBADOS * cuantos / MERCADOS
+    print(json.dumps(resumen(filas), ensure_ascii=False, indent=2))
+    return resumen(filas)
+
+
+def main() -> int:
+    CARPETA_RESULTADOS.mkdir(exist_ok=True)
+    if sys.argv[1:] == ['--prueba3']:
+        print(f"Prueba 3 en {len(SOLO_PRUEBA_3)} mercados sin ventaja")
+        r = _correr(medir_prueba_3, SOLO_PRUEBA_3, resumir_prueba_3, CARPETA_RESULTADOS / 'ensayo_prueba3_sin_ventaja.json')
+        print(f"Prueba 3 en {len(CON_VENTAJA)} mercados con ventaja")
+        _correr(partial(medir_prueba_3, ventaja=VENTAJA), CON_VENTAJA, resumir_prueba_3,
+                CARPETA_RESULTADOS / 'ensayo_prueba3_con_ventaja.json')
+        bien = r['aprueban'] <= MAXIMO_PRUEBA_3
+    elif len(sys.argv) > 1:
+        _correr(ensayar, OCHO_PRUEBAS[:int(sys.argv[1])], resumir, Path(tempfile.gettempdir()) / 'ensayo_de_prueba.json')
+        return 0
+    else:
+        r = _correr(ensayar, OCHO_PRUEBAS, resumir, CARPETA_RESULTADOS / 'ensayo_ronda2.json')
+        bien = r['aprueban_las_ocho'] <= MAXIMO_APROBADOS
     print("Las pruebas pasan el ensayo." if bien else "Aprueban demasiados: hay que corregir las pruebas antes de seguir.")
     return 0 if bien else 1
 

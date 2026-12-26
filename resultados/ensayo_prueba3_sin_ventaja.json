@@ -1,0 +1,6413 @@
+{
+ "version": "5ee46dd661bc",
+ "resumen": {
+  "mercados": 800,
+  "aprueban": 23,
+  "aprobaban_con_950": 75,
+  "aprobarian_por_sharpe_con_950": 14,
+  "sharpe_medio": -0.153,
+  "agitacion_media": 2.18
+ },
+ "mercados": [
+  {
+   "semilla": 1200,
+   "ganancia": -2181.94,
+   "sharpe_anual": -0.6194,
+   "azar_superado": 26,
+   "azar_superado_en_sharpe": 421,
+   "agitacion": 2.08
+  },
+  {
+   "semilla": 1201,
+   "ganancia": 2460.71,
+   "sharpe_anual": 0.4978,
+   "azar_superado": 988,
+   "azar_superado_en_sharpe": 835,
+   "agitacion": 2.4
+  },
+  {
+   "semilla": 1202,
+   "ganancia": -445.57,
+   "sharpe_anual": -0.1163,
+   "azar_superado": 572,
+   "azar_superado_en_sharpe": 673,
+   "agitacion": 1.79
+  },
+  {
+   "semilla": 1203,
+   "ganancia": -528.91,
+   "sharpe_anual": -0.1454,
+   "azar_superado": 653,
+   "azar_superado_en_sharpe": 779,
+   "agitacion": 1.78
+  },
+  {
+   "semilla": 1204,
+   "ganancia": 1902.03,
+   "sharpe_anual": 0.3949,
+   "azar_superado": 954,
+   "azar_superado_en_sharpe": 714,
+   "agitacion": 2.4
+  },
+  {
+   "semilla": 1205,
+   "ganancia": 447.03,
+   "sharpe_anual": 0.1281,
+   "azar_superado": 714,
+   "azar_superado_en_sharpe": 634,
+   "agitacion": 1.87
+  },
+  {
+   "semilla": 1206,
+   "ganancia": 1562.4,
+   "sharpe_anual": 0.3088,
+   "azar_superado": 904,
+   "azar_superado_en_sharpe": 756,
+   "agitacion": 2.53
+  },
+  {
+   "semilla": 1207,
+   "ganancia": -1685.79,
+   "sharpe_anual": -0.5215,
+   "azar_superado": 34,
+   "azar_superado_en_sharpe": 254,
+   "agitacion": 1.7
+  },
+  {
+   "semilla": 1208,
+   "ganancia": -1434.63,
+   "sharpe_anual": -0.3512,
+   "azar_superado": 314,
+   "azar_superado_en_sharpe": 839,
+   "agitacion": 2.98
+  },
+  {
+   "semilla": 1209,
+   "ganancia": -1180.22,
+   "sharpe_anual": -0.3451,
+   "azar_superado": 234,
+   "azar_superado_en_sharpe": 540,
+   "agitacion": 1.95
+  },
+  {
+   "semilla": 1210,
+   "ganancia": 1133.62,
+   "sharpe_anual": 0.3208,
+   "azar_superado": 605,
+   "azar_superado_en_sharpe": 393,
+   "agitacion": 1.7
+  },
+  {
+   "semilla": 1211,
+   "ganancia": -2207.99,
+   "sharpe_anual": -0.6745,
+   "azar_superado": 0,
+   "azar_superado_en_sharpe": 84,
+   "agitacion": 1.75
+  },
+  {
+   "semilla": 1212,
+   "ganancia": -576.6,
+   "sharpe_anual": -0.1749,
+   "azar_superado": 784,
+   "azar_superado_en_sharpe": 867,
+   "agitacion": 1.97
+  },
+  {
+   "semilla": 1213,
+   "ganancia": -669.55,
+   "sharpe_anual": -0.1366,
+   "azar_superado": 153,
+   "azar_superado_en_sharpe": 315,
+   "agitacion": 2.09
+  },
+  {
+   "semilla": 1214,
+   "ganancia": -622.11,
+   "sharpe_anual": -0.1533,
+   "azar_superado": 319,
+   "azar_superado_en_sharpe": 488,
+   "agitacion": 2.2
+  },
+  {
+   "semilla": 1215,
+   "ganancia": -1350.99,
+   "sharpe_anual": -0.3556,
+   "azar_superado": 154,
+   "azar_superado_en_sharpe": 629,
+   "agitacion": 2.82
+  },
+  {
+   "semilla": 1216,
+   "ganancia": -2442.81,
+   "sharpe_anual": -0.8161,
+   "azar_superado": 0,
+   "azar_superado_en_sharpe": 367,
+   "agitacion": 2.35
+  },
+  {
+   "semilla": 1217,
+   "ganancia": 1819.56,
+   "sharpe_anual": 0.369,
+   "azar_superado": 637,
+   "azar_superado_en_sharpe": 334,
+   "agitacion": 2.08
+  },
+  {
+   "semilla": 1218,
+   "ganancia": -668.12,
+   "sharpe_anual": -0.16,
+   "azar_superado": 419,
+   "azar_superado_en_sharpe": 624,
+   "agitacion": 2.31
+  },
+  {
+   "semilla": 1219,
+   "ganancia": -1971.08,
+   "sharpe_anual": -0.5777,
+   "azar_superado": 0,
+   "azar_superado_en_sharpe": 17,
+   "agitacion": 1.72
+  },
+  {
+   "semilla": 1220,
+   "ganancia": 4387.87,
+   "sharpe_anual": 0.8658,
+   "azar_superado": 1000,
+   "azar_superado_en_sharpe": 919,
+   "agitacion": 2.64
+  },
+  {
+   "semilla": 1221,
+   "ganancia": 971.74,
+   "sharpe_anual": 0.1993,
+   "azar_superado": 988,
+   "azar_superado_en_sharpe": 930,
+   "agitacion": 3.87
+  },
+  {
+   "semilla": 1222,
+   "ganancia": -2093.21,
+   "sharpe_anual": -0.7645,
+   "azar_superado": 6,
+   "azar_superado_en_sharpe": 237,
+   "agitacion": 1.82
+  },
+  {
+   "semilla": 1223,
+   "ganancia": -1024.13,
+   "sharpe_anual": -0.2892,
+   "azar_superado": 249,
+   "azar_superado_en_sharpe": 505,
+   "agitacion": 2.0
+  },
+  {
+   "semilla": 1224,
+   "ganancia": -436.35,
+   "sharpe_anual": -0.0693,
+   "azar_superado": 135,
+   "azar_superado_en_sharpe": 230,
+   "agitacion": 2.28
+  },
+  {
+   "semilla": 1225,
+   "ganancia": -1791.21,
+   "sharpe_anual": -0.4295,
+   "azar_superado": 34,
+   "azar_superado_en_sharpe": 401,
+   "agitacion": 2.39
+  },
+  {
+   "semilla": 1226,
+   "ganancia": 191.43,
+   "sharpe_anual": 0.0649,
+   "azar_superado": 603,
+   "azar_superado_en_sharpe": 574,
+   "agitacion": 2.23
+  },
+  {
+   "semilla": 1227,
+   "ganancia": -2552.61,
+   "sharpe_anual": -0.781,
+   "azar_superado": 3,
+   "azar_superado_en_sharpe": 284,
+   "agitacion": 2.05
+  },
+  {
+   "semilla": 1228,
+   "ganancia": -1088.12,
+   "sharpe_anual": -0.2509,
+   "azar_superado": 85,
+   "azar_superado_en_sharpe": 351,
+   "agitacion": 2.1
+  },
+  {
+   "semilla": 1229,
+   "ganancia": -1928.42,
+   "sharpe_anual": -0.5494,
+   "azar_superado": 2,
+   "azar_superado_en_sharpe": 59,
+   "agitacion": 1.89
+  },
+  {
+   "semilla": 1230,
+   "ganancia": -1349.92,
+   "sharpe_anual": -0.3405,
+   "azar_superado": 12,
+   "azar_superado_en_sharpe": 106,
+   "agitacion": 1.98
+  },
+  {
+   "semilla": 1231,
+   "ganancia": 1674.06,
+   "sharpe_anual": 0.3586,
+   "azar_superado": 735,
+   "azar_superado_en_sharpe": 436,
+   "agitacion": 2.0
+  },
+  {
+   "semilla": 1232,
+   "ganancia": 166.55,
+   "sharpe_anual": 0.0585,
+   "azar_superado": 502,
+   "azar_superado_en_sharpe": 468,
+   "agitacion": 1.94
+  },
+  {
+   "semilla": 1233,
+   "ganancia": 1210.97,
+   "sharpe_anual": 0.2899,
+   "azar_superado": 850,
+   "azar_superado_en_sharpe": 592,
+   "agitacion": 1.93
+  },
+  {
+   "semilla": 1234,
+   "ganancia": -1628.2,
+   "sharpe_anual": -0.5283,
+   "azar_superado": 27,
+   "azar_superado_en_sharpe": 348,
+   "agitacion": 1.87
+  },
+  {
+   "semilla": 1235,
+   "ganancia": -131.41,
+   "sharpe_anual": -0.0081,
+   "azar_superado": 496,
+   "azar_superado_en_sharpe": 544,
+   "agitacion": 3.02
+  },
+  {
+   "semilla": 1236,
+   "ganancia": -1678.26,
+   "sharpe_anual": -0.4677,
+   "azar_superado": 29,
+   "azar_superado_en_sharpe": 228,
+   "agitacion": 1.76
+  },
+  {
+   "semilla": 1237,
+   "ganancia": -1609.43,
+   "sharpe_anual": -0.378,
+   "azar_superado": 65,
+   "azar_superado_en_sharpe": 467,
+   "agitacion": 2.16
+  },
+  {
+   "semilla": 1238,
+   "ganancia": -45.66,
+   "sharpe_anual": 0.0039,
+   "azar_superado": 416,
+   "azar_superado_en_sharpe": 432,
+   "agitacion": 1.85
+  },
+  {
+   "semilla": 1239,
+   "ganancia": 992.71,
+   "sharpe_anual": 0.2282,
+   "azar_superado": 700,
+   "azar_superado_en_sharpe": 549,
+   "agitacion": 2.46
+  },
+  {
+   "semilla": 1240,
+   "ganancia": -1776.42,
+   "sharpe_anual": -0.5553,
+   "azar_superado": 1,
+   "azar_superado_en_sharpe": 101,
+   "agitacion": 1.74
+  },
+  {
+   "semilla": 1241,
+   "ganancia": -668.78,
+   "sharpe_anual": -0.1663,
+   "azar_superado": 288,
+   "azar_superado_en_sharpe": 451,
+   "agitacion": 1.96
+  },
+  {
+   "semilla": 1242,
+   "ganancia": -1528.19,
+   "sharpe_anual": -0.4699,
+   "azar_superado": 87,
+   "azar_superado_en_sharpe": 432,
+   "agitacion": 1.75
+  },
+  {
+   "semilla": 1243,
+   "ganancia": -839.61,
+   "sharpe_anual": -0.2236,
+   "azar_superado": 535,
+   "azar_superado_en_sharpe": 768,
+   "agitacion": 2.24
+  },
+  {
+   "semilla": 1244,
+   "ganancia": 696.36,
+   "sharpe_anual": 0.1792,
+   "azar_superado": 822,
+   "azar_superado_en_sharpe": 733,
+   "agitacion": 2.24
+  },
+  {
+   "semilla": 1245,
+   "ganancia": 1554.56,
+   "sharpe_anual": 0.3221,
+   "azar_superado": 964,
+   "azar_superado_en_sharpe": 875,
+   "agitacion": 2.59
+  },
+  {
+   "semilla": 1246,
+   "ganancia": 2868.3,
+   "sharpe_anual": 0.5239,
+   "azar_superado": 994,
+   "azar_superado_en_sharpe": 906,
+   "agitacion": 3.04
+  },
+  {
+   "semilla": 1247,
+   "ganancia": -571.33,
+   "sharpe_anual": -0.1354,
+   "azar_superado": 482,
+   "azar_superado_en_sharpe": 665,
+   "agitacion": 1.87
+  },
+  {
+   "semilla": 1248,
+   "ganancia": 1697.87,
+   "sharpe_anual": 0.3804,
+   "azar_superado": 969,
+   "azar_superado_en_sharpe": 829,
+   "agitacion": 2.34
+  },
+  {
+   "semilla": 1249,
+   "ganancia": -940.5,
+   "sharpe_anual": -0.2572,
+   "azar_superado": 352,
+   "azar_superado_en_sharpe": 599,
+   "agitacion": 2.05
+  },
+  {
+   "semilla": 1250,
+   "ganancia": -1189.36,
+   "sharpe_anual": -0.2839,
+   "azar_superado": 29,
+   "azar_superado_en_sharpe": 175,
+   "agitacion": 2.16
+  },
+  {
+   "semilla": 1251,
+   "ganancia": -889.92,
+   "sharpe_anual": -0.1546,
+   "azar_superado": 453,
+   "azar_superado_en_sharpe": 777,
+   "agitacion": 2.58
+  },
+  {
+   "semilla": 1252,
+   "ganancia": -1677.74,
+   "sharpe_anual": -0.5769,
+   "azar_superado": 130,
+   "azar_superado_en_sharpe": 515,
+   "agitacion": 1.76
+  },
+  {
+   "semilla": 1253,
+   "ganancia": -516.38,
+   "sharpe_anual": -0.0821,
+   "azar_superado": 569,
+   "azar_superado_en_sharpe": 716,
+   "agitacion": 3.15
+  },
+  {
+   "semilla": 1254,
+   "ganancia": -797.57,
+   "sharpe_anual": -0.1915,
+   "azar_superado": 222,
+   "azar_superado_en_sharpe": 418,
+   "agitacion": 2.28
+  },
+  {
+   "semilla": 1255,
+   "ganancia": -649.31,
+   "sharpe_anual": -0.1882,
+   "azar_superado": 574,
+   "azar_superado_en_sharpe": 745,
+   "agitacion": 1.86
+  },
+  {
+   "semilla": 1256,
+   "ganancia": -134.12,
+   "sharpe_anual": -0.0234,
+   "azar_superado": 714,
+   "azar_superado_en_sharpe": 740,
+   "agitacion": 2.2
+  },
+  {
+   "semilla": 1257,
+   "ganancia": -2873.54,
+   "sharpe_anual": -1.1861,
+   "azar_superado": 0,
+   "azar_superado_en_sharpe": 99,
+   "agitacion": 1.7
+  },
+  {
+   "semilla": 1258,
+   "ganancia": -2030.87,
+   "sharpe_anual": -0.6558,
+   "azar_superado": 49,
+   "azar_superado_en_sharpe": 441,
+   "agitacion": 2.04
+  },
+  {
+   "semilla": 1259,
+   "ganancia": 1261.51,
+   "sharpe_anual": 0.2898,
+   "azar_superado": 650,
+   "azar_superado_en_sharpe": 339,
+   "agitacion": 1.94
+  },
+  {
+   "semilla": 1260,
+   "ganancia": -467.53,
+   "sharpe_anual": -0.1056,
+   "azar_superado": 392,
+   "azar_superado_en_sharpe": 514,
+   "agitacion": 2.31
+  },
+  {
+   "semilla": 1261,
+   "ganancia": -2297.5,
+   "sharpe_anual": -0.8192,
+   "azar_superado": 0,
+   "azar_superado_en_sharpe": 211,
+   "agitacion": 1.73
+  },
+  {
+   "semilla": 1262,
+   "ganancia": -1413.82,
+   "sharpe_anual": -0.3131,
+   "azar_superado": 15,
+   "azar_superado_en_sharpe": 106,
+   "agitacion": 2.22
+  },
+  {
+   "semilla": 1263,
+   "ganancia": 548.2,
+   "sharpe_anual": 0.1456,
+   "azar_superado": 618,
+   "azar_superado_en_sharpe": 493,
+   "agitacion": 2.09
+  },
+  {
+   "semilla": 1264,
+   "ganancia": -2997.13,
+   "sharpe_anual": -1.0279,
+   "azar_superado": 0,
+   "azar_superado_en_sharpe": 19,
+   "agitacion": 1.83
+  },
+  {
+   "semilla": 1265,
+   "ganancia": 1305.75,
+   "sharpe_anual": 0.2984,
+   "azar_superado": 986,
+   "azar_superado_en_sharpe": 906,
+   "agitacion": 2.49
+  },
+  {
+   "semilla": 1266,
+   "ganancia": -1137.43,
+   "sharpe_anual": -0.3416,
+   "azar_superado": 159,
+   "azar_superado_en_sharpe": 418,
+   "agitacion": 1.82
+  },
+  {
+   "semilla": 1267,
+   "ganancia": -501.25,
+   "sharpe_anual": -0.082,
+   "azar_superado": 194,
+   "azar_superado_en_sharpe": 318,
+   "agitacion": 2.19
+  },
+  {
+   "semilla": 1268,
+   "ganancia": -688.08,
+   "sharpe_anual": -0.1959,
+   "azar_superado": 630,
+   "azar_superado_en_sharpe": 786,
+   "agitacion": 1.97
+  },
+  {
+   "semilla": 1269,
+   "ganancia": 475.07,
+   "sharpe_anual": 0.1341,
+   "azar_superado": 951,
+   "azar_superado_en_sharpe": 929,
+   "agitacion": 2.59
+  },
+  {
+   "semilla": 1270,
+   "ganancia": -681.35,
+   "sharpe_anual": -0.1512,
+   "azar_superado": 55,
+   "azar_superado_en_sharpe": 132,
+   "agitacion": 1.79
+  },
+  {
+   "semilla": 1271,
+   "ganancia": 3099.66,
+   "sharpe_anual": 0.5627,
+   "azar_superado": 991,
+   "azar_superado_en_sharpe": 868,
+   "agitacion": 2.66
+  },
+  {
+   "semilla": 1272,
+   "ganancia": -346.35,
+   "sharpe_anual": -0.0902,
+   "azar_superado": 688,
+   "azar_superado_en_sharpe": 752,
+   "agitacion": 2.31
+  },
+  {
+   "semilla": 1273,
+   "ganancia": 1016.11,
+   "sharpe_anual": 0.2316,
+   "azar_superado": 803,
+   "azar_superado_en_sharpe": 678,
+   "agitacion": 2.4
+  },
+  {
+   "semilla": 1274,
+   "ganancia": -1770.7,
+   "sharpe_anual": -0.4709,
+   "azar_superado": 10,
+   "azar_superado_en_sharpe": 131,
+   "agitacion": 1.9
+  },
+  {
+   "semilla": 1275,
+   "ganancia": -245.18,
+   "sharpe_anual": -0.0474,
+   "azar_superado": 645,
+   "azar_superado_en_sharpe": 688,
+   "agitacion": 1.88
+  },
+  {
+   "semilla": 1276,
+   "ganancia": 1339.15,
+   "sharpe_anual": 0.2648,
+   "azar_superado": 796,
+   "azar_superado_en_sharpe": 550,
+   "agitacion": 2.14
+  },
+  {
+   "semilla": 1277,
+   "ganancia": -1819.45,
+   "sharpe_anual": -0.6287,
+   "azar_superado": 95,
+   "azar_superado_en_sharpe": 630,
+   "agitacion": 1.86
+  },
+  {
+   "semilla": 1278,
+   "ganancia": -1463.98,
+   "sharpe_anual": -0.3964,
+   "azar_superado": 81,
+   "azar_superado_en_sharpe": 420,
+   "agitacion": 1.88
+  },
+  {
+   "semilla": 1279,
+   "ganancia": -2734.59,
+   "sharpe_anual": -0.801,
+   "azar_superado": 0,
+   "azar_superado_en_sharpe": 48,
+   "agitacion": 1.85
+  },
+  {
+   "semilla": 1280,
+   "ganancia": -1169.12,
+   "sharpe_anual": -0.3138,
+   "azar_superado": 39,
+   "azar_superado_en_sharpe": 237,
+   "agitacion": 1.96
+  },
+  {
+   "semilla": 1281,
+   "ganancia": -976.47,
+   "sharpe_anual": -0.2902,
+   "azar_superado": 343,
+   "azar_superado_en_sharpe": 590,
+   "agitacion": 1.83
+  },
+  {
+   "semilla": 1282,
+   "ganancia": -1040.7,
+   "sharpe_anual": -0.2803,
+   "azar_superado": 137,
+   "azar_superado_en_sharpe": 400,
+   "agitacion": 2.19
+  },
+  {
+   "semilla": 1283,
+   "ganancia": 4264.56,
+   "sharpe_anual": 0.7123,
+   "azar_superado": 995,
+   "azar_superado_en_sharpe": 936,
+   "agitacion": 4.59
+  },
+  {
+   "semilla": 1284,
+   "ganancia": -2146.94,
+   "sharpe_anual": -0.6682,
+   "azar_superado": 0,
+   "azar_superado_en_sharpe": 27,
+   "agitacion": 1.71
+  },
+  {
+   "semilla": 1285,
+   "ganancia": -308.58,
+   "sharpe_anual": -0.0538,
+   "azar_superado": 478,
+   "azar_superado_en_sharpe": 552,
+   "agitacion": 2.04
+  },
+  {
+   "semilla": 1286,
+   "ganancia": -159.41,
+   "sharpe_anual": -0.022,
+   "azar_superado": 544,
+   "azar_superado_en_sharpe": 593,
+   "agitacion": 2.03
+  },
+  {
+   "semilla": 1287,
+   "ganancia": -621.41,
+   "sharpe_anual": -0.1373,
+   "azar_superado": 269,
+   "azar_superado_en_sharpe": 421,
+   "agitacion": 1.99
+  },
+  {
+   "semilla": 1288,
+   "ganancia": 2541.34,
+   "sharpe_anual": 0.4654,
+   "azar_superado": 387,
+   "azar_superado_en_sharpe": 51,
+   "agitacion": 2.01
+  },
+  {
+   "semilla": 1289,
+   "ganancia": 2316.58,
+   "sharpe_anual": 0.4379,
+   "azar_superado": 995,
+   "azar_superado_en_sharpe": 961,
+   "agitacion": 3.22
+  },
+  {
+   "semilla": 1290,
+   "ganancia": -2296.59,
+   "sharpe_anual": -0.7182,
+   "azar_superado": 5,
+   "azar_superado_en_sharpe": 251,
+   "agitacion": 2.02
+  },
+  {
+   "semilla": 1291,
+   "ganancia": -1824.44,
+   "sharpe_anual": -0.5496,
+   "azar_superado": 4,
+   "azar_superado_en_sharpe": 168,
+   "agitacion": 1.84
+  },
+  {
+   "semilla": 1292,
+   "ganancia": -1527.42,
+   "sharpe_anual": -0.4174,
+   "azar_superado": 99,
+   "azar_superado_en_sharpe": 467,
+   "agitacion": 2.25
+  },
+  {
+   "semilla": 1293,
+   "ganancia": -19.67,
+   "sharpe_anual": 0.0124,
+   "azar_superado": 633,
+   "azar_superado_en_sharpe": 647,
+   "agitacion": 2.09
+  },
+  {
+   "semilla": 1294,
+   "ganancia": -460.18,
+   "sharpe_anual": -0.0726,
+   "azar_superado": 564,
+   "azar_superado_en_sharpe": 698,
+   "agitacion": 2.62
+  },
+  {
+   "semilla": 1295,
+   "ganancia": -1728.6,
+   "sharpe_anual": -0.5152,
+   "azar_superado": 20,
+   "azar_superado_en_sharpe": 282,
+   "agitacion": 1.7
+  },
+  {
+   "semilla": 1296,
+   "ganancia": 1415.37,
+   "sharpe_anual": 0.3766,
+   "azar_superado": 990,
+   "azar_superado_en_sharpe": 926,
+   "agitacion": 2.2
+  },
+  {
+   "semilla": 1297,
+   "ganancia": 1493.15,
+   "sharpe_anual": 0.3036,
+   "azar_superado": 974,
+   "azar_superado_en_sharpe": 917,
+   "agitacion": 2.46
+  },
+  {
+   "semilla": 1298,
+   "ganancia": -901.7,
+   "sharpe_anual": -0.2704,
+   "azar_superado": 402,
+   "azar_superado_en_sharpe": 572,
+   "agitacion": 1.84
+  },
+  {
+   "semilla": 1299,
+   "ganancia": 1326.11,
+   "sharpe_anual": 0.2701,
+   "azar_superado": 661,
+   "azar_superado_en_sharpe": 398,
+   "agitacion": 2.51
+  },
+  {
+   "semilla": 1300,
+   "ganancia": -1564.08,
+   "sharpe_anual": -0.502,
+   "azar_superado": 380,
+   "azar_superado_en_sharpe": 779,
+   "agitacion": 2.59
+  },
+  {
+   "semilla": 1301,
+   "ganancia": -198.67,
+   "sharpe_anual": -0.0357,
+   "azar_superado": 176,
+   "azar_superado_en_sharpe": 218,
+   "agitacion": 1.93
+  },
+  {
+   "semilla": 1302,
+   "ganancia": -2279.55,
+   "sharpe_anual": -0.72,
+   "azar_superado": 9,
+   "azar_superado_en_sharpe": 158,
+   "agitacion": 1.79
+  },
+  {
+   "semilla": 1303,
+   "ganancia": 805.91,
+   "sharpe_anual": 0.207,
+   "azar_superado": 845,
+   "azar_superado_en_sharpe": 709,
+   "agitacion": 1.87
+  },
+  {
+   "semilla": 1304,
+   "ganancia": 894.42,
+   "sharpe_anual": 0.2015,
+   "azar_superado": 930,
+   "azar_superado_en_sharpe": 847,
+   "agitacion": 2.35
+  },
+  {
+   "semilla": 1305,
+   "ganancia": 3981.17,
+   "sharpe_anual": 0.634,
+   "azar_superado": 999,
+   "azar_superado_en_sharpe": 875,
+   "agitacion": 2.53
+  },
+  {
+   "semilla": 1306,
+   "ganancia": -516.8,
+   "sharpe_anual": -0.1038,
+   "azar_superado": 403,
+   "azar_superado_en_sharpe": 526,
+   "agitacion": 1.98
+  },
+  {
+   "semilla": 1307,
+   "ganancia": -1707.7,
+   "sharpe_anual": -0.4641,
+   "azar_superado": 27,
+   "azar_superado_en_sharpe": 213,
+   "agitacion": 2.05
+  },
+  {
+   "semilla": 1308,
+   "ganancia": -1003.71,
+   "sharpe_anual": -0.2522,
+   "azar_superado": 36,
+   "azar_superado_en_sharpe": 146,
+   "agitacion": 1.86
+  },
+  {
+   "semilla": 1309,
+   "ganancia": 1042.89,
+   "sharpe_anual": 0.243,
+   "azar_superado": 859,
+   "azar_superado_en_sharpe": 762,
+   "agitacion": 2.48
+  },
+  {
+   "semilla": 1310,
+   "ganancia": -1042.16,
+   "sharpe_anual": -0.2522,
+   "azar_superado": 127,
+   "azar_superado_en_sharpe": 375,
+   "agitacion": 2.12
+  },
+  {
+   "semilla": 1311,
+   "ganancia": 3.19,
+   "sharpe_anual": 0.0187,
+   "azar_superado": 379,
+   "azar_superado_en_sharpe": 388,
+   "agitacion": 2.05
+  },
+  {
+   "semilla": 1312,
+   "ganancia": -1021.36,
+   "sharpe_anual": -0.245,
+   "azar_superado": 352,
+   "azar_superado_en_sharpe": 650,
+   "agitacion": 2.28
+  },
+  {
+   "semilla": 1313,
+   "ganancia": 434.47,
+   "sharpe_anual": 0.1278,
+   "azar_superado": 814,
+   "azar_superado_en_sharpe": 731,
+   "agitacion": 2.31
+  },
+  {
+   "semilla": 1314,
+   "ganancia": 1794.76,
+   "sharpe_anual": 0.4462,
+   "azar_superado": 852,
+   "azar_superado_en_sharpe": 548,
+   "agitacion": 1.9
+  },
+  {
+   "semilla": 1315,
+   "ganancia": 271.49,
+   "sharpe_anual": 0.084,
+   "azar_superado": 895,
+   "azar_superado_en_sharpe": 865,
+   "agitacion": 2.28
+  },
+  {
+   "semilla": 1316,
+   "ganancia": 1248.15,
+   "sharpe_anual": 0.2724,
+   "azar_superado": 938,
+   "azar_superado_en_sharpe": 756,
+   "agitacion": 2.32
+  },
+  {
+   "semilla": 1317,
+   "ganancia": 135.69,
+   "sharpe_anual": 0.0485,
+   "azar_superado": 669,
+   "azar_superado_en_sharpe": 642,
+   "agitacion": 2.11
+  },
+  {
+   "semilla": 1318,
+   "ganancia": -1617.24,
+   "sharpe_anual": -0.3872,
+   "azar_superado": 66,
+   "azar_superado_en_sharpe": 427,
+   "agitacion": 2.1
+  },
+  {
+   "semilla": 1319,
+   "ganancia": -423.09,
+   "sharpe_anual": -0.0912,
+   "azar_superado": 455,
+   "azar_superado_en_sharpe": 557,
+   "agitacion": 1.94
+  },
+  {
+   "semilla": 1320,
+   "ganancia": -784.09,
+   "sharpe_anual": -0.1429,
+   "azar_superado": 47,
+   "azar_superado_en_sharpe": 184,
+   "agitacion": 2.23
+  },
+  {
+   "semilla": 1321,
+   "ganancia": 5043.85,
+   "sharpe_anual": 1.0513,
+   "azar_superado": 1000,
+   "azar_superado_en_sharpe": 928,
+   "agitacion": 1.96
+  },
+  {
+   "semilla": 1322,
+   "ganancia": 3001.49,
+   "sharpe_anual": 0.5848,
+   "azar_superado": 1000,
+   "azar_superado_en_sharpe": 958,
+   "agitacion": 2.59
+  },
+  {
+   "semilla": 1323,
+   "ganancia": -706.99,
+   "sharpe_anual": -0.1719,
+   "azar_superado": 253,
+   "azar_superado_en_sharpe": 420,
+   "agitacion": 2.08
+  },
+  {
+   "semilla": 1324,
+   "ganancia": 4026.8,
+   "sharpe_anual": 0.7502,
+   "azar_superado": 1000,
+   "azar_superado_en_sharpe": 973,
+   "agitacion": 2.22
+  },
+  {
+   "semilla": 1325,
+   "ganancia": -2225.41,
+   "sharpe_anual": -0.6534,
+   "azar_superado": 91,
+   "azar_superado_en_sharpe": 827,
+   "agitacion": 2.53
+  },
+  {
+   "semilla": 1326,
+   "ganancia": -1756.3,
+   "sharpe_anual": -0.5657,
+   "azar_superado": 13,
+   "azar_superado_en_sharpe": 275,
+   "agitacion": 2.16
+  },
+  {
+   "semilla": 1327,
+   "ganancia": -2907.01,
+   "sharpe_anual": -1.0566,
+   "azar_superado": 0,
+   "azar_superado_en_sharpe": 53,
+   "agitacion": 1.77
+  },
+  {
+   "semilla": 1328,
+   "ganancia": -1629.48,
+   "sharpe_anual": -0.3909,
+   "azar_superado": 33,
+   "azar_superado_en_sharpe": 182,
+   "agitacion": 2.22
+  },
+  {
+   "semilla": 1329,
+   "ganancia": -1599.68,
+   "sharpe_anual": -0.5054,
+   "azar_superado": 36,
+   "azar_superado_en_sharpe": 274,
+   "agitacion": 1.87
+  },
+  {
+   "semilla": 1330,
+   "ganancia": -995.69,
+   "sharpe_anual": -0.2675,
+   "azar_superado": 326,
+   "azar_superado_en_sharpe": 579,
+   "agitacion": 1.78
+  },
+  {
+   "semilla": 1331,
+   "ganancia": -518.06,
+   "sharpe_anual": -0.1226,
+   "azar_superado": 467,
+   "azar_superado_en_sharpe": 624,
+   "agitacion": 1.96
+  },
+  {
+   "semilla": 1332,
+   "ganancia": -1687.56,
+   "sharpe_anual": -0.5623,
+   "azar_superado": 64,
+   "azar_superado_en_sharpe": 238,
+   "agitacion": 1.85
+  },
+  {
+   "semilla": 1333,
+   "ganancia": -935.45,
+   "sharpe_anual": -0.2516,
+   "azar_superado": 138,
+   "azar_superado_en_sharpe": 457,
+   "agitacion": 2.06
+  },
+  {
+   "semilla": 1334,
+   "ganancia": -2622.28,
+   "sharpe_anual": -0.9216,
+   "azar_superado": 0,
+   "azar_superado_en_sharpe": 304,
+   "agitacion": 1.81
+  },
+  {
+   "semilla": 1335,
+   "ganancia": 1826.74,
+   "sharpe_anual": 0.3302,
+   "azar_superado": 968,
+   "azar_superado_en_sharpe": 811,
+   "agitacion": 4.03
+  },
+  {
+   "semilla": 1336,
+   "ganancia": -1087.29,
+   "sharpe_anual": -0.3334,
+   "azar_superado": 226,
+   "azar_superado_en_sharpe": 450,
+   "agitacion": 1.96
+  },
+  {
+   "semilla": 1337,
+   "ganancia": -340.61,
+   "sharpe_anual": -0.0718,
+   "azar_superado": 533,
+   "azar_superado_en_sharpe": 621,
+   "agitacion": 1.94
+  },
+  {
+   "semilla": 1338,
+   "ganancia": -2829.52,
+   "sharpe_anual": -1.2517,
+   "azar_superado": 0,
+   "azar_superado_en_sharpe": 2,
+   "agitacion": 1.71
+  },
+  {
+   "semilla": 1339,
+   "ganancia": 965.56,
+   "sharpe_anual": 0.2369,
+   "azar_superado": 804,
+   "azar_superado_en_sharpe": 644,
+   "agitacion": 2.16
+  },
+  {
+   "semilla": 1340,
+   "ganancia": 996.77,
+   "sharpe_anual": 0.2502,
+   "azar_superado": 807,
+   "azar_superado_en_sharpe": 648,
+   "agitacion": 2.03
+  },
+  {
+   "semilla": 1341,
+   "ganancia": -659.97,
+   "sharpe_anual": -0.1525,
+   "azar_superado": 103,
+   "azar_superado_en_sharpe": 236,
+   "agitacion": 1.79
+  },
+  {
+   "semilla": 1342,
+   "ganancia": -1382.96,
+   "sharpe_anual": -0.4298,
+   "azar_superado": 35,
+   "azar_superado_en_sharpe": 155,
+   "agitacion": 1.68
+  },
+  {
+   "semilla": 1343,
+   "ganancia": -1261.39,
+   "sharpe_anual": -0.3979,
+   "azar_superado": 335,
+   "azar_superado_en_sharpe": 600,
+   "agitacion": 1.82
+  },
+  {
+   "semilla": 1344,
+   "ganancia": -2064.16,
+   "sharpe_anual": -0.5455,
+   "azar_superado": 7,
+   "azar_superado_en_sharpe": 277,
+   "agitacion": 2.07
+  },
+  {
+   "semilla": 1345,
+   "ganancia": -110.92,
+   "sharpe_anual": -0.0122,
+   "azar_superado": 728,
+   "azar_superado_en_sharpe": 753,
+   "agitacion": 2.14
+  },
+  {
+   "semilla": 1346,
+   "ganancia": -288.33,
+   "sharpe_anual": -0.0693,
+   "azar_superado": 820,
+   "azar_superado_en_sharpe": 870,
+   "agitacion": 2.15
+  },
+  {
+   "semilla": 1347,
+   "ganancia": -1253.61,
+   "sharpe_anual": -0.3628,
+   "azar_superado": 85,
+   "azar_superado_en_sharpe": 375,
+   "agitacion": 1.78
+  },
+  {
+   "semilla": 1348,
+   "ganancia": -2350.81,
+   "sharpe_anual": -0.7762,
+   "azar_superado": 0,
+   "azar_superado_en_sharpe": 179,
+   "agitacion": 1.89
+  },
+  {
+   "semilla": 1349,
+   "ganancia": 388.45,
+   "sharpe_anual": 0.1063,
+   "azar_superado": 466,
+   "azar_superado_en_sharpe": 374,
+   "agitacion": 1.95
+  },
+  {
+   "semilla": 1350,
+   "ganancia": 875.67,
+   "sharpe_anual": 0.2153,
+   "azar_superado": 641,
+   "azar_superado_en_sharpe": 431,
+   "agitacion": 2.11
+  },
+  {
+   "semilla": 1351,
+   "ganancia": 1579.37,
+   "sharpe_anual": 0.3079,
+   "azar_superado": 987,
+   "azar_superado_en_sharpe": 914,
+   "agitacion": 3.58
+  },
+  {
+   "semilla": 1352,
+   "ganancia": -2297.75,
+   "sharpe_anual": -0.7605,
+   "azar_superado": 0,
+   "azar_superado_en_sharpe": 293,
+   "agitacion": 2.02
+  },
+  {
+   "semilla": 1353,
+   "ganancia": -261.45,
+   "sharpe_anual": -0.051,
+   "azar_superado": 364,
+   "azar_superado_en_sharpe": 442,
+   "agitacion": 2.02
+  },
+  {
+   "semilla": 1354,
+   "ganancia": 2288.3,
+   "sharpe_anual": 0.4811,
+   "azar_superado": 944,
+   "azar_superado_en_sharpe": 880,
+   "agitacion": 3.25
+  },
+  {
+   "semilla": 1355,
+   "ganancia": -431.43,
+   "sharpe_anual": -0.0808,
+   "azar_superado": 411,
+   "azar_superado_en_sharpe": 538,
+   "agitacion": 2.22
+  },
+  {
+   "semilla": 1356,
+   "ganancia": -732.84,
+   "sharpe_anual": -0.1668,
+   "azar_superado": 230,
+   "azar_superado_en_sharpe": 375,
+   "agitacion": 2.06
+  },
+  {
+   "semilla": 1357,
+   "ganancia": -775.83,
+   "sharpe_anual": -0.2363,
+   "azar_superado": 493,
+   "azar_superado_en_sharpe": 681,
+   "agitacion": 1.61
+  },
+  {
+   "semilla": 1358,
+   "ganancia": 4923.26,
+   "sharpe_anual": 0.902,
+   "azar_superado": 1000,
+   "azar_superado_en_sharpe": 985,
+   "agitacion": 2.77
+  },
+  {
+   "semilla": 1359,
+   "ganancia": -2648.74,
+   "sharpe_anual": -0.9822,
+   "azar_superado": 2,
+   "azar_superado_en_sharpe": 188,
+   "agitacion": 2.03
+  },
+  {
+   "semilla": 1360,
+   "ganancia": -1639.54,
+   "sharpe_anual": -0.4429,
+   "azar_superado": 43,
+   "azar_superado_en_sharpe": 215,
+   "agitacion": 1.78
+  },
+  {
+   "semilla": 1361,
+   "ganancia": 3706.27,
+   "sharpe_anual": 0.59,
+   "azar_superado": 988,
+   "azar_superado_en_sharpe": 577,
+   "agitacion": 2.86
+  },
+  {
+   "semilla": 1362,
+   "ganancia": -106.7,
+   "sharpe_anual": -0.012,
+   "azar_superado": 349,
+   "azar_superado_en_sharpe": 371,
+   "agitacion": 1.87
+  },
+  {
+   "semilla": 1363,
+   "ganancia": -2192.57,
+   "sharpe_anual": -0.7578,
+   "azar_superado": 2,
+   "azar_superado_en_sharpe": 279,
+   "agitacion": 2.03
+  },
+  {
+   "semilla": 1364,
+   "ganancia": -199.22,
+   "sharpe_anual": -0.0478,
+   "azar_superado": 671,
+   "azar_superado_en_sharpe": 732,
+   "agitacion": 1.81
+  },
+  {
+   "semilla": 1365,
+   "ganancia": 781.25,
+   "sharpe_anual": 0.1878,
+   "azar_superado": 943,
+   "azar_superado_en_sharpe": 880,
+   "agitacion": 2.69
+  },
+  {
+   "semilla": 1366,
+   "ganancia": -3.66,
+   "sharpe_anual": 0.0171,
+   "azar_superado": 589,
+   "azar_superado_en_sharpe": 604,
+   "agitacion": 2.28
+  },
+  {
+   "semilla": 1367,
+   "ganancia": -573.18,
+   "sharpe_anual": -0.1411,
+   "azar_superado": 462,
+   "azar_superado_en_sharpe": 583,
+   "agitacion": 1.92
+  },
+  {
+   "semilla": 1368,
+   "ganancia": -2486.57,
+   "sharpe_anual": -0.7641,
+   "azar_superado": 1,
+   "azar_superado_en_sharpe": 80,
+   "agitacion": 1.86
+  },
+  {
+   "semilla": 1369,
+   "ganancia": -1952.91,
+   "sharpe_anual": -0.6208,
+   "azar_superado": 64,
+   "azar_superado_en_sharpe": 482,
+   "agitacion": 2.15
+  },
+  {
+   "semilla": 1370,
+   "ganancia": -1273.49,
+   "sharpe_anual": -0.2041,
+   "azar_superado": 12,
+   "azar_superado_en_sharpe": 205,
+   "agitacion": 3.23
+  },
+  {
+   "semilla": 1371,
+   "ganancia": 3242.71,
+   "sharpe_anual": 0.612,
+   "azar_superado": 973,
+   "azar_superado_en_sharpe": 649,
+   "agitacion": 2.19
+  },
+  {
+   "semilla": 1372,
+   "ganancia": -634.0,
+   "sharpe_anual": -0.1527,
+   "azar_superado": 389,
+   "azar_superado_en_sharpe": 544,
+   "agitacion": 1.88
+  },
+  {
+   "semilla": 1373,
+   "ganancia": 967.48,
+   "sharpe_anual": 0.2215,
+   "azar_superado": 807,
+   "azar_superado_en_sharpe": 653,
+   "agitacion": 2.21
+  },
+  {
+   "semilla": 1374,
+   "ganancia": -811.62,
+   "sharpe_anual": -0.2198,
+   "azar_superado": 217,
+   "azar_superado_en_sharpe": 458,
+   "agitacion": 1.75
+  },
+  {
+   "semilla": 1375,
+   "ganancia": -1493.88,
+   "sharpe_anual": -0.42,
+   "azar_superado": 133,
+   "azar_superado_en_sharpe": 592,
+   "agitacion": 1.99
+  },
+  {
+   "semilla": 1376,
+   "ganancia": -1902.36,
+   "sharpe_anual": -0.5486,
+   "azar_superado": 6,
+   "azar_superado_en_sharpe": 78,
+   "agitacion": 1.85
+  },
+  {
+   "semilla": 1377,
+   "ganancia": -1489.92,
+   "sharpe_anual": -0.4654,
+   "azar_superado": 155,
+   "azar_superado_en_sharpe": 529,
+   "agitacion": 1.97
+  },
+  {
+   "semilla": 1378,
+   "ganancia": -1127.71,
+   "sharpe_anual": -0.2764,
+   "azar_superado": 154,
+   "azar_superado_en_sharpe": 429,
+   "agitacion": 1.94
+  },
+  {
+   "semilla": 1379,
+   "ganancia": -2859.3,
+   "sharpe_anual": -1.0574,
+   "azar_superado": 0,
+   "azar_superado_en_sharpe": 104,
+   "agitacion": 1.8
+  },
+  {
+   "semilla": 1380,
+   "ganancia": 473.39,
+   "sharpe_anual": 0.1121,
+   "azar_superado": 484,
+   "azar_superado_en_sharpe": 395,
+   "agitacion": 2.91
+  },
+  {
+   "semilla": 1381,
+   "ganancia": 6611.64,
+   "sharpe_anual": 0.7823,
+   "azar_superado": 983,
+   "azar_superado_en_sharpe": 395,
+   "agitacion": 3.3
+  },
+  {
+   "semilla": 1382,
+   "ganancia": 1768.99,
+   "sharpe_anual": 0.3583,
+   "azar_superado": 846,
+   "azar_superado_en_sharpe": 647,
+   "agitacion": 2.5
+  },
+  {
+   "semilla": 1383,
+   "ganancia": -1673.67,
+   "sharpe_anual": -0.4413,
+   "azar_superado": 19,
+   "azar_superado_en_sharpe": 158,
+   "agitacion": 2.11
+  },
+  {
+   "semilla": 1384,
+   "ganancia": -490.34,
+   "sharpe_anual": -0.1264,
+   "azar_superado": 649,
+   "azar_superado_en_sharpe": 782,
+   "agitacion": 2.03
+  },
+  {
+   "semilla": 1385,
+   "ganancia": -350.36,
+   "sharpe_anual": -0.0745,
+   "azar_superado": 686,
+   "azar_superado_en_sharpe": 767,
+   "agitacion": 2.83
+  },
+  {
+   "semilla": 1386,
+   "ganancia": 1757.49,
+   "sharpe_anual": 0.3479,
+   "azar_superado": 877,
+   "azar_superado_en_sharpe": 594,
+   "agitacion": 2.28
+  },
+  {
+   "semilla": 1387,
+   "ganancia": 1628.1,
+   "sharpe_anual": 0.3953,
+   "azar_superado": 976,
+   "azar_superado_en_sharpe": 872,
+   "agitacion": 2.38
+  },
+  {
+   "semilla": 1388,
+   "ganancia": -960.23,
+   "sharpe_anual": -0.2451,
+   "azar_superado": 101,
+   "azar_superado_en_sharpe": 356,
+   "agitacion": 2.29
+  },
+  {
+   "semilla": 1389,
+   "ganancia": -87.48,
+   "sharpe_anual": -0.0025,
+   "azar_superado": 225,
+   "azar_superado_en_sharpe": 251,
+   "agitacion": 1.87
+  },
+  {
+   "semilla": 1390,
+   "ganancia": -1169.8,
+   "sharpe_anual": -0.3431,
+   "azar_superado": 42,
+   "azar_superado_en_sharpe": 168,
+   "agitacion": 1.66
+  },
+  {
+   "semilla": 1391,
+   "ganancia": -1743.88,
+   "sharpe_anual": -0.4396,
+   "azar_superado": 40,
+   "azar_superado_en_sharpe": 405,
+   "agitacion": 2.83
+  },
+  {
+   "semilla": 1392,
+   "ganancia": 439.41,
+   "sharpe_anual": 0.121,
+   "azar_superado": 285,
+   "azar_superado_en_sharpe": 206,
+   "agitacion": 1.98
+  },
+  {
+   "semilla": 1393,
+   "ganancia": -1402.86,
+   "sharpe_anual": -0.3771,
+   "azar_superado": 125,
+   "azar_superado_en_sharpe": 422,
+   "agitacion": 1.96
+  },
+  {
+   "semilla": 1394,
+   "ganancia": -1785.15,
+   "sharpe_anual": -0.5429,
+   "azar_superado": 27,
+   "azar_superado_en_sharpe": 405,
+   "agitacion": 2.13
+  },
+  {
+   "semilla": 1395,
+   "ganancia": -1544.33,
+   "sharpe_anual": -0.4845,
+   "azar_superado": 88,
+   "azar_superado_en_sharpe": 402,
+   "agitacion": 1.96
+  },
+  {
+   "semilla": 1396,
+   "ganancia": 2099.09,
+   "sharpe_anual": 0.4993,
+   "azar_superado": 933,
+   "azar_superado_en_sharpe": 730,
+   "agitacion": 2.29
+  },
+  {
+   "semilla": 1397,
+   "ganancia": 524.85,
+   "sharpe_anual": 0.1508,
+   "azar_superado": 746,
+   "azar_superado_en_sharpe": 610,
+   "agitacion": 1.86
+  },
+  {
+   "semilla": 1398,
+   "ganancia": -0.32,
+   "sharpe_anual": 0.0195,
+   "azar_superado": 175,
+   "azar_superado_en_sharpe": 181,
+   "agitacion": 1.94
+  },
+  {
+   "semilla": 1399,
+   "ganancia": -2313.08,
+   "sharpe_anual": -0.7858,
+   "azar_superado": 1,
+   "azar_superado_en_sharpe": 141,
+   "agitacion": 1.85
+  },
+  {
+   "semilla": 1400,
+   "ganancia": 1252.04,
+   "sharpe_anual": 0.272,
+   "azar_superado": 790,
+   "azar_superado_en_sharpe": 570,
+   "agitacion": 2.2
+  },
+  {
+   "semilla": 1401,
+   "ganancia": -1567.1,
+   "sharpe_anual": -0.3906,
+   "azar_superado": 45,
+   "azar_superado_en_sharpe": 385,
+   "agitacion": 2.6
+  },
+  {
+   "semilla": 1402,
+   "ganancia": -1210.9,
+   "sharpe_anual": -0.3018,
+   "azar_superado": 73,
+   "azar_superado_en_sharpe": 208,
+   "agitacion": 1.75
+  },
+  {
+   "semilla": 1403,
+   "ganancia": -810.32,
+   "sharpe_anual": -0.1769,
+   "azar_superado": 191,
+   "azar_superado_en_sharpe": 378,
+   "agitacion": 1.93
+  },
+  {
+   "semilla": 1404,
+   "ganancia": 760.35,
+   "sharpe_anual": 0.1676,
+   "azar_superado": 596,
+   "azar_superado_en_sharpe": 440,
+   "agitacion": 2.07
+  },
+  {
+   "semilla": 1405,
+   "ganancia": 791.39,
+   "sharpe_anual": 0.2124,
+   "azar_superado": 899,
+   "azar_superado_en_sharpe": 814,
+   "agitacion": 2.15
+  },
+  {
+   "semilla": 1406,
+   "ganancia": 1373.24,
+   "sharpe_anual": 0.3046,
+   "azar_superado": 904,
+   "azar_superado_en_sharpe": 773,
+   "agitacion": 3.21
+  },
+  {
+   "semilla": 1407,
+   "ganancia": -1382.39,
+   "sharpe_anual": -0.4365,
+   "azar_superado": 17,
+   "azar_superado_en_sharpe": 129,
+   "agitacion": 1.72
+  },
+  {
+   "semilla": 1408,
+   "ganancia": -832.88,
+   "sharpe_anual": -0.1898,
+   "azar_superado": 384,
+   "azar_superado_en_sharpe": 624,
+   "agitacion": 2.03
+  },
+  {
+   "semilla": 1409,
+   "ganancia": -153.92,
+   "sharpe_anual": -0.0231,
+   "azar_superado": 364,
+   "azar_superado_en_sharpe": 413,
+   "agitacion": 1.87
+  },
+  {
+   "semilla": 1410,
+   "ganancia": 534.48,
+   "sharpe_anual": 0.1501,
+   "azar_superado": 723,
+   "azar_superado_en_sharpe": 638,
+   "agitacion": 2.01
+  },
+  {
+   "semilla": 1411,
+   "ganancia": -1541.34,
+   "sharpe_anual": -0.5411,
+   "azar_superado": 156,
+   "azar_superado_en_sharpe": 501,
+   "agitacion": 1.82
+  },
+  {
+   "semilla": 1412,
+   "ganancia": 2699.05,
+   "sharpe_anual": 0.4334,
+   "azar_superado": 1000,
+   "azar_superado_en_sharpe": 988,
+   "agitacion": 4.81
+  },
+  {
+   "semilla": 1413,
+   "ganancia": -779.42,
+   "sharpe_anual": -0.1831,
+   "azar_superado": 248,
+   "azar_superado_en_sharpe": 495,
+   "agitacion": 2.26
+  },
+  {
+   "semilla": 1414,
+   "ganancia": 1075.23,
+   "sharpe_anual": 0.249,
+   "azar_superado": 950,
+   "azar_superado_en_sharpe": 818,
+   "agitacion": 2.82
+  },
+  {
+   "semilla": 1415,
+   "ganancia": 2995.76,
+   "sharpe_anual": 0.4949,
+   "azar_superado": 984,
+   "azar_superado_en_sharpe": 548,
+   "agitacion": 3.13
+  },
+  {
+   "semilla": 1416,
+   "ganancia": -1141.8,
+   "sharpe_anual": -0.3615,
+   "azar_superado": 436,
+   "azar_superado_en_sharpe": 762,
+   "agitacion": 1.94
+  },
+  {
+   "semilla": 1417,
+   "ganancia": 197.2,
+   "sharpe_anual": 0.0695,
+   "azar_superado": 708,
+   "azar_superado_en_sharpe": 676,
+   "agitacion": 1.81
+  },
+  {
+   "semilla": 1418,
+   "ganancia": -290.47,
+   "sharpe_anual": -0.0654,
+   "azar_superado": 470,
+   "azar_superado_en_sharpe": 549,
+   "agitacion": 1.92
+  },
+  {
+   "semilla": 1419,
+   "ganancia": -573.2,
+   "sharpe_anual": -0.1467,
+   "azar_superado": 519,
+   "azar_superado_en_sharpe": 650,
+   "agitacion": 1.83
+  },
+  {
+   "semilla": 1420,
+   "ganancia": -1986.84,
+   "sharpe_anual": -0.6504,
+   "azar_superado": 23,
+   "azar_superado_en_sharpe": 554,
+   "agitacion": 1.76
+  },
+  {
+   "semilla": 1421,
+   "ganancia": 789.15,
+   "sharpe_anual": 0.1824,
+   "azar_superado": 717,
+   "azar_superado_en_sharpe": 568,
+   "agitacion": 1.88
+  },
+  {
+   "semilla": 1422,
+   "ganancia": -926.09,
+   "sharpe_anual": -0.2037,
+   "azar_superado": 232,
+   "azar_superado_en_sharpe": 527,
+   "agitacion": 2.14
+  },
+  {
+   "semilla": 1423,
+   "ganancia": -888.47,
+   "sharpe_anual": -0.2462,
+   "azar_superado": 93,
+   "azar_superado_en_sharpe": 263,
+   "agitacion": 1.8
+  },
+  {
+   "semilla": 1424,
+   "ganancia": -818.15,
+   "sharpe_anual": -0.1982,
+   "azar_superado": 363,
+   "azar_superado_en_sharpe": 634,
+   "agitacion": 2.39
+  },
+  {
+   "semilla": 1425,
+   "ganancia": 2597.1,
+   "sharpe_anual": 0.5585,
+   "azar_superado": 1000,
+   "azar_superado_en_sharpe": 956,
+   "agitacion": 2.77
+  },
+  {
+   "semilla": 1426,
+   "ganancia": -880.03,
+   "sharpe_anual": -0.2525,
+   "azar_superado": 832,
+   "azar_superado_en_sharpe": 967,
+   "agitacion": 2.32
+  },
+  {
+   "semilla": 1427,
+   "ganancia": 272.22,
+   "sharpe_anual": 0.0836,
+   "azar_superado": 938,
+   "azar_superado_en_sharpe": 920,
+   "agitacion": 2.47
+  },
+  {
+   "semilla": 1428,
+   "ganancia": -201.94,
+   "sharpe_anual": -0.0426,
+   "azar_superado": 773,
+   "azar_superado_en_sharpe": 826,
+   "agitacion": 2.26
+  },
+  {
+   "semilla": 1429,
+   "ganancia": 143.47,
+   "sharpe_anual": 0.05,
+   "azar_superado": 880,
+   "azar_superado_en_sharpe": 867,
+   "agitacion": 2.75
+  },
+  {
+   "semilla": 1430,
+   "ganancia": 650.28,
+   "sharpe_anual": 0.176,
+   "azar_superado": 803,
+   "azar_superado_en_sharpe": 678,
+   "agitacion": 2.15
+  },
+  {
+   "semilla": 1431,
+   "ganancia": -1914.86,
+   "sharpe_anual": -0.5166,
+   "azar_superado": 2,
+   "azar_superado_en_sharpe": 98,
+   "agitacion": 2.55
+  },
+  {
+   "semilla": 1432,
+   "ganancia": -389.34,
+   "sharpe_anual": -0.0695,
+   "azar_superado": 510,
+   "azar_superado_en_sharpe": 611,
+   "agitacion": 2.5
+  },
+  {
+   "semilla": 1433,
+   "ganancia": -803.44,
+   "sharpe_anual": -0.1827,
+   "azar_superado": 142,
+   "azar_superado_en_sharpe": 304,
+   "agitacion": 2.01
+  },
+  {
+   "semilla": 1434,
+   "ganancia": -792.49,
+   "sharpe_anual": -0.1878,
+   "azar_superado": 324,
+   "azar_superado_en_sharpe": 551,
+   "agitacion": 2.59
+  },
+  {
+   "semilla": 1435,
+   "ganancia": -1050.05,
+   "sharpe_anual": -0.2798,
+   "azar_superado": 165,
+   "azar_superado_en_sharpe": 413,
+   "agitacion": 1.82
+  },
+  {
+   "semilla": 1436,
+   "ganancia": 262.29,
+   "sharpe_anual": 0.0835,
+   "azar_superado": 647,
+   "azar_superado_en_sharpe": 603,
+   "agitacion": 2.01
+  },
+  {
+   "semilla": 1437,
+   "ganancia": 1204.75,
+   "sharpe_anual": 0.2714,
+   "azar_superado": 882,
+   "azar_superado_en_sharpe": 660,
+   "agitacion": 3.15
+  },
+  {
+   "semilla": 1438,
+   "ganancia": -1913.85,
+   "sharpe_anual": -0.6959,
+   "azar_superado": 25,
+   "azar_superado_en_sharpe": 474,
+   "agitacion": 1.8
+  },
+  {
+   "semilla": 1439,
+   "ganancia": 547.95,
+   "sharpe_anual": 0.1532,
+   "azar_superado": 751,
+   "azar_superado_en_sharpe": 646,
+   "agitacion": 1.82
+  },
+  {
+   "semilla": 1440,
+   "ganancia": -2108.79,
+   "sharpe_anual": -0.6563,
+   "azar_superado": 0,
+   "azar_superado_en_sharpe": 71,
+   "agitacion": 1.72
+  },
+  {
+   "semilla": 1441,
+   "ganancia": 93.38,
+   "sharpe_anual": 0.04,
+   "azar_superado": 361,
+   "azar_superado_en_sharpe": 356,
+   "agitacion": 1.93
+  },
+  {
+   "semilla": 1442,
+   "ganancia": -1568.68,
+   "sharpe_anual": -0.4928,
+   "azar_superado": 255,
+   "azar_superado_en_sharpe": 684,
+   "agitacion": 2.21
+  },
+  {
+   "semilla": 1443,
+   "ganancia": -1631.5,
+   "sharpe_anual": -0.5077,
+   "azar_superado": 101,
+   "azar_superado_en_sharpe": 424,
+   "agitacion": 1.91
+  },
+  {
+   "semilla": 1444,
+   "ganancia": -2871.05,
+   "sharpe_anual": -1.1631,
+   "azar_superado": 0,
+   "azar_superado_en_sharpe": 23,
+   "agitacion": 1.71
+  },
+  {
+   "semilla": 1445,
+   "ganancia": -2733.67,
+   "sharpe_anual": -0.8749,
+   "azar_superado": 0,
+   "azar_superado_en_sharpe": 131,
+   "agitacion": 1.74
+  },
+  {
+   "semilla": 1446,
+   "ganancia": -811.77,
+   "sharpe_anual": -0.205,
+   "azar_superado": 108,
+   "azar_superado_en_sharpe": 237,
+   "agitacion": 1.91
+  },
+  {
+   "semilla": 1447,
+   "ganancia": -774.38,
+   "sharpe_anual": -0.1716,
+   "azar_superado": 161,
+   "azar_superado_en_sharpe": 350,
+   "agitacion": 2.1
+  },
+  {
+   "semilla": 1448,
+   "ganancia": 2402.99,
+   "sharpe_anual": 0.3789,
+   "azar_superado": 968,
+   "azar_superado_en_sharpe": 839,
+   "agitacion": 3.79
+  },
+  {
+   "semilla": 1449,
+   "ganancia": 1488.13,
+   "sharpe_anual": 0.3494,
+   "azar_superado": 678,
+   "azar_superado_en_sharpe": 470,
+   "agitacion": 2.09
+  },
+  {
+   "semilla": 1450,
+   "ganancia": -1483.11,
+   "sharpe_anual": -0.4234,
+   "azar_superado": 89,
+   "azar_superado_en_sharpe": 428,
+   "agitacion": 1.85
+  },
+  {
+   "semilla": 1451,
+   "ganancia": -577.17,
+   "sharpe_anual": -0.1214,
+   "azar_superado": 59,
+   "azar_superado_en_sharpe": 126,
+   "agitacion": 2.06
+  },
+  {
+   "semilla": 1452,
+   "ganancia": -2003.46,
+   "sharpe_anual": -0.5614,
+   "azar_superado": 0,
+   "azar_superado_en_sharpe": 93,
+   "agitacion": 1.72
+  },
+  {
+   "semilla": 1453,
+   "ganancia": 874.88,
+   "sharpe_anual": 0.213,
+   "azar_superado": 857,
+   "azar_superado_en_sharpe": 685,
+   "agitacion": 2.4
+  },
+  {
+   "semilla": 1454,
+   "ganancia": 3.69,
+   "sharpe_anual": 0.0199,
+   "azar_superado": 589,
+   "azar_superado_en_sharpe": 601,
+   "agitacion": 2.32
+  },
+  {
+   "semilla": 1455,
+   "ganancia": -1378.28,
+   "sharpe_anual": -0.3972,
+   "azar_superado": 70,
+   "azar_superado_en_sharpe": 362,
+   "agitacion": 1.81
+  },
+  {
+   "semilla": 1456,
+   "ganancia": 878.98,
+   "sharpe_anual": 0.2122,
+   "azar_superado": 904,
+   "azar_superado_en_sharpe": 790,
+   "agitacion": 2.68
+  },
+  {
+   "semilla": 1457,
+   "ganancia": -340.21,
+   "sharpe_anual": -0.0803,
+   "azar_superado": 299,
+   "azar_superado_en_sharpe": 376,
+   "agitacion": 1.84
+  },
+  {
+   "semilla": 1458,
+   "ganancia": -1426.33,
+   "sharpe_anual": -0.4819,
+   "azar_superado": 79,
+   "azar_superado_en_sharpe": 408,
+   "agitacion": 1.94
+  },
+  {
+   "semilla": 1459,
+   "ganancia": -2896.62,
+   "sharpe_anual": -1.024,
+   "azar_superado": 0,
+   "azar_superado_en_sharpe": 587,
+   "agitacion": 2.13
+  },
+  {
+   "semilla": 1460,
+   "ganancia": -523.12,
+   "sharpe_anual": -0.1193,
+   "azar_superado": 114,
+   "azar_superado_en_sharpe": 185,
+   "agitacion": 1.86
+  },
+  {
+   "semilla": 1461,
+   "ganancia": -496.97,
+   "sharpe_anual": -0.109,
+   "azar_superado": 400,
+   "azar_superado_en_sharpe": 525,
+   "agitacion": 2.13
+  },
+  {
+   "semilla": 1462,
+   "ganancia": -1682.35,
+   "sharpe_anual": -0.4432,
+   "azar_superado": 7,
+   "azar_superado_en_sharpe": 182,
+   "agitacion": 2.1
+  },
+  {
+   "semilla": 1463,
+   "ganancia": 94.54,
+   "sharpe_anual": 0.0406,
+   "azar_superado": 608,
+   "azar_superado_en_sharpe": 596,
+   "agitacion": 2.08
+  },
+  {
+   "semilla": 1464,
+   "ganancia": 3231.33,
+   "sharpe_anual": 0.507,
+   "azar_superado": 916,
+   "azar_superado_en_sharpe": 478,
+   "agitacion": 2.94
+  },
+  {
+   "semilla": 1465,
+   "ganancia": 1914.81,
+   "sharpe_anual": 0.3867,
+   "azar_superado": 932,
+   "azar_superado_en_sharpe": 713,
+   "agitacion": 2.3
+  },
+  {
+   "semilla": 1466,
+   "ganancia": -1414.92,
+   "sharpe_anual": -0.4071,
+   "azar_superado": 119,
+   "azar_superado_en_sharpe": 462,
+   "agitacion": 2.01
+  },
+  {
+   "semilla": 1467,
+   "ganancia": -1054.62,
+   "sharpe_anual": -0.2647,
+   "azar_superado": 528,
+   "azar_superado_en_sharpe": 853,
+   "agitacion": 2.31
+  },
+  {
+   "semilla": 1468,
+   "ganancia": -809.88,
+   "sharpe_anual": -0.1592,
+   "azar_superado": 94,
+   "azar_superado_en_sharpe": 262,
+   "agitacion": 2.34
+  },
+  {
+   "semilla": 1469,
+   "ganancia": -2674.64,
+   "sharpe_anual": -1.0465,
+   "azar_superado": 1,
+   "azar_superado_en_sharpe": 73,
+   "agitacion": 1.61
+  },
+  {
+   "semilla": 1470,
+   "ganancia": 39.65,
+   "sharpe_anual": 0.0271,
+   "azar_superado": 628,
+   "azar_superado_en_sharpe": 628,
+   "agitacion": 2.46
+  },
+  {
+   "semilla": 1471,
+   "ganancia": -1723.76,
+   "sharpe_anual": -0.5994,
+   "azar_superado": 107,
+   "azar_superado_en_sharpe": 473,
+   "agitacion": 1.75
+  },
+  {
+   "semilla": 1472,
+   "ganancia": -1186.83,
+   "sharpe_anual": -0.3099,
+   "azar_superado": 171,
+   "azar_superado_en_sharpe": 489,
+   "agitacion": 2.08
+  },
+  {
+   "semilla": 1473,
+   "ganancia": 3709.65,
+   "sharpe_anual": 0.5478,
+   "azar_superado": 974,
+   "azar_superado_en_sharpe": 671,
+   "agitacion": 2.67
+  },
+  {
+   "semilla": 1474,
+   "ganancia": -1227.92,
+   "sharpe_anual": -0.2693,
+   "azar_superado": 280,
+   "azar_superado_en_sharpe": 613,
+   "agitacion": 2.26
+  },
+  {
+   "semilla": 1475,
+   "ganancia": -2067.56,
+   "sharpe_anual": -0.5801,
+   "azar_superado": 28,
+   "azar_superado_en_sharpe": 300,
+   "agitacion": 1.94
+  },
+  {
+   "semilla": 1476,
+   "ganancia": -577.63,
+   "sharpe_anual": -0.1282,
+   "azar_superado": 150,
+   "azar_superado_en_sharpe": 274,
+   "agitacion": 2.04
+  },
+  {
+   "semilla": 1477,
+   "ganancia": -2156.54,
+   "sharpe_anual": -0.5819,
+   "azar_superado": 6,
+   "azar_superado_en_sharpe": 99,
+   "agitacion": 1.96
+  },
+  {
+   "semilla": 1478,
+   "ganancia": 290.78,
+   "sharpe_anual": 0.0833,
+   "azar_superado": 561,
+   "azar_superado_en_sharpe": 498,
+   "agitacion": 2.55
+  },
+  {
+   "semilla": 1479,
+   "ganancia": 1426.33,
+   "sharpe_anual": 0.2761,
+   "azar_superado": 896,
+   "azar_superado_en_sharpe": 697,
+   "agitacion": 3.06
+  },
+  {
+   "semilla": 1480,
+   "ganancia": -50.3,
+   "sharpe_anual": 0.0196,
+   "azar_superado": 348,
+   "azar_superado_en_sharpe": 374,
+   "agitacion": 3.59
+  },
+  {
+   "semilla": 1481,
+   "ganancia": -1339.97,
+   "sharpe_anual": -0.3307,
+   "azar_superado": 0,
+   "azar_superado_en_sharpe": 24,
+   "agitacion": 1.9
+  },
+  {
+   "semilla": 1482,
+   "ganancia": -280.95,
+   "sharpe_anual": -0.0675,
+   "azar_superado": 600,
+   "azar_superado_en_sharpe": 656,
+   "agitacion": 1.99
+  },
+  {
+   "semilla": 1483,
+   "ganancia": 1127.32,
+   "sharpe_anual": 0.2701,
+   "azar_superado": 867,
+   "azar_superado_en_sharpe": 722,
+   "agitacion": 2.03
+  },
+  {
+   "semilla": 1484,
+   "ganancia": 433.27,
+   "sharpe_anual": 0.1306,
+   "azar_superado": 751,
+   "azar_superado_en_sharpe": 666,
+   "agitacion": 1.83
+  },
+  {
+   "semilla": 1485,
+   "ganancia": -922.34,
+   "sharpe_anual": -0.2508,
+   "azar_superado": 92,
+   "azar_superado_en_sharpe": 248,
+   "agitacion": 1.75
+  },
+  {
+   "semilla": 1486,
+   "ganancia": -506.66,
+   "sharpe_anual": -0.1208,
+   "azar_superado": 267,
+   "azar_superado_en_sharpe": 378,
+   "agitacion": 2.09
+  },
+  {
+   "semilla": 1487,
+   "ganancia": -625.33,
+   "sharpe_anual": -0.1472,
+   "azar_superado": 316,
+   "azar_superado_en_sharpe": 469,
+   "agitacion": 2.39
+  },
+  {
+   "semilla": 1488,
+   "ganancia": -619.81,
+   "sharpe_anual": -0.1309,
+   "azar_superado": 285,
+   "azar_superado_en_sharpe": 449,
+   "agitacion": 2.09
+  },
+  {
+   "semilla": 1489,
+   "ganancia": -1144.9,
+   "sharpe_anual": -0.2476,
+   "azar_superado": 121,
+   "azar_superado_en_sharpe": 392,
+   "agitacion": 2.16
+  },
+  {
+   "semilla": 1490,
+   "ganancia": 568.61,
+   "sharpe_anual": 0.1472,
+   "azar_superado": 928,
+   "azar_superado_en_sharpe": 871,
+   "agitacion": 2.84
+  },
+  {
+   "semilla": 1491,
+   "ganancia": 1380.58,
+   "sharpe_anual": 0.3299,
+   "azar_superado": 937,
+   "azar_superado_en_sharpe": 805,
+   "agitacion": 2.33
+  },
+  {
+   "semilla": 1492,
+   "ganancia": -2951.53,
+   "sharpe_anual": -1.3691,
+   "azar_superado": 0,
+   "azar_superado_en_sharpe": 56,
+   "agitacion": 1.63
+  },
+  {
+   "semilla": 1493,
+   "ganancia": -2301.78,
+   "sharpe_anual": -0.6525,
+   "azar_superado": 0,
+   "azar_superado_en_sharpe": 116,
+   "agitacion": 2.01
+  },
+  {
+   "semilla": 1494,
+   "ganancia": -1123.62,
+   "sharpe_anual": -0.247,
+   "azar_superado": 393,
+   "azar_superado_en_sharpe": 730,
+   "agitacion": 2.41
+  },
+  {
+   "semilla": 1495,
+   "ganancia": 1601.48,
+   "sharpe_anual": 0.3664,
+   "azar_superado": 886,
+   "azar_superado_en_sharpe": 626,
+   "agitacion": 1.96
+  },
+  {
+   "semilla": 1496,
+   "ganancia": 2437.91,
+   "sharpe_anual": 0.5431,
+   "azar_superado": 998,
+   "azar_superado_en_sharpe": 949,
+   "agitacion": 2.14
+  },
+  {
+   "semilla": 1497,
+   "ganancia": 2715.23,
+   "sharpe_anual": 0.5442,
+   "azar_superado": 990,
+   "azar_superado_en_sharpe": 779,
+   "agitacion": 2.82
+  },
+  {
+   "semilla": 1498,
+   "ganancia": 1693.19,
+   "sharpe_anual": 0.3303,
+   "azar_superado": 883,
+   "azar_superado_en_sharpe": 650,
+   "agitacion": 2.66
+  },
+  {
+   "semilla": 1499,
+   "ganancia": 254.74,
+   "sharpe_anual": 0.0845,
+   "azar_superado": 847,
+   "azar_superado_en_sharpe": 814,
+   "agitacion": 2.25
+  },
+  {
+   "semilla": 1500,
+   "ganancia": 1976.69,
+   "sharpe_anual": 0.359,
+   "azar_superado": 929,
+   "azar_superado_en_sharpe": 629,
+   "agitacion": 2.55
+  },
+  {
+   "semilla": 1501,
+   "ganancia": -1550.67,
+   "sharpe_anual": -0.2913,
+   "azar_superado": 38,
+   "azar_superado_en_sharpe": 285,
+   "agitacion": 2.28
+  },
+  {
+   "semilla": 1502,
+   "ganancia": -2954.97,
+   "sharpe_anual": -1.3659,
+   "azar_superado": 0,
+   "azar_superado_en_sharpe": 0,
+   "agitacion": 1.58
+  },
+  {
+   "semilla": 1503,
+   "ganancia": 269.43,
+   "sharpe_anual": 0.0803,
+   "azar_superado": 844,
+   "azar_superado_en_sharpe": 812,
+   "agitacion": 2.23
+  },
+  {
+   "semilla": 1504,
+   "ganancia": 443.64,
+   "sharpe_anual": 0.1372,
+   "azar_superado": 879,
+   "azar_superado_en_sharpe": 851,
+   "agitacion": 2.07
+  },
+  {
+   "semilla": 1505,
+   "ganancia": -1460.16,
+   "sharpe_anual": -0.3174,
+   "azar_superado": 112,
+   "azar_superado_en_sharpe": 447,
+   "agitacion": 2.68
+  },
+  {
+   "semilla": 1506,
+   "ganancia": -1253.33,
+   "sharpe_anual": -0.3633,
+   "azar_superado": 58,
+   "azar_superado_en_sharpe": 213,
+   "agitacion": 1.82
+  },
+  {
+   "semilla": 1507,
+   "ganancia": 476.62,
+   "sharpe_anual": 0.123,
+   "azar_superado": 674,
+   "azar_superado_en_sharpe": 587,
+   "agitacion": 2.34
+  },
+  {
+   "semilla": 1508,
+   "ganancia": -1783.56,
+   "sharpe_anual": -0.6735,
+   "azar_superado": 4,
+   "azar_superado_en_sharpe": 133,
+   "agitacion": 1.68
+  },
+  {
+   "semilla": 1509,
+   "ganancia": -1999.87,
+   "sharpe_anual": -0.5773,
+   "azar_superado": 24,
+   "azar_superado_en_sharpe": 435,
+   "agitacion": 2.24
+  },
+  {
+   "semilla": 1510,
+   "ganancia": -1556.52,
+   "sharpe_anual": -0.4452,
+   "azar_superado": 35,
+   "azar_superado_en_sharpe": 201,
+   "agitacion": 1.82
+  },
+  {
+   "semilla": 1511,
+   "ganancia": 1468.27,
+   "sharpe_anual": 0.331,
+   "azar_superado": 942,
+   "azar_superado_en_sharpe": 721,
+   "agitacion": 2.16
+  },
+  {
+   "semilla": 1512,
+   "ganancia": 155.36,
+   "sharpe_anual": 0.0539,
+   "azar_superado": 653,
+   "azar_superado_en_sharpe": 632,
+   "agitacion": 2.15
+  },
+  {
+   "semilla": 1513,
+   "ganancia": -495.18,
+   "sharpe_anual": -0.119,
+   "azar_superado": 217,
+   "azar_superado_en_sharpe": 332,
+   "agitacion": 1.87
+  },
+  {
+   "semilla": 1514,
+   "ganancia": 1153.82,
+   "sharpe_anual": 0.2972,
+   "azar_superado": 805,
+   "azar_superado_en_sharpe": 627,
+   "agitacion": 1.95
+  },
+  {
+   "semilla": 1515,
+   "ganancia": 619.89,
+   "sharpe_anual": 0.1175,
+   "azar_superado": 710,
+   "azar_superado_en_sharpe": 612,
+   "agitacion": 3.51
+  },
+  {
+   "semilla": 1516,
+   "ganancia": 177.57,
+   "sharpe_anual": 0.0609,
+   "azar_superado": 587,
+   "azar_superado_en_sharpe": 550,
+   "agitacion": 2.17
+  },
+  {
+   "semilla": 1517,
+   "ganancia": -2152.68,
+   "sharpe_anual": -0.6189,
+   "azar_superado": 5,
+   "azar_superado_en_sharpe": 125,
+   "agitacion": 1.86
+  },
+  {
+   "semilla": 1518,
+   "ganancia": -1453.71,
+   "sharpe_anual": -0.4417,
+   "azar_superado": 109,
+   "azar_superado_en_sharpe": 481,
+   "agitacion": 2.01
+  },
+  {
+   "semilla": 1519,
+   "ganancia": -1434.5,
+   "sharpe_anual": -0.4021,
+   "azar_superado": 27,
+   "azar_superado_en_sharpe": 189,
+   "agitacion": 1.86
+  },
+  {
+   "semilla": 1520,
+   "ganancia": 171.17,
+   "sharpe_anual": 0.0542,
+   "azar_superado": 830,
+   "azar_superado_en_sharpe": 814,
+   "agitacion": 4.19
+  },
+  {
+   "semilla": 1521,
+   "ganancia": -2664.01,
+   "sharpe_anual": -0.7699,
+   "azar_superado": 0,
+   "azar_superado_en_sharpe": 77,
+   "agitacion": 2.46
+  },
+  {
+   "semilla": 1522,
+   "ganancia": -2596.6,
+   "sharpe_anual": -0.8696,
+   "azar_superado": 0,
+   "azar_superado_en_sharpe": 57,
+   "agitacion": 1.69
+  },
+  {
+   "semilla": 1523,
+   "ganancia": 3044.64,
+   "sharpe_anual": 0.6029,
+   "azar_superado": 981,
+   "azar_superado_en_sharpe": 823,
+   "agitacion": 2.46
+  },
+  {
+   "semilla": 1524,
+   "ganancia": -1327.61,
+   "sharpe_anual": -0.3212,
+   "azar_superado": 155,
+   "azar_superado_en_sharpe": 462,
+   "agitacion": 2.13
+  },
+  {
+   "semilla": 1525,
+   "ganancia": 2505.51,
+   "sharpe_anual": 0.4775,
+   "azar_superado": 972,
+   "azar_superado_en_sharpe": 826,
+   "agitacion": 2.23
+  },
+  {
+   "semilla": 1526,
+   "ganancia": -2256.97,
+   "sharpe_anual": -0.6436,
+   "azar_superado": 16,
+   "azar_superado_en_sharpe": 510,
+   "agitacion": 2.06
+  },
+  {
+   "semilla": 1527,
+   "ganancia": 491.66,
+   "sharpe_anual": 0.1334,
+   "azar_superado": 593,
+   "azar_superado_en_sharpe": 501,
+   "agitacion": 1.95
+  },
+  {
+   "semilla": 1528,
+   "ganancia": 2379.31,
+   "sharpe_anual": 0.4192,
+   "azar_superado": 967,
+   "azar_superado_en_sharpe": 763,
+   "agitacion": 4.5
+  },
+  {
+   "semilla": 1529,
+   "ganancia": -388.07,
+   "sharpe_anual": -0.0821,
+   "azar_superado": 315,
+   "azar_superado_en_sharpe": 404,
+   "agitacion": 2.09
+  },
+  {
+   "semilla": 1530,
+   "ganancia": -433.76,
+   "sharpe_anual": -0.0992,
+   "azar_superado": 606,
+   "azar_superado_en_sharpe": 659,
+   "agitacion": 1.88
+  },
+  {
+   "semilla": 1531,
+   "ganancia": -1605.83,
+   "sharpe_anual": -0.4698,
+   "azar_superado": 64,
+   "azar_superado_en_sharpe": 328,
+   "agitacion": 1.83
+  },
+  {
+   "semilla": 1532,
+   "ganancia": 762.22,
+   "sharpe_anual": 0.1964,
+   "azar_superado": 815,
+   "azar_superado_en_sharpe": 626,
+   "agitacion": 2.04
+  },
+  {
+   "semilla": 1533,
+   "ganancia": 243.02,
+   "sharpe_anual": 0.0771,
+   "azar_superado": 358,
+   "azar_superado_en_sharpe": 331,
+   "agitacion": 1.89
+  },
+  {
+   "semilla": 1534,
+   "ganancia": 363.99,
+   "sharpe_anual": 0.0868,
+   "azar_superado": 865,
+   "azar_superado_en_sharpe": 816,
+   "agitacion": 2.59
+  },
+  {
+   "semilla": 1535,
+   "ganancia": -1138.89,
+   "sharpe_anual": -0.3149,
+   "azar_superado": 270,
+   "azar_superado_en_sharpe": 571,
+   "agitacion": 1.98
+  },
+  {
+   "semilla": 1536,
+   "ganancia": -834.42,
+   "sharpe_anual": -0.1511,
+   "azar_superado": 194,
+   "azar_superado_en_sharpe": 489,
+   "agitacion": 3.0
+  },
+  {
+   "semilla": 1537,
+   "ganancia": -2187.83,
+   "sharpe_anual": -0.7395,
+   "azar_superado": 1,
+   "azar_superado_en_sharpe": 275,
+   "agitacion": 1.91
+  },
+  {
+   "semilla": 1538,
+   "ganancia": -1017.58,
+   "sharpe_anual": -0.239,
+   "azar_superado": 3,
+   "azar_superado_en_sharpe": 22,
+   "agitacion": 1.79
+  },
+  {
+   "semilla": 1539,
+   "ganancia": -48.46,
+   "sharpe_anual": 0.0073,
+   "azar_superado": 110,
+   "azar_superado_en_sharpe": 121,
+   "agitacion": 1.93
+  },
+  {
+   "semilla": 1540,
+   "ganancia": -610.67,
+   "sharpe_anual": -0.1538,
+   "azar_superado": 269,
+   "azar_superado_en_sharpe": 400,
+   "agitacion": 1.92
+  },
+  {
+   "semilla": 1541,
+   "ganancia": -445.95,
+   "sharpe_anual": -0.1033,
+   "azar_superado": 419,
+   "azar_superado_en_sharpe": 513,
+   "agitacion": 1.81
+  },
+  {
+   "semilla": 1542,
+   "ganancia": -2169.45,
+   "sharpe_anual": -0.637,
+   "azar_superado": 3,
+   "azar_superado_en_sharpe": 120,
+   "agitacion": 1.74
+  },
+  {
+   "semilla": 1543,
+   "ganancia": -1407.06,
+   "sharpe_anual": -0.3457,
+   "azar_superado": 70,
+   "azar_superado_en_sharpe": 351,
+   "agitacion": 2.42
+  },
+  {
+   "semilla": 1544,
+   "ganancia": -1583.17,
+   "sharpe_anual": -0.4816,
+   "azar_superado": 121,
+   "azar_superado_en_sharpe": 532,
+   "agitacion": 2.26
+  },
+  {
+   "semilla": 1545,
+   "ganancia": -1139.35,
+   "sharpe_anual": -0.3268,
+   "azar_superado": 95,
+   "azar_superado_en_sharpe": 337,
+   "agitacion": 1.83
+  },
+  {
+   "semilla": 1546,
+   "ganancia": 303.28,
+   "sharpe_anual": 0.0918,
+   "azar_superado": 666,
+   "azar_superado_en_sharpe": 604,
+   "agitacion": 2.12
+  },
+  {
+   "semilla": 1547,
+   "ganancia": -2682.64,
+   "sharpe_anual": -1.0393,
+   "azar_superado": 0,
+   "azar_superado_en_sharpe": 72,
+   "agitacion": 1.67
+  },
+  {
+   "semilla": 1548,
+   "ganancia": -1728.85,
+   "sharpe_anual": -0.5036,
+   "azar_superado": 24,
+   "azar_superado_en_sharpe": 226,
+   "agitacion": 2.03
+  },
+  {
+   "semilla": 1549,
+   "ganancia": 332.5,
+   "sharpe_anual": 0.0972,
+   "azar_superado": 607,
+   "azar_superado_en_sharpe": 561,
+   "agitacion": 2.21
+  },
+  {
+   "semilla": 1550,
+   "ganancia": -511.09,
+   "sharpe_anual": -0.0885,
+   "azar_superado": 248,
+   "azar_superado_en_sharpe": 405,
+   "agitacion": 2.46
+  },
+  {
+   "semilla": 1551,
+   "ganancia": 1569.73,
+   "sharpe_anual": 0.3309,
+   "azar_superado": 942,
+   "azar_superado_en_sharpe": 737,
+   "agitacion": 2.32
+  },
+  {
+   "semilla": 1552,
+   "ganancia": 546.44,
+   "sharpe_anual": 0.138,
+   "azar_superado": 696,
+   "azar_superado_en_sharpe": 603,
+   "agitacion": 2.22
+  },
+  {
+   "semilla": 1553,
+   "ganancia": -165.42,
+   "sharpe_anual": -0.0166,
+   "azar_superado": 409,
+   "azar_superado_en_sharpe": 467,
+   "agitacion": 2.21
+  },
+  {
+   "semilla": 1554,
+   "ganancia": 830.03,
+   "sharpe_anual": 0.2044,
+   "azar_superado": 926,
+   "azar_superado_en_sharpe": 865,
+   "agitacion": 2.32
+  },
+  {
+   "semilla": 1555,
+   "ganancia": 211.49,
+   "sharpe_anual": 0.0697,
+   "azar_superado": 668,
+   "azar_superado_en_sharpe": 634,
+   "agitacion": 2.32
+  },
+  {
+   "semilla": 1556,
+   "ganancia": -1253.44,
+   "sharpe_anual": -0.3059,
+   "azar_superado": 246,
+   "azar_superado_en_sharpe": 629,
+   "agitacion": 2.29
+  },
+  {
+   "semilla": 1557,
+   "ganancia": 1582.39,
+   "sharpe_anual": 0.35,
+   "azar_superado": 937,
+   "azar_superado_en_sharpe": 786,
+   "agitacion": 2.22
+  },
+  {
+   "semilla": 1558,
+   "ganancia": -1909.24,
+   "sharpe_anual": -0.6013,
+   "azar_superado": 66,
+   "azar_superado_en_sharpe": 447,
+   "agitacion": 2.23
+  },
+  {
+   "semilla": 1559,
+   "ganancia": -102.52,
+   "sharpe_anual": -0.0053,
+   "azar_superado": 565,
+   "azar_superado_en_sharpe": 596,
+   "agitacion": 2.16
+  },
+  {
+   "semilla": 1560,
+   "ganancia": 5916.32,
+   "sharpe_anual": 0.9519,
+   "azar_superado": 1000,
+   "azar_superado_en_sharpe": 875,
+   "agitacion": 2.39
+  },
+  {
+   "semilla": 1561,
+   "ganancia": -2499.24,
+   "sharpe_anual": -0.9022,
+   "azar_superado": 3,
+   "azar_superado_en_sharpe": 292,
+   "agitacion": 1.8
+  },
+  {
+   "semilla": 1562,
+   "ganancia": -1145.49,
+   "sharpe_anual": -0.3206,
+   "azar_superado": 170,
+   "azar_superado_en_sharpe": 472,
+   "agitacion": 1.74
+  },
+  {
+   "semilla": 1563,
+   "ganancia": 883.64,
+   "sharpe_anual": 0.2161,
+   "azar_superado": 863,
+   "azar_superado_en_sharpe": 768,
+   "agitacion": 2.31
+  },
+  {
+   "semilla": 1564,
+   "ganancia": -220.04,
+   "sharpe_anual": -0.0466,
+   "azar_superado": 610,
+   "azar_superado_en_sharpe": 675,
+   "agitacion": 2.09
+  },
+  {
+   "semilla": 1565,
+   "ganancia": 97.18,
+   "sharpe_anual": 0.0409,
+   "azar_superado": 852,
+   "azar_superado_en_sharpe": 846,
+   "agitacion": 2.61
+  },
+  {
+   "semilla": 1566,
+   "ganancia": -842.26,
+   "sharpe_anual": -0.2171,
+   "azar_superado": 305,
+   "azar_superado_en_sharpe": 564,
+   "agitacion": 2.0
+  },
+  {
+   "semilla": 1567,
+   "ganancia": 745.57,
+   "sharpe_anual": 0.2138,
+   "azar_superado": 632,
+   "azar_superado_en_sharpe": 480,
+   "agitacion": 1.85
+  },
+  {
+   "semilla": 1568,
+   "ganancia": -250.76,
+   "sharpe_anual": -0.055,
+   "azar_superado": 617,
+   "azar_superado_en_sharpe": 693,
+   "agitacion": 1.92
+  },
+  {
+   "semilla": 1569,
+   "ganancia": -841.34,
+   "sharpe_anual": -0.2226,
+   "azar_superado": 213,
+   "azar_superado_en_sharpe": 443,
+   "agitacion": 1.98
+  },
+  {
+   "semilla": 1570,
+   "ganancia": -2345.01,
+   "sharpe_anual": -0.751,
+   "azar_superado": 0,
+   "azar_superado_en_sharpe": 63,
+   "agitacion": 1.66
+  },
+  {
+   "semilla": 1571,
+   "ganancia": -2596.95,
+   "sharpe_anual": -0.6851,
+   "azar_superado": 5,
+   "azar_superado_en_sharpe": 364,
+   "agitacion": 2.31
+  },
+  {
+   "semilla": 1572,
+   "ganancia": -2525.21,
+   "sharpe_anual": -0.9019,
+   "azar_superado": 0,
+   "azar_superado_en_sharpe": 113,
+   "agitacion": 1.76
+  },
+  {
+   "semilla": 1573,
+   "ganancia": -46.8,
+   "sharpe_anual": 0.0058,
+   "azar_superado": 355,
+   "azar_superado_en_sharpe": 370,
+   "agitacion": 1.76
+  },
+  {
+   "semilla": 1574,
+   "ganancia": -638.21,
+   "sharpe_anual": -0.1431,
+   "azar_superado": 37,
+   "azar_superado_en_sharpe": 93,
+   "agitacion": 1.78
+  },
+  {
+   "semilla": 1575,
+   "ganancia": 124.78,
+   "sharpe_anual": 0.0486,
+   "azar_superado": 847,
+   "azar_superado_en_sharpe": 838,
+   "agitacion": 2.18
+  },
+  {
+   "semilla": 1576,
+   "ganancia": 3563.56,
+   "sharpe_anual": 0.6021,
+   "azar_superado": 1000,
+   "azar_superado_en_sharpe": 801,
+   "agitacion": 2.79
+  },
+  {
+   "semilla": 1577,
+   "ganancia": -1797.35,
+   "sharpe_anual": -0.5461,
+   "azar_superado": 7,
+   "azar_superado_en_sharpe": 254,
+   "agitacion": 1.91
+  },
+  {
+   "semilla": 1578,
+   "ganancia": -1065.45,
+   "sharpe_anual": -0.2289,
+   "azar_superado": 23,
+   "azar_superado_en_sharpe": 111,
+   "agitacion": 2.13
+  },
+  {
+   "semilla": 1579,
+   "ganancia": 2373.75,
+   "sharpe_anual": 0.4715,
+   "azar_superado": 988,
+   "azar_superado_en_sharpe": 925,
+   "agitacion": 3.64
+  },
+  {
+   "semilla": 1580,
+   "ganancia": -921.99,
+   "sharpe_anual": -0.2248,
+   "azar_superado": 241,
+   "azar_superado_en_sharpe": 485,
+   "agitacion": 2.45
+  },
+  {
+   "semilla": 1581,
+   "ganancia": -1169.19,
+   "sharpe_anual": -0.2547,
+   "azar_superado": 5,
+   "azar_superado_en_sharpe": 73,
+   "agitacion": 1.81
+  },
+  {
+   "semilla": 1582,
+   "ganancia": -1594.03,
+   "sharpe_anual": -0.4859,
+   "azar_superado": 14,
+   "azar_superado_en_sharpe": 215,
+   "agitacion": 1.69
+  },
+  {
+   "semilla": 1583,
+   "ganancia": -1322.03,
+   "sharpe_anual": -0.3995,
+   "azar_superado": 313,
+   "azar_superado_en_sharpe": 718,
+   "agitacion": 2.0
+  },
+  {
+   "semilla": 1584,
+   "ganancia": -851.68,
+   "sharpe_anual": -0.2404,
+   "azar_superado": 568,
+   "azar_superado_en_sharpe": 805,
+   "agitacion": 2.17
+  },
+  {
+   "semilla": 1585,
+   "ganancia": -389.54,
+   "sharpe_anual": -0.0866,
+   "azar_superado": 313,
+   "azar_superado_en_sharpe": 426,
+   "agitacion": 1.9
+  },
+  {
+   "semilla": 1586,
+   "ganancia": -578.69,
+   "sharpe_anual": -0.1306,
+   "azar_superado": 464,
+   "azar_superado_en_sharpe": 594,
+   "agitacion": 2.48
+  },
+  {
+   "semilla": 1587,
+   "ganancia": -477.64,
+   "sharpe_anual": -0.117,
+   "azar_superado": 587,
+   "azar_superado_en_sharpe": 698,
+   "agitacion": 1.8
+  },
+  {
+   "semilla": 1588,
+   "ganancia": -1044.33,
+   "sharpe_anual": -0.2282,
+   "azar_superado": 128,
+   "azar_superado_en_sharpe": 278,
+   "agitacion": 2.01
+  },
+  {
+   "semilla": 1589,
+   "ganancia": -2510.14,
+   "sharpe_anual": -0.7914,
+   "azar_superado": 3,
+   "azar_superado_en_sharpe": 219,
+   "agitacion": 1.87
+  },
+  {
+   "semilla": 1590,
+   "ganancia": -1780.53,
+   "sharpe_anual": -0.4622,
+   "azar_superado": 33,
+   "azar_superado_en_sharpe": 433,
+   "agitacion": 1.99
+  },
+  {
+   "semilla": 1591,
+   "ganancia": -1394.28,
+   "sharpe_anual": -0.4181,
+   "azar_superado": 74,
+   "azar_superado_en_sharpe": 416,
+   "agitacion": 1.91
+  },
+  {
+   "semilla": 1592,
+   "ganancia": 3753.0,
+   "sharpe_anual": 0.7294,
+   "azar_superado": 993,
+   "azar_superado_en_sharpe": 836,
+   "agitacion": 2.23
+  },
+  {
+   "semilla": 1593,
+   "ganancia": 1053.64,
+   "sharpe_anual": 0.2509,
+   "azar_superado": 828,
+   "azar_superado_en_sharpe": 652,
+   "agitacion": 2.23
+  },
+  {
+   "semilla": 1594,
+   "ganancia": 705.78,
+   "sharpe_anual": 0.1771,
+   "azar_superado": 830,
+   "azar_superado_en_sharpe": 736,
+   "agitacion": 1.96
+  },
+  {
+   "semilla": 1595,
+   "ganancia": 213.8,
+   "sharpe_anual": 0.0675,
+   "azar_superado": 407,
+   "azar_superado_en_sharpe": 358,
+   "agitacion": 2.27
+  },
+  {
+   "semilla": 1596,
+   "ganancia": -897.81,
+   "sharpe_anual": -0.172,
+   "azar_superado": 152,
+   "azar_superado_en_sharpe": 409,
+   "agitacion": 2.17
+  },
+  {
+   "semilla": 1597,
+   "ganancia": -1650.05,
+   "sharpe_anual": -0.4562,
+   "azar_superado": 26,
+   "azar_superado_en_sharpe": 263,
+   "agitacion": 1.81
+  },
+  {
+   "semilla": 1598,
+   "ganancia": -642.82,
+   "sharpe_anual": -0.1572,
+   "azar_superado": 415,
+   "azar_superado_en_sharpe": 563,
+   "agitacion": 2.02
+  },
+  {
+   "semilla": 1599,
+   "ganancia": 2.99,
+   "sharpe_anual": 0.0153,
+   "azar_superado": 964,
+   "azar_superado_en_sharpe": 967,
+   "agitacion": 2.17
+  },
+  {
+   "semilla": 1600,
+   "ganancia": 1454.27,
+   "sharpe_anual": 0.3551,
+   "azar_superado": 894,
+   "azar_superado_en_sharpe": 728,
+   "agitacion": 2.01
+  },
+  {
+   "semilla": 1601,
+   "ganancia": -1569.04,
+   "sharpe_anual": -0.4967,
+   "azar_superado": 108,
+   "azar_superado_en_sharpe": 386,
+   "agitacion": 1.66
+  },
+  {
+   "semilla": 1602,
+   "ganancia": 109.27,
+   "sharpe_anual": 0.0437,
+   "azar_superado": 360,
+   "azar_superado_en_sharpe": 347,
+   "agitacion": 2.1
+  },
+  {
+   "semilla": 1603,
+   "ganancia": -1031.9,
+   "sharpe_anual": -0.2202,
+   "azar_superado": 36,
+   "azar_superado_en_sharpe": 173,
+   "agitacion": 2.14
+  },
+  {
+   "semilla": 1604,
+   "ganancia": -1914.09,
+   "sharpe_anual": -0.6469,
+   "azar_superado": 2,
+   "azar_superado_en_sharpe": 124,
+   "agitacion": 1.84
+  },
+  {
+   "semilla": 1605,
+   "ganancia": -1785.28,
+   "sharpe_anual": -0.511,
+   "azar_superado": 43,
+   "azar_superado_en_sharpe": 259,
+   "agitacion": 1.89
+  },
+  {
+   "semilla": 1606,
+   "ganancia": 263.83,
+   "sharpe_anual": 0.0796,
+   "azar_superado": 806,
+   "azar_superado_en_sharpe": 779,
+   "agitacion": 2.1
+  },
+  {
+   "semilla": 1607,
+   "ganancia": -1086.2,
+   "sharpe_anual": -0.3122,
+   "azar_superado": 258,
+   "azar_superado_en_sharpe": 585,
+   "agitacion": 2.15
+  },
+  {
+   "semilla": 1608,
+   "ganancia": 1880.97,
+   "sharpe_anual": 0.4491,
+   "azar_superado": 887,
+   "azar_superado_en_sharpe": 617,
+   "agitacion": 2.0
+  },
+  {
+   "semilla": 1609,
+   "ganancia": -2062.39,
+   "sharpe_anual": -0.6355,
+   "azar_superado": 9,
+   "azar_superado_en_sharpe": 207,
+   "agitacion": 1.99
+  },
+  {
+   "semilla": 1610,
+   "ganancia": -615.48,
+   "sharpe_anual": -0.134,
+   "azar_superado": 319,
+   "azar_superado_en_sharpe": 483,
+   "agitacion": 2.14
+  },
+  {
+   "semilla": 1611,
+   "ganancia": 4133.23,
+   "sharpe_anual": 0.5995,
+   "azar_superado": 1000,
+   "azar_superado_en_sharpe": 949,
+   "agitacion": 3.64
+  },
+  {
+   "semilla": 1612,
+   "ganancia": -559.3,
+   "sharpe_anual": -0.1335,
+   "azar_superado": 507,
+   "azar_superado_en_sharpe": 664,
+   "agitacion": 2.13
+  },
+  {
+   "semilla": 1613,
+   "ganancia": -2667.35,
+   "sharpe_anual": -0.9375,
+   "azar_superado": 0,
+   "azar_superado_en_sharpe": 82,
+   "agitacion": 1.83
+  },
+  {
+   "semilla": 1614,
+   "ganancia": 1333.28,
+   "sharpe_anual": 0.3297,
+   "azar_superado": 977,
+   "azar_superado_en_sharpe": 875,
+   "agitacion": 2.05
+  },
+  {
+   "semilla": 1615,
+   "ganancia": -746.15,
+   "sharpe_anual": -0.2329,
+   "azar_superado": 229,
+   "azar_superado_en_sharpe": 379,
+   "agitacion": 1.75
+  },
+  {
+   "semilla": 1616,
+   "ganancia": 1079.71,
+   "sharpe_anual": 0.2508,
+   "azar_superado": 903,
+   "azar_superado_en_sharpe": 772,
+   "agitacion": 1.93
+  },
+  {
+   "semilla": 1617,
+   "ganancia": -994.14,
+   "sharpe_anual": -0.2614,
+   "azar_superado": 364,
+   "azar_superado_en_sharpe": 624,
+   "agitacion": 2.15
+  },
+  {
+   "semilla": 1618,
+   "ganancia": -278.5,
+   "sharpe_anual": -0.0479,
+   "azar_superado": 461,
+   "azar_superado_en_sharpe": 528,
+   "agitacion": 2.12
+  },
+  {
+   "semilla": 1619,
+   "ganancia": -772.97,
+   "sharpe_anual": -0.2104,
+   "azar_superado": 130,
+   "azar_superado_en_sharpe": 259,
+   "agitacion": 1.74
+  },
+  {
+   "semilla": 1620,
+   "ganancia": -625.85,
+   "sharpe_anual": -0.1628,
+   "azar_superado": 524,
+   "azar_superado_en_sharpe": 690,
+   "agitacion": 2.06
+  },
+  {
+   "semilla": 1621,
+   "ganancia": 4268.22,
+   "sharpe_anual": 0.7262,
+   "azar_superado": 1000,
+   "azar_superado_en_sharpe": 969,
+   "agitacion": 2.8
+  },
+  {
+   "semilla": 1622,
+   "ganancia": 1184.2,
+   "sharpe_anual": 0.2705,
+   "azar_superado": 869,
+   "azar_superado_en_sharpe": 693,
+   "agitacion": 1.93
+  },
+  {
+   "semilla": 1623,
+   "ganancia": -486.52,
+   "sharpe_anual": -0.1185,
+   "azar_superado": 356,
+   "azar_superado_en_sharpe": 483,
+   "agitacion": 1.77
+  },
+  {
+   "semilla": 1624,
+   "ganancia": 1449.75,
+   "sharpe_anual": 0.3042,
+   "azar_superado": 893,
+   "azar_superado_en_sharpe": 674,
+   "agitacion": 2.25
+  },
+  {
+   "semilla": 1625,
+   "ganancia": -1536.52,
+   "sharpe_anual": -0.4211,
+   "azar_superado": 45,
+   "azar_superado_en_sharpe": 349,
+   "agitacion": 1.91
+  },
+  {
+   "semilla": 1626,
+   "ganancia": -1819.35,
+   "sharpe_anual": -0.533,
+   "azar_superado": 18,
+   "azar_superado_en_sharpe": 264,
+   "agitacion": 1.84
+  },
+  {
+   "semilla": 1627,
+   "ganancia": -1635.23,
+   "sharpe_anual": -0.4661,
+   "azar_superado": 20,
+   "azar_superado_en_sharpe": 390,
+   "agitacion": 2.1
+  },
+  {
+   "semilla": 1628,
+   "ganancia": -2341.87,
+   "sharpe_anual": -0.6326,
+   "azar_superado": 6,
+   "azar_superado_en_sharpe": 276,
+   "agitacion": 2.13
+  },
+  {
+   "semilla": 1629,
+   "ganancia": -1331.41,
+   "sharpe_anual": -0.3406,
+   "azar_superado": 98,
+   "azar_superado_en_sharpe": 390,
+   "agitacion": 2.0
+  },
+  {
+   "semilla": 1630,
+   "ganancia": 116.72,
+   "sharpe_anual": 0.0472,
+   "azar_superado": 706,
+   "azar_superado_en_sharpe": 686,
+   "agitacion": 1.88
+  },
+  {
+   "semilla": 1631,
+   "ganancia": -1619.69,
+   "sharpe_anual": -0.4362,
+   "azar_superado": 2,
+   "azar_superado_en_sharpe": 98,
+   "agitacion": 1.73
+  },
+  {
+   "semilla": 1632,
+   "ganancia": -2215.97,
+   "sharpe_anual": -0.7736,
+   "azar_superado": 15,
+   "azar_superado_en_sharpe": 259,
+   "agitacion": 1.82
+  },
+  {
+   "semilla": 1633,
+   "ganancia": 2504.72,
+   "sharpe_anual": 0.4921,
+   "azar_superado": 992,
+   "azar_superado_en_sharpe": 900,
+   "agitacion": 3.22
+  },
+  {
+   "semilla": 1634,
+   "ganancia": -598.54,
+   "sharpe_anual": -0.1434,
+   "azar_superado": 199,
+   "azar_superado_en_sharpe": 309,
+   "agitacion": 1.9
+  },
+  {
+   "semilla": 1635,
+   "ganancia": -778.66,
+   "sharpe_anual": -0.2004,
+   "azar_superado": 253,
+   "azar_superado_en_sharpe": 441,
+   "agitacion": 1.95
+  },
+  {
+   "semilla": 1636,
+   "ganancia": 1771.07,
+   "sharpe_anual": 0.3733,
+   "azar_superado": 963,
+   "azar_superado_en_sharpe": 785,
+   "agitacion": 2.57
+  },
+  {
+   "semilla": 1637,
+   "ganancia": 2211.83,
+   "sharpe_anual": 0.4467,
+   "azar_superado": 994,
+   "azar_superado_en_sharpe": 880,
+   "agitacion": 2.41
+  },
+  {
+   "semilla": 1638,
+   "ganancia": -702.22,
+   "sharpe_anual": -0.1693,
+   "azar_superado": 167,
+   "azar_superado_en_sharpe": 322,
+   "agitacion": 1.99
+  },
+  {
+   "semilla": 1639,
+   "ganancia": 2477.89,
+   "sharpe_anual": 0.4435,
+   "azar_superado": 992,
+   "azar_superado_en_sharpe": 901,
+   "agitacion": 2.28
+  },
+  {
+   "semilla": 1640,
+   "ganancia": 1708.65,
+   "sharpe_anual": 0.2944,
+   "azar_superado": 971,
+   "azar_superado_en_sharpe": 843,
+   "agitacion": 6.38
+  },
+  {
+   "semilla": 1641,
+   "ganancia": 394.44,
+   "sharpe_anual": 0.1133,
+   "azar_superado": 866,
+   "azar_superado_en_sharpe": 825,
+   "agitacion": 2.14
+  },
+  {
+   "semilla": 1642,
+   "ganancia": -897.45,
+   "sharpe_anual": -0.2642,
+   "azar_superado": 675,
+   "azar_superado_en_sharpe": 841,
+   "agitacion": 1.99
+  },
+  {
+   "semilla": 1643,
+   "ganancia": -555.75,
+   "sharpe_anual": -0.1666,
+   "azar_superado": 565,
+   "azar_superado_en_sharpe": 692,
+   "agitacion": 1.84
+  },
+  {
+   "semilla": 1644,
+   "ganancia": -511.65,
+   "sharpe_anual": -0.1157,
+   "azar_superado": 119,
+   "azar_superado_en_sharpe": 222,
+   "agitacion": 1.91
+  },
+  {
+   "semilla": 1645,
+   "ganancia": 1666.87,
+   "sharpe_anual": 0.3559,
+   "azar_superado": 910,
+   "azar_superado_en_sharpe": 648,
+   "agitacion": 2.42
+  },
+  {
+   "semilla": 1646,
+   "ganancia": -2361.02,
+   "sharpe_anual": -0.7481,
+   "azar_superado": 2,
+   "azar_superado_en_sharpe": 206,
+   "agitacion": 1.81
+  },
+  {
+   "semilla": 1647,
+   "ganancia": -626.13,
+   "sharpe_anual": -0.1663,
+   "azar_superado": 600,
+   "azar_superado_en_sharpe": 734,
+   "agitacion": 1.85
+  },
+  {
+   "semilla": 1648,
+   "ganancia": 888.58,
+   "sharpe_anual": 0.2405,
+   "azar_superado": 842,
+   "azar_superado_en_sharpe": 710,
+   "agitacion": 2.04
+  },
+  {
+   "semilla": 1649,
+   "ganancia": -871.95,
+   "sharpe_anual": -0.2496,
+   "azar_superado": 199,
+   "azar_superado_en_sharpe": 371,
+   "agitacion": 1.87
+  },
+  {
+   "semilla": 1650,
+   "ganancia": -1486.16,
+   "sharpe_anual": -0.4057,
+   "azar_superado": 31,
+   "azar_superado_en_sharpe": 176,
+   "agitacion": 1.64
+  },
+  {
+   "semilla": 1651,
+   "ganancia": -633.28,
+   "sharpe_anual": -0.1648,
+   "azar_superado": 455,
+   "azar_superado_en_sharpe": 676,
+   "agitacion": 2.29
+  },
+  {
+   "semilla": 1652,
+   "ganancia": 262.73,
+   "sharpe_anual": 0.0867,
+   "azar_superado": 710,
+   "azar_superado_en_sharpe": 660,
+   "agitacion": 1.85
+  },
+  {
+   "semilla": 1653,
+   "ganancia": -1903.08,
+   "sharpe_anual": -0.5905,
+   "azar_superado": 14,
+   "azar_superado_en_sharpe": 243,
+   "agitacion": 1.95
+  },
+  {
+   "semilla": 1654,
+   "ganancia": 244.0,
+   "sharpe_anual": 0.0715,
+   "azar_superado": 697,
+   "azar_superado_en_sharpe": 643,
+   "agitacion": 2.17
+  },
+  {
+   "semilla": 1655,
+   "ganancia": -1440.0,
+   "sharpe_anual": -0.4246,
+   "azar_superado": 38,
+   "azar_superado_en_sharpe": 257,
+   "agitacion": 1.74
+  },
+  {
+   "semilla": 1656,
+   "ganancia": 824.62,
+   "sharpe_anual": 0.2039,
+   "azar_superado": 944,
+   "azar_superado_en_sharpe": 872,
+   "agitacion": 2.17
+  },
+  {
+   "semilla": 1657,
+   "ganancia": 335.71,
+   "sharpe_anual": 0.1071,
+   "azar_superado": 865,
+   "azar_superado_en_sharpe": 821,
+   "agitacion": 2.31
+  },
+  {
+   "semilla": 1658,
+   "ganancia": -781.98,
+   "sharpe_anual": -0.2001,
+   "azar_superado": 602,
+   "azar_superado_en_sharpe": 795,
+   "agitacion": 2.1
+  },
+  {
+   "semilla": 1659,
+   "ganancia": 1025.07,
+   "sharpe_anual": 0.2591,
+   "azar_superado": 926,
+   "azar_superado_en_sharpe": 819,
+   "agitacion": 2.04
+  },
+  {
+   "semilla": 1660,
+   "ganancia": -992.25,
+   "sharpe_anual": -0.3365,
+   "azar_superado": 488,
+   "azar_superado_en_sharpe": 738,
+   "agitacion": 1.9
+  },
+  {
+   "semilla": 1661,
+   "ganancia": 273.02,
+   "sharpe_anual": 0.0874,
+   "azar_superado": 707,
+   "azar_superado_en_sharpe": 659,
+   "agitacion": 2.14
+  },
+  {
+   "semilla": 1662,
+   "ganancia": -300.23,
+   "sharpe_anual": -0.0594,
+   "azar_superado": 403,
+   "azar_superado_en_sharpe": 488,
+   "agitacion": 2.06
+  },
+  {
+   "semilla": 1663,
+   "ganancia": 1265.23,
+   "sharpe_anual": 0.2719,
+   "azar_superado": 855,
+   "azar_superado_en_sharpe": 668,
+   "agitacion": 2.5
+  },
+  {
+   "semilla": 1664,
+   "ganancia": -1381.1,
+   "sharpe_anual": -0.4645,
+   "azar_superado": 340,
+   "azar_superado_en_sharpe": 728,
+   "agitacion": 1.93
+  },
+  {
+   "semilla": 1665,
+   "ganancia": -481.8,
+   "sharpe_anual": -0.1222,
+   "azar_superado": 284,
+   "azar_superado_en_sharpe": 415,
+   "agitacion": 2.0
+  },
+  {
+   "semilla": 1666,
+   "ganancia": -1054.56,
+   "sharpe_anual": -0.2917,
+   "azar_superado": 196,
+   "azar_superado_en_sharpe": 468,
+   "agitacion": 2.14
+  },
+  {
+   "semilla": 1667,
+   "ganancia": -1918.69,
+   "sharpe_anual": -0.5749,
+   "azar_superado": 19,
+   "azar_superado_en_sharpe": 299,
+   "agitacion": 1.78
+  },
+  {
+   "semilla": 1668,
+   "ganancia": -989.43,
+   "sharpe_anual": -0.2217,
+   "azar_superado": 220,
+   "azar_superado_en_sharpe": 414,
+   "agitacion": 2.21
+  },
+  {
+   "semilla": 1669,
+   "ganancia": 2407.77,
+   "sharpe_anual": 0.5003,
+   "azar_superado": 856,
+   "azar_superado_en_sharpe": 572,
+   "agitacion": 2.23
+  },
+  {
+   "semilla": 1670,
+   "ganancia": -2067.68,
+   "sharpe_anual": -0.6432,
+   "azar_superado": 4,
+   "azar_superado_en_sharpe": 104,
+   "agitacion": 1.86
+  },
+  {
+   "semilla": 1671,
+   "ganancia": 159.84,
+   "sharpe_anual": 0.0601,
+   "azar_superado": 542,
+   "azar_superado_en_sharpe": 507,
+   "agitacion": 1.87
+  },
+  {
+   "semilla": 1672,
+   "ganancia": -2726.01,
+   "sharpe_anual": -0.8208,
+   "azar_superado": 0,
+   "azar_superado_en_sharpe": 16,
+   "agitacion": 1.91
+  },
+  {
+   "semilla": 1673,
+   "ganancia": -1858.1,
+   "sharpe_anual": -0.6006,
+   "azar_superado": 14,
+   "azar_superado_en_sharpe": 217,
+   "agitacion": 2.03
+  },
+  {
+   "semilla": 1674,
+   "ganancia": 105.01,
+   "sharpe_anual": 0.043,
+   "azar_superado": 705,
+   "azar_superado_en_sharpe": 688,
+   "agitacion": 2.05
+  },
+  {
+   "semilla": 1675,
+   "ganancia": -817.0,
+   "sharpe_anual": -0.2194,
+   "azar_superado": 274,
+   "azar_superado_en_sharpe": 486,
+   "agitacion": 1.85
+  },
+  {
+   "semilla": 1676,
+   "ganancia": -1623.03,
+   "sharpe_anual": -0.4875,
+   "azar_superado": 78,
+   "azar_superado_en_sharpe": 484,
+   "agitacion": 1.76
+  },
+  {
+   "semilla": 1677,
+   "ganancia": 3371.35,
+   "sharpe_anual": 0.6203,
+   "azar_superado": 948,
+   "azar_superado_en_sharpe": 526,
+   "agitacion": 2.35
+  },
+  {
+   "semilla": 1678,
+   "ganancia": 2375.8,
+   "sharpe_anual": 0.4815,
+   "azar_superado": 945,
+   "azar_superado_en_sharpe": 689,
+   "agitacion": 2.52
+  },
+  {
+   "semilla": 1679,
+   "ganancia": 342.13,
+   "sharpe_anual": 0.1025,
+   "azar_superado": 612,
+   "azar_superado_en_sharpe": 545,
+   "agitacion": 2.48
+  },
+  {
+   "semilla": 1680,
+   "ganancia": -2524.86,
+   "sharpe_anual": -0.9632,
+   "azar_superado": 2,
+   "azar_superado_en_sharpe": 233,
+   "agitacion": 1.71
+  },
+  {
+   "semilla": 1681,
+   "ganancia": -146.96,
+   "sharpe_anual": -0.0241,
+   "azar_superado": 758,
+   "azar_superado_en_sharpe": 784,
+   "agitacion": 1.94
+  },
+  {
+   "semilla": 1682,
+   "ganancia": 1331.6,
+   "sharpe_anual": 0.3172,
+   "azar_superado": 944,
+   "azar_superado_en_sharpe": 850,
+   "agitacion": 2.94
+  },
+  {
+   "semilla": 1683,
+   "ganancia": 1533.5,
+   "sharpe_anual": 0.3092,
+   "azar_superado": 849,
+   "azar_superado_en_sharpe": 604,
+   "agitacion": 6.41
+  },
+  {
+   "semilla": 1684,
+   "ganancia": -1622.54,
+   "sharpe_anual": -0.4723,
+   "azar_superado": 68,
+   "azar_superado_en_sharpe": 362,
+   "agitacion": 1.98
+  },
+  {
+   "semilla": 1685,
+   "ganancia": -872.08,
+   "sharpe_anual": -0.2083,
+   "azar_superado": 234,
+   "azar_superado_en_sharpe": 466,
+   "agitacion": 2.15
+  },
+  {
+   "semilla": 1686,
+   "ganancia": 548.22,
+   "sharpe_anual": 0.1418,
+   "azar_superado": 743,
+   "azar_superado_en_sharpe": 622,
+   "agitacion": 2.73
+  },
+  {
+   "semilla": 1687,
+   "ganancia": -1628.13,
+   "sharpe_anual": -0.4779,
+   "azar_superado": 118,
+   "azar_superado_en_sharpe": 672,
+   "agitacion": 2.38
+  },
+  {
+   "semilla": 1688,
+   "ganancia": -413.55,
+   "sharpe_anual": -0.0871,
+   "azar_superado": 363,
+   "azar_superado_en_sharpe": 474,
+   "agitacion": 2.08
+  },
+  {
+   "semilla": 1689,
+   "ganancia": -339.99,
+   "sharpe_anual": -0.0678,
+   "azar_superado": 389,
+   "azar_superado_en_sharpe": 486,
+   "agitacion": 2.0
+  },
+  {
+   "semilla": 1690,
+   "ganancia": -2139.32,
+   "sharpe_anual": -0.7267,
+   "azar_superado": 16,
+   "azar_superado_en_sharpe": 279,
+   "agitacion": 1.73
+  },
+  {
+   "semilla": 1691,
+   "ganancia": -245.59,
+   "sharpe_anual": -0.0507,
+   "azar_superado": 504,
+   "azar_superado_en_sharpe": 563,
+   "agitacion": 1.99
+  },
+  {
+   "semilla": 1692,
+   "ganancia": 303.31,
+   "sharpe_anual": 0.0945,
+   "azar_superado": 692,
+   "azar_superado_en_sharpe": 652,
+   "agitacion": 2.67
+  },
+  {
+   "semilla": 1693,
+   "ganancia": 834.72,
+   "sharpe_anual": 0.1813,
+   "azar_superado": 801,
+   "azar_superado_en_sharpe": 640,
+   "agitacion": 2.4
+  },
+  {
+   "semilla": 1694,
+   "ganancia": 1100.61,
+   "sharpe_anual": 0.2385,
+   "azar_superado": 350,
+   "azar_superado_en_sharpe": 161,
+   "agitacion": 2.22
+  },
+  {
+   "semilla": 1695,
+   "ganancia": 626.94,
+   "sharpe_anual": 0.1696,
+   "azar_superado": 666,
+   "azar_superado_en_sharpe": 554,
+   "agitacion": 1.92
+  },
+  {
+   "semilla": 1696,
+   "ganancia": -2869.53,
+   "sharpe_anual": -0.9206,
+   "azar_superado": 0,
+   "azar_superado_en_sharpe": 62,
+   "agitacion": 2.49
+  },
+  {
+   "semilla": 1697,
+   "ganancia": -2077.47,
+   "sharpe_anual": -0.6948,
+   "azar_superado": 5,
+   "azar_superado_en_sharpe": 118,
+   "agitacion": 1.89
+  },
+  {
+   "semilla": 1698,
+   "ganancia": 1859.31,
+   "sharpe_anual": 0.3528,
+   "azar_superado": 799,
+   "azar_superado_en_sharpe": 451,
+   "agitacion": 2.62
+  },
+  {
+   "semilla": 1699,
+   "ganancia": -907.66,
+   "sharpe_anual": -0.2418,
+   "azar_superado": 266,
+   "azar_superado_en_sharpe": 578,
+   "agitacion": 1.96
+  },
+  {
+   "semilla": 1700,
+   "ganancia": 464.28,
+   "sharpe_anual": 0.131,
+   "azar_superado": 372,
+   "azar_superado_en_sharpe": 286,
+   "agitacion": 2.09
+  },
+  {
+   "semilla": 1701,
+   "ganancia": -2596.38,
+   "sharpe_anual": -0.9834,
+   "azar_superado": 0,
+   "azar_superado_en_sharpe": 17,
+   "agitacion": 2.09
+  },
+  {
+   "semilla": 1702,
+   "ganancia": -700.42,
+   "sharpe_anual": -0.1573,
+   "azar_superado": 123,
+   "azar_superado_en_sharpe": 256,
+   "agitacion": 1.94
+  },
+  {
+   "semilla": 1703,
+   "ganancia": -197.46,
+   "sharpe_anual": -0.0404,
+   "azar_superado": 665,
+   "azar_superado_en_sharpe": 713,
+   "agitacion": 1.97
+  },
+  {
+   "semilla": 1704,
+   "ganancia": -1024.2,
+   "sharpe_anual": -0.307,
+   "azar_superado": 333,
+   "azar_superado_en_sharpe": 626,
+   "agitacion": 2.04
+  },
+  {
+   "semilla": 1705,
+   "ganancia": 1538.1,
+   "sharpe_anual": 0.3414,
+   "azar_superado": 863,
+   "azar_superado_en_sharpe": 575,
+   "agitacion": 2.47
+  },
+  {
+   "semilla": 1706,
+   "ganancia": -133.37,
+   "sharpe_anual": -0.0158,
+   "azar_superado": 543,
+   "azar_superado_en_sharpe": 585,
+   "agitacion": 2.09
+  },
+  {
+   "semilla": 1707,
+   "ganancia": 607.64,
+   "sharpe_anual": 0.1642,
+   "azar_superado": 828,
+   "azar_superado_en_sharpe": 738,
+   "agitacion": 2.16
+  },
+  {
+   "semilla": 1708,
+   "ganancia": -1511.6,
+   "sharpe_anual": -0.3745,
+   "azar_superado": 15,
+   "azar_superado_en_sharpe": 207,
+   "agitacion": 1.98
+  },
+  {
+   "semilla": 1709,
+   "ganancia": 495.17,
+   "sharpe_anual": 0.1456,
+   "azar_superado": 520,
+   "azar_superado_en_sharpe": 411,
+   "agitacion": 1.73
+  },
+  {
+   "semilla": 1710,
+   "ganancia": 1231.97,
+   "sharpe_anual": 0.3254,
+   "azar_superado": 883,
+   "azar_superado_en_sharpe": 752,
+   "agitacion": 2.05
+  },
+  {
+   "semilla": 1711,
+   "ganancia": -141.35,
+   "sharpe_anual": -0.0227,
+   "azar_superado": 330,
+   "azar_superado_en_sharpe": 368,
+   "agitacion": 1.72
+  },
+  {
+   "semilla": 1712,
+   "ganancia": -2169.89,
+   "sharpe_anual": -0.6891,
+   "azar_superado": 3,
+   "azar_superado_en_sharpe": 151,
+   "agitacion": 1.94
+  },
+  {
+   "semilla": 1713,
+   "ganancia": -704.43,
+   "sharpe_anual": -0.1921,
+   "azar_superado": 467,
+   "azar_superado_en_sharpe": 646,
+   "agitacion": 2.07
+  },
+  {
+   "semilla": 1714,
+   "ganancia": 1927.27,
+   "sharpe_anual": 0.4565,
+   "azar_superado": 972,
+   "azar_superado_en_sharpe": 815,
+   "agitacion": 1.92
+  },
+  {
+   "semilla": 1715,
+   "ganancia": -1080.54,
+   "sharpe_anual": -0.2955,
+   "azar_superado": 171,
+   "azar_superado_en_sharpe": 480,
+   "agitacion": 1.82
+  },
+  {
+   "semilla": 1716,
+   "ganancia": -2377.85,
+   "sharpe_anual": -0.8334,
+   "azar_superado": 4,
+   "azar_superado_en_sharpe": 119,
+   "agitacion": 1.98
+  },
+  {
+   "semilla": 1717,
+   "ganancia": -1017.77,
+   "sharpe_anual": -0.3144,
+   "azar_superado": 351,
+   "azar_superado_en_sharpe": 673,
+   "agitacion": 2.13
+  },
+  {
+   "semilla": 1718,
+   "ganancia": -2094.47,
+   "sharpe_anual": -0.6746,
+   "azar_superado": 3,
+   "azar_superado_en_sharpe": 122,
+   "agitacion": 1.78
+  },
+  {
+   "semilla": 1719,
+   "ganancia": 335.33,
+   "sharpe_anual": 0.1123,
+   "azar_superado": 763,
+   "azar_superado_en_sharpe": 708,
+   "agitacion": 1.57
+  },
+  {
+   "semilla": 1720,
+   "ganancia": -2556.33,
+   "sharpe_anual": -0.8106,
+   "azar_superado": 0,
+   "azar_superado_en_sharpe": 109,
+   "agitacion": 1.74
+  },
+  {
+   "semilla": 1721,
+   "ganancia": -1254.46,
+   "sharpe_anual": -0.3651,
+   "azar_superado": 142,
+   "azar_superado_en_sharpe": 416,
+   "agitacion": 1.88
+  },
+  {
+   "semilla": 1722,
+   "ganancia": -920.01,
+   "sharpe_anual": -0.1702,
+   "azar_superado": 131,
+   "azar_superado_en_sharpe": 349,
+   "agitacion": 2.5
+  },
+  {
+   "semilla": 1723,
+   "ganancia": -1484.64,
+   "sharpe_anual": -0.3159,
+   "azar_superado": 181,
+   "azar_superado_en_sharpe": 650,
+   "agitacion": 2.68
+  },
+  {
+   "semilla": 1724,
+   "ganancia": 2052.25,
+   "sharpe_anual": 0.4685,
+   "azar_superado": 920,
+   "azar_superado_en_sharpe": 678,
+   "agitacion": 1.74
+  },
+  {
+   "semilla": 1725,
+   "ganancia": -2942.69,
+   "sharpe_anual": -1.0404,
+   "azar_superado": 0,
+   "azar_superado_en_sharpe": 203,
+   "agitacion": 1.82
+  },
+  {
+   "semilla": 1726,
+   "ganancia": 348.16,
+   "sharpe_anual": 0.0988,
+   "azar_superado": 926,
+   "azar_superado_en_sharpe": 890,
+   "agitacion": 2.8
+  },
+  {
+   "semilla": 1727,
+   "ganancia": -2314.91,
+   "sharpe_anual": -0.8184,
+   "azar_superado": 0,
+   "azar_superado_en_sharpe": 56,
+   "agitacion": 1.6
+  },
+  {
+   "semilla": 1728,
+   "ganancia": -1775.33,
+   "sharpe_anual": -0.5488,
+   "azar_superado": 1,
+   "azar_superado_en_sharpe": 158,
+   "agitacion": 1.73
+  },
+  {
+   "semilla": 1729,
+   "ganancia": -1508.21,
+   "sharpe_anual": -0.3974,
+   "azar_superado": 144,
+   "azar_superado_en_sharpe": 573,
+   "agitacion": 2.37
+  },
+  {
+   "semilla": 1730,
+   "ganancia": 492.75,
+   "sharpe_anual": 0.1445,
+   "azar_superado": 885,
+   "azar_superado_en_sharpe": 828,
+   "agitacion": 2.12
+  },
+  {
+   "semilla": 1731,
+   "ganancia": -2367.62,
+   "sharpe_anual": -0.7011,
+   "azar_superado": 5,
+   "azar_superado_en_sharpe": 291,
+   "agitacion": 2.07
+  },
+  {
+   "semilla": 1732,
+   "ganancia": 74.93,
+   "sharpe_anual": 0.036,
+   "azar_superado": 616,
+   "azar_superado_en_sharpe": 594,
+   "agitacion": 1.95
+  },
+  {
+   "semilla": 1733,
+   "ganancia": -258.01,
+   "sharpe_anual": -0.0358,
+   "azar_superado": 280,
+   "azar_superado_en_sharpe": 366,
+   "agitacion": 2.52
+  },
+  {
+   "semilla": 1734,
+   "ganancia": 1450.96,
+   "sharpe_anual": 0.411,
+   "azar_superado": 900,
+   "azar_superado_en_sharpe": 718,
+   "agitacion": 2.16
+  },
+  {
+   "semilla": 1735,
+   "ganancia": -51.62,
+   "sharpe_anual": 0.0039,
+   "azar_superado": 630,
+   "azar_superado_en_sharpe": 647,
+   "agitacion": 2.18
+  },
+  {
+   "semilla": 1736,
+   "ganancia": -459.96,
+   "sharpe_anual": -0.0941,
+   "azar_superado": 182,
+   "azar_superado_en_sharpe": 273,
+   "agitacion": 1.9
+  },
+  {
+   "semilla": 1737,
+   "ganancia": -655.71,
+   "sharpe_anual": -0.155,
+   "azar_superado": 385,
+   "azar_superado_en_sharpe": 540,
+   "agitacion": 1.96
+  },
+  {
+   "semilla": 1738,
+   "ganancia": 1672.73,
+   "sharpe_anual": 0.3624,
+   "azar_superado": 926,
+   "azar_superado_en_sharpe": 802,
+   "agitacion": 2.94
+  },
+  {
+   "semilla": 1739,
+   "ganancia": -1126.08,
+   "sharpe_anual": -0.2728,
+   "azar_superado": 45,
+   "azar_superado_en_sharpe": 203,
+   "agitacion": 2.22
+  },
+  {
+   "semilla": 1740,
+   "ganancia": 1096.32,
+   "sharpe_anual": 0.2479,
+   "azar_superado": 906,
+   "azar_superado_en_sharpe": 725,
+   "agitacion": 2.6
+  },
+  {
+   "semilla": 1741,
+   "ganancia": 902.85,
+   "sharpe_anual": 0.2359,
+   "azar_superado": 796,
+   "azar_superado_en_sharpe": 655,
+   "agitacion": 1.95
+  },
+  {
+   "semilla": 1742,
+   "ganancia": 1805.96,
+   "sharpe_anual": 0.4603,
+   "azar_superado": 869,
+   "azar_superado_en_sharpe": 629,
+   "agitacion": 2.05
+  },
+  {
+   "semilla": 1743,
+   "ganancia": 2141.1,
+   "sharpe_anual": 0.3783,
+   "azar_superado": 899,
+   "azar_superado_en_sharpe": 527,
+   "agitacion": 2.53
+  },
+  {
+   "semilla": 1744,
+   "ganancia": -1876.41,
+   "sharpe_anual": -0.6353,
+   "azar_superado": 3,
+   "azar_superado_en_sharpe": 137,
+   "agitacion": 1.67
+  },
+  {
+   "semilla": 1745,
+   "ganancia": -1955.62,
+   "sharpe_anual": -0.5573,
+   "azar_superado": 1,
+   "azar_superado_en_sharpe": 175,
+   "agitacion": 1.85
+  },
+  {
+   "semilla": 1746,
+   "ganancia": -2173.35,
+   "sharpe_anual": -0.7094,
+   "azar_superado": 29,
+   "azar_superado_en_sharpe": 570,
+   "agitacion": 2.15
+  },
+  {
+   "semilla": 1747,
+   "ganancia": -2092.75,
+   "sharpe_anual": -0.7107,
+   "azar_superado": 11,
+   "azar_superado_en_sharpe": 249,
+   "agitacion": 1.91
+  },
+  {
+   "semilla": 1748,
+   "ganancia": 518.03,
+   "sharpe_anual": 0.1563,
+   "azar_superado": 930,
+   "azar_superado_en_sharpe": 885,
+   "agitacion": 1.95
+  },
+  {
+   "semilla": 1749,
+   "ganancia": 1341.33,
+   "sharpe_anual": 0.3271,
+   "azar_superado": 759,
+   "azar_superado_en_sharpe": 499,
+   "agitacion": 1.99
+  },
+  {
+   "semilla": 1750,
+   "ganancia": 332.48,
+   "sharpe_anual": 0.0872,
+   "azar_superado": 701,
+   "azar_superado_en_sharpe": 638,
+   "agitacion": 2.65
+  },
+  {
+   "semilla": 1751,
+   "ganancia": -708.06,
+   "sharpe_anual": -0.1842,
+   "azar_superado": 338,
+   "azar_superado_en_sharpe": 506,
+   "agitacion": 1.88
+  },
+  {
+   "semilla": 1752,
+   "ganancia": -357.61,
+   "sharpe_anual": -0.0705,
+   "azar_superado": 502,
+   "azar_superado_en_sharpe": 606,
+   "agitacion": 2.06
+  },
+  {
+   "semilla": 1753,
+   "ganancia": -1531.34,
+   "sharpe_anual": -0.3471,
+   "azar_superado": 38,
+   "azar_superado_en_sharpe": 320,
+   "agitacion": 2.06
+  },
+  {
+   "semilla": 1754,
+   "ganancia": 1106.89,
+   "sharpe_anual": 0.2745,
+   "azar_superado": 993,
+   "azar_superado_en_sharpe": 960,
+   "agitacion": 2.31
+  },
+  {
+   "semilla": 1755,
+   "ganancia": -1975.05,
+   "sharpe_anual": -0.6958,
+   "azar_superado": 4,
+   "azar_superado_en_sharpe": 29,
+   "agitacion": 2.39
+  },
+  {
+   "semilla": 1756,
+   "ganancia": -644.41,
+   "sharpe_anual": -0.1569,
+   "azar_superado": 663,
+   "azar_superado_en_sharpe": 844,
+   "agitacion": 2.41
+  },
+  {
+   "semilla": 1757,
+   "ganancia": 697.53,
+   "sharpe_anual": 0.1962,
+   "azar_superado": 850,
+   "azar_superado_en_sharpe": 760,
+   "agitacion": 2.11
+  },
+  {
+   "semilla": 1758,
+   "ganancia": -2301.85,
+   "sharpe_anual": -0.8573,
+   "azar_superado": 12,
+   "azar_superado_en_sharpe": 453,
+   "agitacion": 1.84
+  },
+  {
+   "semilla": 1759,
+   "ganancia": 1603.5,
+   "sharpe_anual": 0.3768,
+   "azar_superado": 997,
+   "azar_superado_en_sharpe": 972,
+   "agitacion": 2.51
+  },
+  {
+   "semilla": 1760,
+   "ganancia": -1431.45,
+   "sharpe_anual": -0.3217,
+   "azar_superado": 5,
+   "azar_superado_en_sharpe": 166,
+   "agitacion": 2.02
+  },
+  {
+   "semilla": 1761,
+   "ganancia": -545.54,
+   "sharpe_anual": -0.1419,
+   "azar_superado": 471,
+   "azar_superado_en_sharpe": 613,
+   "agitacion": 2.07
+  },
+  {
+   "semilla": 1762,
+   "ganancia": 1442.66,
+   "sharpe_anual": 0.3122,
+   "azar_superado": 994,
+   "azar_superado_en_sharpe": 960,
+   "agitacion": 2.89
+  },
+  {
+   "semilla": 1763,
+   "ganancia": -245.07,
+   "sharpe_anual": -0.0499,
+   "azar_superado": 528,
+   "azar_superado_en_sharpe": 583,
+   "agitacion": 2.37
+  },
+  {
+   "semilla": 1764,
+   "ganancia": 3160.01,
+   "sharpe_anual": 0.5938,
+   "azar_superado": 991,
+   "azar_superado_en_sharpe": 811,
+   "agitacion": 2.92
+  },
+  {
+   "semilla": 1765,
+   "ganancia": -1764.76,
+   "sharpe_anual": -0.5582,
+   "azar_superado": 37,
+   "azar_superado_en_sharpe": 314,
+   "agitacion": 2.27
+  },
+  {
+   "semilla": 1766,
+   "ganancia": -2513.55,
+   "sharpe_anual": -0.6153,
+   "azar_superado": 0,
+   "azar_superado_en_sharpe": 191,
+   "agitacion": 2.16
+  },
+  {
+   "semilla": 1767,
+   "ganancia": -1692.84,
+   "sharpe_anual": -0.4789,
+   "azar_superado": 103,
+   "azar_superado_en_sharpe": 465,
+   "agitacion": 2.19
+  },
+  {
+   "semilla": 1768,
+   "ganancia": -949.97,
+   "sharpe_anual": -0.2698,
+   "azar_superado": 305,
+   "azar_superado_en_sharpe": 504,
+   "agitacion": 1.99
+  },
+  {
+   "semilla": 1769,
+   "ganancia": -132.18,
+   "sharpe_anual": -0.0108,
+   "azar_superado": 619,
+   "azar_superado_en_sharpe": 668,
+   "agitacion": 2.21
+  },
+  {
+   "semilla": 1770,
+   "ganancia": -2212.13,
+   "sharpe_anual": -0.7331,
+   "azar_superado": 23,
+   "azar_superado_en_sharpe": 377,
+   "agitacion": 1.93
+  },
+  {
+   "semilla": 1771,
+   "ganancia": -2519.28,
+   "sharpe_anual": -0.8288,
+   "azar_superado": 0,
+   "azar_superado_en_sharpe": 210,
+   "agitacion": 1.95
+  },
+  {
+   "semilla": 1772,
+   "ganancia": -2154.22,
+   "sharpe_anual": -0.5047,
+   "azar_superado": 10,
+   "azar_superado_en_sharpe": 506,
+   "agitacion": 2.64
+  },
+  {
+   "semilla": 1773,
+   "ganancia": 3027.83,
+   "sharpe_anual": 0.5744,
+   "azar_superado": 992,
+   "azar_superado_en_sharpe": 813,
+   "agitacion": 2.74
+  },
+  {
+   "semilla": 1774,
+   "ganancia": -670.13,
+   "sharpe_anual": -0.1526,
+   "azar_superado": 165,
+   "azar_superado_en_sharpe": 278,
+   "agitacion": 2.06
+  },
+  {
+   "semilla": 1775,
+   "ganancia": -80.02,
+   "sharpe_anual": -0.0009,
+   "azar_superado": 732,
+   "azar_superado_en_sharpe": 757,
+   "agitacion": 1.94
+  },
+  {
+   "semilla": 1776,
+   "ganancia": -93.35,
+   "sharpe_anual": -0.0115,
+   "azar_superado": 569,
+   "azar_superado_en_sharpe": 596,
+   "agitacion": 1.77
+  },
+  {
+   "semilla": 1777,
+   "ganancia": -1070.4,
+   "sharpe_anual": -0.2835,
+   "azar_superado": 109,
+   "azar_superado_en_sharpe": 331,
+   "agitacion": 2.08
+  },
+  {
+   "semilla": 1778,
+   "ganancia": -1241.73,
+   "sharpe_anual": -0.3265,
+   "azar_superado": 93,
+   "azar_superado_en_sharpe": 332,
+   "agitacion": 1.87
+  },
+  {
+   "semilla": 1779,
+   "ganancia": -422.41,
+   "sharpe_anual": -0.1015,
+   "azar_superado": 215,
+   "azar_superado_en_sharpe": 340,
+   "agitacion": 1.88
+  },
+  {
+   "semilla": 1780,
+   "ganancia": -2650.15,
+   "sharpe_anual": -0.8588,
+   "azar_superado": 0,
+   "azar_superado_en_sharpe": 103,
+   "agitacion": 1.93
+  },
+  {
+   "semilla": 1781,
+   "ganancia": -1017.43,
+   "sharpe_anual": -0.2676,
+   "azar_superado": 327,
+   "azar_superado_en_sharpe": 596,
+   "agitacion": 1.97
+  },
+  {
+   "semilla": 1782,
+   "ganancia": -829.67,
+   "sharpe_anual": -0.2404,
+   "azar_superado": 384,
+   "azar_superado_en_sharpe": 635,
+   "agitacion": 1.9
+  },
+  {
+   "semilla": 1783,
+   "ganancia": -181.38,
+   "sharpe_anual": -0.0283,
+   "azar_superado": 231,
+   "azar_superado_en_sharpe": 269,
+   "agitacion": 1.89
+  },
+  {
+   "semilla": 1784,
+   "ganancia": 164.81,
+   "sharpe_anual": 0.0608,
+   "azar_superado": 512,
+   "azar_superado_en_sharpe": 472,
+   "agitacion": 1.75
+  },
+  {
+   "semilla": 1785,
+   "ganancia": -2028.99,
+   "sharpe_anual": -0.638,
+   "azar_superado": 12,
+   "azar_superado_en_sharpe": 196,
+   "agitacion": 1.94
+  },
+  {
+   "semilla": 1786,
+   "ganancia": 1778.86,
+   "sharpe_anual": 0.3571,
+   "azar_superado": 904,
+   "azar_superado_en_sharpe": 698,
+   "agitacion": 2.57
+  },
+  {
+   "semilla": 1787,
+   "ganancia": 2506.93,
+   "sharpe_anual": 0.5141,
+   "azar_superado": 983,
+   "azar_superado_en_sharpe": 839,
+   "agitacion": 2.1
+  },
+  {
+   "semilla": 1788,
+   "ganancia": -332.41,
+   "sharpe_anual": -0.0648,
+   "azar_superado": 518,
+   "azar_superado_en_sharpe": 629,
+   "agitacion": 2.07
+  },
+  {
+   "semilla": 1789,
+   "ganancia": -1311.92,
+   "sharpe_anual": -0.3078,
+   "azar_superado": 38,
+   "azar_superado_en_sharpe": 258,
+   "agitacion": 1.96
+  },
+  {
+   "semilla": 1790,
+   "ganancia": -1568.29,
+   "sharpe_anual": -0.4226,
+   "azar_superado": 190,
+   "azar_superado_en_sharpe": 664,
+   "agitacion": 1.87
+  },
+  {
+   "semilla": 1791,
+   "ganancia": -1152.06,
+   "sharpe_anual": -0.3549,
+   "azar_superado": 625,
+   "azar_superado_en_sharpe": 890,
+   "agitacion": 2.04
+  },
+  {
+   "semilla": 1792,
+   "ganancia": 796.82,
+   "sharpe_anual": 0.1914,
+   "azar_superado": 730,
+   "azar_superado_en_sharpe": 589,
+   "agitacion": 2.34
+  },
+  {
+   "semilla": 1793,
+   "ganancia": 123.82,
+   "sharpe_anual": 0.0463,
+   "azar_superado": 564,
+   "azar_superado_en_sharpe": 546,
+   "agitacion": 2.12
+  },
+  {
+   "semilla": 1794,
+   "ganancia": -1386.43,
+   "sharpe_anual": -0.4425,
+   "azar_superado": 263,
+   "azar_superado_en_sharpe": 661,
+   "agitacion": 1.99
+  },
+  {
+   "semilla": 1795,
+   "ganancia": -593.11,
+   "sharpe_anual": -0.1914,
+   "azar_superado": 581,
+   "azar_superado_en_sharpe": 715,
+   "agitacion": 1.82
+  },
+  {
+   "semilla": 1796,
+   "ganancia": 340.52,
+   "sharpe_anual": 0.0945,
+   "azar_superado": 541,
+   "azar_superado_en_sharpe": 469,
+   "agitacion": 2.19
+  },
+  {
+   "semilla": 1797,
+   "ganancia": -1739.96,
+   "sharpe_anual": -0.5955,
+   "azar_superado": 166,
+   "azar_superado_en_sharpe": 691,
+   "agitacion": 1.89
+  },
+  {
+   "semilla": 1798,
+   "ganancia": -326.86,
+   "sharpe_anual": -0.075,
+   "azar_superado": 338,
+   "azar_superado_en_sharpe": 405,
+   "agitacion": 1.93
+  },
+  {
+   "semilla": 1799,
+   "ganancia": 868.01,
+   "sharpe_anual": 0.225,
+   "azar_superado": 804,
+   "azar_superado_en_sharpe": 715,
+   "agitacion": 2.23
+  },
+  {
+   "semilla": 1800,
+   "ganancia": -2936.64,
+   "sharpe_anual": -1.1766,
+   "azar_superado": 0,
+   "azar_superado_en_sharpe": 152,
+   "agitacion": 1.87
+  },
+  {
+   "semilla": 1801,
+   "ganancia": -868.19,
+   "sharpe_anual": -0.2086,
+   "azar_superado": 221,
+   "azar_superado_en_sharpe": 442,
+   "agitacion": 1.86
+  },
+  {
+   "semilla": 1802,
+   "ganancia": -2246.27,
+   "sharpe_anual": -0.6997,
+   "azar_superado": 18,
+   "azar_superado_en_sharpe": 299,
+   "agitacion": 1.87
+  },
+  {
+   "semilla": 1803,
+   "ganancia": 37.23,
+   "sharpe_anual": 0.0268,
+   "azar_superado": 702,
+   "azar_superado_en_sharpe": 704,
+   "agitacion": 2.35
+  },
+  {
+   "semilla": 1804,
+   "ganancia": 1086.8,
+   "sharpe_anual": 0.2558,
+   "azar_superado": 739,
+   "azar_superado_en_sharpe": 558,
+   "agitacion": 2.28
+  },
+  {
+   "semilla": 1805,
+   "ganancia": -412.66,
+   "sharpe_anual": -0.117,
+   "azar_superado": 800,
+   "azar_superado_en_sharpe": 852,
+   "agitacion": 1.99
+  },
+  {
+   "semilla": 1806,
+   "ganancia": 71.56,
+   "sharpe_anual": 0.0349,
+   "azar_superado": 663,
+   "azar_superado_en_sharpe": 653,
+   "agitacion": 1.96
+  },
+  {
+   "semilla": 1807,
+   "ganancia": -270.96,
+   "sharpe_anual": -0.0439,
+   "azar_superado": 590,
+   "azar_superado_en_sharpe": 684,
+   "agitacion": 2.48
+  },
+  {
+   "semilla": 1808,
+   "ganancia": -2822.26,
+   "sharpe_anual": -0.8386,
+   "azar_superado": 0,
+   "azar_superado_en_sharpe": 47,
+   "agitacion": 2.15
+  },
+  {
+   "semilla": 1809,
+   "ganancia": -242.77,
+   "sharpe_anual": -0.0401,
+   "azar_superado": 400,
+   "azar_superado_en_sharpe": 463,
+   "agitacion": 2.23
+  },
+  {
+   "semilla": 1810,
+   "ganancia": -2780.44,
+   "sharpe_anual": -1.0012,
+   "azar_superado": 1,
+   "azar_superado_en_sharpe": 176,
+   "agitacion": 2.1
+  },
+  {
+   "semilla": 1811,
+   "ganancia": -1878.55,
+   "sharpe_anual": -0.4924,
+   "azar_superado": 20,
+   "azar_superado_en_sharpe": 421,
+   "agitacion": 2.07
+  },
+  {
+   "semilla": 1812,
+   "ganancia": -2984.61,
+   "sharpe_anual": -1.4133,
+   "azar_superado": 0,
+   "azar_superado_en_sharpe": 45,
+   "agitacion": 2.37
+  },
+  {
+   "semilla": 1813,
+   "ganancia": 7055.75,
+   "sharpe_anual": 0.583,
+   "azar_superado": 1000,
+   "azar_superado_en_sharpe": 927,
+   "agitacion": 7.48
+  },
+  {
+   "semilla": 1814,
+   "ganancia": -272.58,
+   "sharpe_anual": -0.0538,
+   "azar_superado": 163,
+   "azar_superado_en_sharpe": 239,
+   "agitacion": 1.92
+  },
+  {
+   "semilla": 1815,
+   "ganancia": -876.18,
+   "sharpe_anual": -0.1996,
+   "azar_superado": 528,
+   "azar_superado_en_sharpe": 758,
+   "agitacion": 2.25
+  },
+  {
+   "semilla": 1816,
+   "ganancia": -21.51,
+   "sharpe_anual": 0.0155,
+   "azar_superado": 385,
+   "azar_superado_en_sharpe": 402,
+   "agitacion": 2.17
+  },
+  {
+   "semilla": 1817,
+   "ganancia": -1460.69,
+   "sharpe_anual": -0.3467,
+   "azar_superado": 1,
+   "azar_superado_en_sharpe": 84,
+   "agitacion": 2.12
+  },
+  {
+   "semilla": 1818,
+   "ganancia": -782.18,
+   "sharpe_anual": -0.157,
+   "azar_superado": 280,
+   "azar_superado_en_sharpe": 473,
+   "agitacion": 2.24
+  },
+  {
+   "semilla": 1819,
+   "ganancia": 1385.61,
+   "sharpe_anual": 0.2399,
+   "azar_superado": 892,
+   "azar_superado_en_sharpe": 688,
+   "agitacion": 2.28
+  },
+  {
+   "semilla": 1820,
+   "ganancia": -1585.96,
+   "sharpe_anual": -0.4614,
+   "azar_superado": 140,
+   "azar_superado_en_sharpe": 472,
+   "agitacion": 2.11
+  },
+  {
+   "semilla": 1821,
+   "ganancia": -1244.52,
+   "sharpe_anual": -0.3261,
+   "azar_superado": 107,
+   "azar_superado_en_sharpe": 323,
+   "agitacion": 2.0
+  },
+  {
+   "semilla": 1822,
+   "ganancia": 1734.53,
+   "sharpe_anual": 0.3797,
+   "azar_superado": 958,
+   "azar_superado_en_sharpe": 807,
+   "agitacion": 2.17
+  },
+  {
+   "semilla": 1823,
+   "ganancia": -1964.8,
+   "sharpe_anual": -0.7234,
+   "azar_superado": 10,
+   "azar_superado_en_sharpe": 406,
+   "agitacion": 1.75
+  },
+  {
+   "semilla": 1824,
+   "ganancia": 312.16,
+   "sharpe_anual": 0.0934,
+   "azar_superado": 464,
+   "azar_superado_en_sharpe": 424,
+   "agitacion": 1.91
+  },
+  {
+   "semilla": 1825,
+   "ganancia": -50.47,
+   "sharpe_anual": 0.0012,
+   "azar_superado": 611,
+   "azar_superado_en_sharpe": 633,
+   "agitacion": 1.64
+  },
+  {
+   "semilla": 1826,
+   "ganancia": -1879.19,
+   "sharpe_anual": -0.5961,
+   "azar_superado": 30,
+   "azar_superado_en_sharpe": 329,
+   "agitacion": 2.1
+  },
+  {
+   "semilla": 1827,
+   "ganancia": -215.4,
+   "sharpe_anual": -0.0369,
+   "azar_superado": 217,
+   "azar_superado_en_sharpe": 290,
+   "agitacion": 2.04
+  },
+  {
+   "semilla": 1828,
+   "ganancia": -834.29,
+   "sharpe_anual": -0.2095,
+   "azar_superado": 183,
+   "azar_superado_en_sharpe": 393,
+   "agitacion": 1.91
+  },
+  {
+   "semilla": 1829,
+   "ganancia": -936.34,
+   "sharpe_anual": -0.2595,
+   "azar_superado": 229,
+   "azar_superado_en_sharpe": 470,
+   "agitacion": 2.12
+  },
+  {
+   "semilla": 1830,
+   "ganancia": -1646.08,
+   "sharpe_anual": -0.4648,
+   "azar_superado": 92,
+   "azar_superado_en_sharpe": 451,
+   "agitacion": 2.14
+  },
+  {
+   "semilla": 1831,
+   "ganancia": -907.5,
+   "sharpe_anual": -0.3203,
+   "azar_superado": 337,
+   "azar_superado_en_sharpe": 628,
+   "agitacion": 1.92
+  },
+  {
+   "semilla": 1832,
+   "ganancia": 1913.0,
+   "sharpe_anual": 0.509,
+   "azar_superado": 999,
+   "azar_superado_en_sharpe": 979,
+   "agitacion": 2.2
+  },
+  {
+   "semilla": 1833,
+   "ganancia": -1227.78,
+   "sharpe_anual": -0.3185,
+   "azar_superado": 387,
+   "azar_superado_en_sharpe": 768,
+   "agitacion": 2.09
+  },
+  {
+   "semilla": 1834,
+   "ganancia": -2674.71,
+   "sharpe_anual": -0.9189,
+   "azar_superado": 0,
+   "azar_superado_en_sharpe": 228,
+   "agitacion": 2.04
+  },
+  {
+   "semilla": 1835,
+   "ganancia": 1099.9,
+   "sharpe_anual": 0.2531,
+   "azar_superado": 959,
+   "azar_superado_en_sharpe": 824,
+   "agitacion": 2.87
+  },
+  {
+   "semilla": 1836,
+   "ganancia": -1694.62,
+   "sharpe_anual": -0.5238,
+   "azar_superado": 12,
+   "azar_superado_en_sharpe": 247,
+   "agitacion": 1.75
+  },
+  {
+   "semilla": 1837,
+   "ganancia": -633.82,
+   "sharpe_anual": -0.1664,
+   "azar_superado": 368,
+   "azar_superado_en_sharpe": 512,
+   "agitacion": 1.92
+  },
+  {
+   "semilla": 1838,
+   "ganancia": 473.73,
+   "sharpe_anual": 0.12,
+   "azar_superado": 629,
+   "azar_superado_en_sharpe": 529,
+   "agitacion": 2.55
+  },
+  {
+   "semilla": 1839,
+   "ganancia": -2106.97,
+   "sharpe_anual": -0.651,
+   "azar_superado": 0,
+   "azar_superado_en_sharpe": 166,
+   "agitacion": 2.27
+  },
+  {
+   "semilla": 1840,
+   "ganancia": -535.38,
+   "sharpe_anual": -0.1294,
+   "azar_superado": 490,
+   "azar_superado_en_sharpe": 640,
+   "agitacion": 2.04
+  },
+  {
+   "semilla": 1841,
+   "ganancia": -574.98,
+   "sharpe_anual": -0.1236,
+   "azar_superado": 216,
+   "azar_superado_en_sharpe": 389,
+   "agitacion": 1.93
+  },
+  {
+   "semilla": 1842,
+   "ganancia": -1627.72,
+   "sharpe_anual": -0.5197,
+   "azar_superado": 173,
+   "azar_superado_en_sharpe": 726,
+   "agitacion": 2.02
+  },
+  {
+   "semilla": 1843,
+   "ganancia": -1711.16,
+   "sharpe_anual": -0.4925,
+   "azar_superado": 62,
+   "azar_superado_en_sharpe": 386,
+   "agitacion": 2.02
+  },
+  {
+   "semilla": 1844,
+   "ganancia": -1569.36,
+   "sharpe_anual": -0.4401,
+   "azar_superado": 6,
+   "azar_superado_en_sharpe": 110,
+   "agitacion": 1.89
+  },
+  {
+   "semilla": 1845,
+   "ganancia": -358.19,
+   "sharpe_anual": -0.0813,
+   "azar_superado": 467,
+   "azar_superado_en_sharpe": 552,
+   "agitacion": 1.84
+  },
+  {
+   "semilla": 1846,
+   "ganancia": 1146.32,
+   "sharpe_anual": 0.281,
+   "azar_superado": 687,
+   "azar_superado_en_sharpe": 471,
+   "agitacion": 1.85
+  },
+  {
+   "semilla": 1847,
+   "ganancia": -1343.31,
+   "sharpe_anual": -0.3979,
+   "azar_superado": 284,
+   "azar_superado_en_sharpe": 679,
+   "agitacion": 2.31
+  },
+  {
+   "semilla": 1848,
+   "ganancia": -229.27,
+   "sharpe_anual": -0.0235,
+   "azar_superado": 552,
+   "azar_superado_en_sharpe": 629,
+   "agitacion": 2.43
+  },
+  {
+   "semilla": 1849,
+   "ganancia": 276.03,
+   "sharpe_anual": 0.091,
+   "azar_superado": 824,
+   "azar_superado_en_sharpe": 771,
+   "agitacion": 2.26
+  },
+  {
+   "semilla": 1850,
+   "ganancia": 2931.34,
+   "sharpe_anual": 0.6201,
+   "azar_superado": 951,
+   "azar_superado_en_sharpe": 750,
+   "agitacion": 1.82
+  },
+  {
+   "semilla": 1851,
+   "ganancia": -518.99,
+   "sharpe_anual": -0.1263,
+   "azar_superado": 571,
+   "azar_superado_en_sharpe": 700,
+   "agitacion": 2.32
+  },
+  {
+   "semilla": 1852,
+   "ganancia": 1972.68,
+   "sharpe_anual": 0.4311,
+   "azar_superado": 987,
+   "azar_superado_en_sharpe": 939,
+   "agitacion": 2.54
+  },
+  {
+   "semilla": 1853,
+   "ganancia": -1373.02,
+   "sharpe_anual": -0.4334,
+   "azar_superado": 213,
+   "azar_superado_en_sharpe": 507,
+   "agitacion": 1.95
+  },
+  {
+   "semilla": 1854,
+   "ganancia": -2685.7,
+   "sharpe_anual": -1.0036,
+   "azar_superado": 0,
+   "azar_superado_en_sharpe": 209,
+   "agitacion": 1.77
+  },
+  {
+   "semilla": 1855,
+   "ganancia": 779.26,
+   "sharpe_anual": 0.163,
+   "azar_superado": 931,
+   "azar_superado_en_sharpe": 832,
+   "agitacion": 7.01
+  },
+  {
+   "semilla": 1856,
+   "ganancia": -891.89,
+   "sharpe_anual": -0.1854,
+   "azar_superado": 383,
+   "azar_superado_en_sharpe": 650,
+   "agitacion": 2.53
+  },
+  {
+   "semilla": 1857,
+   "ganancia": 4087.02,
+   "sharpe_anual": 0.7013,
+   "azar_superado": 994,
+   "azar_superado_en_sharpe": 917,
+   "agitacion": 2.32
+  },
+  {
+   "semilla": 1858,
+   "ganancia": -485.62,
+   "sharpe_anual": -0.0979,
+   "azar_superado": 404,
+   "azar_superado_en_sharpe": 526,
+   "agitacion": 2.18
+  },
+  {
+   "semilla": 1859,
+   "ganancia": -886.52,
+   "sharpe_anual": -0.2096,
+   "azar_superado": 443,
+   "azar_superado_en_sharpe": 668,
+   "agitacion": 2.12
+  },
+  {
+   "semilla": 1860,
+   "ganancia": 757.94,
+   "sharpe_anual": 0.1653,
+   "azar_superado": 815,
+   "azar_superado_en_sharpe": 679,
+   "agitacion": 2.58
+  },
+  {
+   "semilla": 1861,
+   "ganancia": -2633.71,
+   "sharpe_anual": -0.8489,
+   "azar_superado": 0,
+   "azar_superado_en_sharpe": 216,
+   "agitacion": 1.94
+  },
+  {
+   "semilla": 1862,
+   "ganancia": -1539.41,
+   "sharpe_anual": -0.4166,
+   "azar_superado": 43,
+   "azar_superado_en_sharpe": 382,
+   "agitacion": 1.87
+  },
+  {
+   "semilla": 1863,
+   "ganancia": -1808.84,
+   "sharpe_anual": -0.5978,
+   "azar_superado": 72,
+   "azar_superado_en_sharpe": 395,
+   "agitacion": 1.86
+  },
+  {
+   "semilla": 1864,
+   "ganancia": -343.56,
+   "sharpe_anual": -0.0654,
+   "azar_superado": 534,
+   "azar_superado_en_sharpe": 647,
+   "agitacion": 2.25
+  },
+  {
+   "semilla": 1865,
+   "ganancia": 1371.59,
+   "sharpe_anual": 0.292,
+   "azar_superado": 677,
+   "azar_superado_en_sharpe": 366,
+   "agitacion": 1.74
+  },
+  {
+   "semilla": 1866,
+   "ganancia": -711.53,
+   "sharpe_anual": -0.1707,
+   "azar_superado": 374,
+   "azar_superado_en_sharpe": 530,
+   "agitacion": 2.08
+  },
+  {
+   "semilla": 1867,
+   "ganancia": -2107.78,
+   "sharpe_anual": -0.5942,
+   "azar_superado": 3,
+   "azar_superado_en_sharpe": 103,
+   "agitacion": 1.84
+  },
+  {
+   "semilla": 1868,
+   "ganancia": -1462.07,
+   "sharpe_anual": -0.3771,
+   "azar_superado": 4,
+   "azar_superado_en_sharpe": 32,
+   "agitacion": 1.89
+  },
+  {
+   "semilla": 1869,
+   "ganancia": 718.95,
+   "sharpe_anual": 0.2024,
+   "azar_superado": 824,
+   "azar_superado_en_sharpe": 675,
+   "agitacion": 1.93
+  },
+  {
+   "semilla": 1870,
+   "ganancia": -2374.03,
+   "sharpe_anual": -0.85,
+   "azar_superado": 1,
+   "azar_superado_en_sharpe": 561,
+   "agitacion": 2.12
+  },
+  {
+   "semilla": 1871,
+   "ganancia": -1345.84,
+   "sharpe_anual": -0.3827,
+   "azar_superado": 117,
+   "azar_superado_en_sharpe": 367,
+   "agitacion": 2.34
+  },
+  {
+   "semilla": 1872,
+   "ganancia": 15.86,
+   "sharpe_anual": 0.0207,
+   "azar_superado": 261,
+   "azar_superado_en_sharpe": 266,
+   "agitacion": 2.11
+  },
+  {
+   "semilla": 1873,
+   "ganancia": -885.03,
+   "sharpe_anual": -0.1829,
+   "azar_superado": 252,
+   "azar_superado_en_sharpe": 551,
+   "agitacion": 1.91
+  },
+  {
+   "semilla": 1874,
+   "ganancia": -281.09,
+   "sharpe_anual": -0.0644,
+   "azar_superado": 665,
+   "azar_superado_en_sharpe": 718,
+   "agitacion": 2.13
+  },
+  {
+   "semilla": 1875,
+   "ganancia": 1082.71,
+   "sharpe_anual": 0.2756,
+   "azar_superado": 938,
+   "azar_superado_en_sharpe": 811,
+   "agitacion": 2.15
+  },
+  {
+   "semilla": 1876,
+   "ganancia": 431.66,
+   "sharpe_anual": 0.1154,
+   "azar_superado": 890,
+   "azar_superado_en_sharpe": 849,
+   "agitacion": 3.24
+  },
+  {
+   "semilla": 1877,
+   "ganancia": 1057.25,
+   "sharpe_anual": 0.2563,
+   "azar_superado": 798,
+   "azar_superado_en_sharpe": 614,
+   "agitacion": 2.41
+  },
+  {
+   "semilla": 1878,
+   "ganancia": -1387.72,
+   "sharpe_anual": -0.3794,
+   "azar_superado": 103,
+   "azar_superado_en_sharpe": 474,
+   "agitacion": 1.94
+  },
+  {
+   "semilla": 1879,
+   "ganancia": 1255.62,
+   "sharpe_anual": 0.2773,
+   "azar_superado": 667,
+   "azar_superado_en_sharpe": 440,
+   "agitacion": 2.46
+  },
+  {
+   "semilla": 1880,
+   "ganancia": -1174.04,
+   "sharpe_anual": -0.3381,
+   "azar_superado": 265,
+   "azar_superado_en_sharpe": 512,
+   "agitacion": 1.93
+  },
+  {
+   "semilla": 1881,
+   "ganancia": -1258.35,
+   "sharpe_anual": -0.3604,
+   "azar_superado": 80,
+   "azar_superado_en_sharpe": 321,
+   "agitacion": 1.84
+  },
+  {
+   "semilla": 1882,
+   "ganancia": -2291.2,
+   "sharpe_anual": -0.656,
+   "azar_superado": 3,
+   "azar_superado_en_sharpe": 112,
+   "agitacion": 1.68
+  },
+  {
+   "semilla": 1883,
+   "ganancia": -953.23,
+   "sharpe_anual": -0.2449,
+   "azar_superado": 51,
+   "azar_superado_en_sharpe": 156,
+   "agitacion": 1.66
+  },
+  {
+   "semilla": 1884,
+   "ganancia": -1532.12,
+   "sharpe_anual": -0.4742,
+   "azar_superado": 28,
+   "azar_superado_en_sharpe": 214,
+   "agitacion": 1.83
+  },
+  {
+   "semilla": 1885,
+   "ganancia": -1831.32,
+   "sharpe_anual": -0.5967,
+   "azar_superado": 30,
+   "azar_superado_en_sharpe": 293,
+   "agitacion": 1.72
+  },
+  {
+   "semilla": 1886,
+   "ganancia": -131.3,
+   "sharpe_anual": -0.0238,
+   "azar_superado": 665,
+   "azar_superado_en_sharpe": 686,
+   "agitacion": 1.74
+  },
+  {
+   "semilla": 1887,
+   "ganancia": 1192.64,
+   "sharpe_anual": 0.2894,
+   "azar_superado": 855,
+   "azar_superado_en_sharpe": 681,
+   "agitacion": 1.91
+  },
+  {
+   "semilla": 1888,
+   "ganancia": 214.22,
+   "sharpe_anual": 0.0702,
+   "azar_superado": 769,
+   "azar_superado_en_sharpe": 724,
+   "agitacion": 2.38
+  },
+  {
+   "semilla": 1889,
+   "ganancia": -2028.13,
+   "sharpe_anual": -0.6347,
+   "azar_superado": 0,
+   "azar_superado_en_sharpe": 89,
+   "agitacion": 1.73
+  },
+  {
+   "semilla": 1890,
+   "ganancia": 69.15,
+   "sharpe_anual": 0.0341,
+   "azar_superado": 662,
+   "azar_superado_en_sharpe": 656,
+   "agitacion": 2.28
+  },
+  {
+   "semilla": 1891,
+   "ganancia": -443.05,
+   "sharpe_anual": -0.1014,
+   "azar_superado": 662,
+   "azar_superado_en_sharpe": 788,
+   "agitacion": 2.53
+  },
+  {
+   "semilla": 1892,
+   "ganancia": -1231.78,
+   "sharpe_anual": -0.3373,
+   "azar_superado": 327,
+   "azar_superado_en_sharpe": 694,
+   "agitacion": 2.26
+  },
+  {
+   "semilla": 1893,
+   "ganancia": -1686.83,
+   "sharpe_anual": -0.4876,
+   "azar_superado": 115,
+   "azar_superado_en_sharpe": 467,
+   "agitacion": 1.79
+  },
+  {
+   "semilla": 1894,
+   "ganancia": -57.96,
+   "sharpe_anual": 0.009,
+   "azar_superado": 301,
+   "azar_superado_en_sharpe": 335,
+   "agitacion": 2.1
+  },
+  {
+   "semilla": 1895,
+   "ganancia": -337.97,
+   "sharpe_anual": -0.0674,
+   "azar_superado": 808,
+   "azar_superado_en_sharpe": 872,
+   "agitacion": 2.22
+  },
+  {
+   "semilla": 1896,
+   "ganancia": 1154.67,
+   "sharpe_anual": 0.2454,
+   "azar_superado": 884,
+   "azar_superado_en_sharpe": 723,
+   "agitacion": 2.58
+  },
+  {
+   "semilla": 1897,
+   "ganancia": 583.94,
+   "sharpe_anual": 0.1288,
+   "azar_superado": 712,
+   "azar_superado_en_sharpe": 569,
+   "agitacion": 2.54
+  },
+  {
+   "semilla": 1898,
+   "ganancia": -1746.85,
+   "sharpe_anual": -0.5742,
+   "azar_superado": 103,
+   "azar_superado_en_sharpe": 569,
+   "agitacion": 2.08
+  },
+  {
+   "semilla": 1899,
+   "ganancia": -807.82,
+   "sharpe_anual": -0.1938,
+   "azar_superado": 269,
+   "azar_superado_en_sharpe": 486,
+   "agitacion": 1.98
+  },
+  {
+   "semilla": 1900,
+   "ganancia": -98.31,
+   "sharpe_anual": -0.0088,
+   "azar_superado": 756,
+   "azar_superado_en_sharpe": 765,
+   "agitacion": 2.22
+  },
+  {
+   "semilla": 1901,
+   "ganancia": -2384.19,
+   "sharpe_anual": -0.9374,
+   "azar_superado": 7,
+   "azar_superado_en_sharpe": 272,
+   "agitacion": 1.94
+  },
+  {
+   "semilla": 1902,
+   "ganancia": 304.81,
+   "sharpe_anual": 0.0812,
+   "azar_superado": 325,
+   "azar_superado_en_sharpe": 275,
+   "agitacion": 2.22
+  },
+  {
+   "semilla": 1903,
+   "ganancia": -1693.49,
+   "sharpe_anual": -0.5365,
+   "azar_superado": 148,
+   "azar_superado_en_sharpe": 559,
+   "agitacion": 2.04
+  },
+  {
+   "semilla": 1904,
+   "ganancia": -1883.17,
+   "sharpe_anual": -0.5749,
+   "azar_superado": 17,
+   "azar_superado_en_sharpe": 209,
+   "agitacion": 1.83
+  },
+  {
+   "semilla": 1905,
+   "ganancia": 2260.18,
+   "sharpe_anual": 0.5144,
+   "azar_superado": 999,
+   "azar_superado_en_sharpe": 888,
+   "agitacion": 2.49
+  },
+  {
+   "semilla": 1906,
+   "ganancia": -1301.66,
+   "sharpe_anual": -0.2887,
+   "azar_superado": 109,
+   "azar_superado_en_sharpe": 342,
+   "agitacion": 2.35
+  },
+  {
+   "semilla": 1907,
+   "ganancia": -820.66,
+   "sharpe_anual": -0.1931,
+   "azar_superado": 532,
+   "azar_superado_en_sharpe": 733,
+   "agitacion": 2.22
+  },
+  {
+   "semilla": 1908,
+   "ganancia": -2266.21,
+   "sharpe_anual": -0.7995,
+   "azar_superado": 0,
+   "azar_superado_en_sharpe": 19,
+   "agitacion": 1.68
+  },
+  {
+   "semilla": 1909,
+   "ganancia": -1105.57,
+   "sharpe_anual": -0.3216,
+   "azar_superado": 433,
+   "azar_superado_en_sharpe": 688,
+   "agitacion": 1.87
+  },
+  {
+   "semilla": 1910,
+   "ganancia": -1527.34,
+   "sharpe_anual": -0.4179,
+   "azar_superado": 163,
+   "azar_superado_en_sharpe": 530,
+   "agitacion": 1.83
+  },
+  {
+   "semilla": 1911,
+   "ganancia": 3384.14,
+   "sharpe_anual": 0.5686,
+   "azar_superado": 1000,
+   "azar_superado_en_sharpe": 907,
+   "agitacion": 3.8
+  },
+  {
+   "semilla": 1912,
+   "ganancia": -1931.5,
+   "sharpe_anual": -0.602,
+   "azar_superado": 19,
+   "azar_superado_en_sharpe": 423,
+   "agitacion": 1.84
+  },
+  {
+   "semilla": 1913,
+   "ganancia": 838.21,
+   "sharpe_anual": 0.1999,
+   "azar_superado": 677,
+   "azar_superado_en_sharpe": 510,
+   "agitacion": 3.11
+  },
+  {
+   "semilla": 1914,
+   "ganancia": 360.27,
+   "sharpe_anual": 0.0934,
+   "azar_superado": 904,
+   "azar_superado_en_sharpe": 861,
+   "agitacion": 2.59
+  },
+  {
+   "semilla": 1915,
+   "ganancia": 2183.52,
+   "sharpe_anual": 0.5156,
+   "azar_superado": 1000,
+   "azar_superado_en_sharpe": 935,
+   "agitacion": 1.94
+  },
+  {
+   "semilla": 1916,
+   "ganancia": -1359.13,
+   "sharpe_anual": -0.3736,
+   "azar_superado": 354,
+   "azar_superado_en_sharpe": 714,
+   "agitacion": 2.4
+  },
+  {
+   "semilla": 1917,
+   "ganancia": -1730.06,
+   "sharpe_anual": -0.5187,
+   "azar_superado": 15,
+   "azar_superado_en_sharpe": 250,
+   "agitacion": 1.73
+  },
+  {
+   "semilla": 1918,
+   "ganancia": 604.66,
+   "sharpe_anual": 0.1408,
+   "azar_superado": 711,
+   "azar_superado_en_sharpe": 608,
+   "agitacion": 2.49
+  },
+  {
+   "semilla": 1919,
+   "ganancia": 352.32,
+   "sharpe_anual": 0.1017,
+   "azar_superado": 939,
+   "azar_superado_en_sharpe": 911,
+   "agitacion": 2.78
+  },
+  {
+   "semilla": 1920,
+   "ganancia": -764.72,
+   "sharpe_anual": -0.2218,
+   "azar_superado": 372,
+   "azar_superado_en_sharpe": 559,
+   "agitacion": 1.87
+  },
+  {
+   "semilla": 1921,
+   "ganancia": -721.57,
+   "sharpe_anual": -0.1901,
+   "azar_superado": 243,
+   "azar_superado_en_sharpe": 394,
+   "agitacion": 1.96
+  },
+  {
+   "semilla": 1922,
+   "ganancia": 1553.83,
+   "sharpe_anual": 0.3019,
+   "azar_superado": 883,
+   "azar_superado_en_sharpe": 670,
+   "agitacion": 2.74
+  },
+  {
+   "semilla": 1923,
+   "ganancia": -481.14,
+   "sharpe_anual": -0.0962,
+   "azar_superado": 732,
+   "azar_superado_en_sharpe": 853,
+   "agitacion": 2.4
+  },
+  {
+   "semilla": 1924,
+   "ganancia": -196.98,
+   "sharpe_anual": -0.0384,
+   "azar_superado": 510,
+   "azar_superado_en_sharpe": 551,
+   "agitacion": 1.9
+  },
+  {
+   "semilla": 1925,
+   "ganancia": -2127.53,
+   "sharpe_anual": -0.5972,
+   "azar_superado": 17,
+   "azar_superado_en_sharpe": 342,
+   "agitacion": 2.14
+  },
+  {
+   "semilla": 1926,
+   "ganancia": -647.92,
+   "sharpe_anual": -0.1418,
+   "azar_superado": 308,
+   "azar_superado_en_sharpe": 488,
+   "agitacion": 2.6
+  },
+  {
+   "semilla": 1927,
+   "ganancia": 1970.29,
+   "sharpe_anual": 0.447,
+   "azar_superado": 991,
+   "azar_superado_en_sharpe": 863,
+   "agitacion": 2.37
+  },
+  {
+   "semilla": 1928,
+   "ganancia": 746.45,
+   "sharpe_anual": 0.2,
+   "azar_superado": 931,
+   "azar_superado_en_sharpe": 840,
+   "agitacion": 4.09
+  },
+  {
+   "semilla": 1929,
+   "ganancia": -413.73,
+   "sharpe_anual": -0.0882,
+   "azar_superado": 427,
+   "azar_superado_en_sharpe": 544,
+   "agitacion": 2.15
+  },
+  {
+   "semilla": 1930,
+   "ganancia": -92.57,
+   "sharpe_anual": -0.0033,
+   "azar_superado": 194,
+   "azar_superado_en_sharpe": 212,
+   "agitacion": 1.9
+  },
+  {
+   "semilla": 1931,
+   "ganancia": 357.66,
+   "sharpe_anual": 0.1066,
+   "azar_superado": 455,
+   "azar_superado_en_sharpe": 347,
+   "agitacion": 2.03
+  },
+  {
+   "semilla": 1932,
+   "ganancia": -2884.58,
+   "sharpe_anual": -1.2511,
+   "azar_superado": 0,
+   "azar_superado_en_sharpe": 23,
+   "agitacion": 1.89
+  },
+  {
+   "semilla": 1933,
+   "ganancia": -947.57,
+   "sharpe_anual": -0.2674,
+   "azar_superado": 384,
+   "azar_superado_en_sharpe": 657,
+   "agitacion": 1.9
+  },
+  {
+   "semilla": 1934,
+   "ganancia": -518.14,
+   "sharpe_anual": -0.1547,
+   "azar_superado": 529,
+   "azar_superado_en_sharpe": 659,
+   "agitacion": 1.81
+  },
+  {
+   "semilla": 1935,
+   "ganancia": -614.27,
+   "sharpe_anual": -0.1574,
+   "azar_superado": 497,
+   "azar_superado_en_sharpe": 656,
+   "agitacion": 2.0
+  },
+  {
+   "semilla": 1936,
+   "ganancia": 409.8,
+   "sharpe_anual": 0.1135,
+   "azar_superado": 470,
+   "azar_superado_en_sharpe": 382,
+   "agitacion": 2.12
+  },
+  {
+   "semilla": 1937,
+   "ganancia": -218.05,
+   "sharpe_anual": -0.0375,
+   "azar_superado": 376,
+   "azar_superado_en_sharpe": 410,
+   "agitacion": 2.24
+  },
+  {
+   "semilla": 1938,
+   "ganancia": 702.85,
+   "sharpe_anual": 0.1557,
+   "azar_superado": 831,
+   "azar_superado_en_sharpe": 724,
+   "agitacion": 3.33
+  },
+  {
+   "semilla": 1939,
+   "ganancia": 633.91,
+   "sharpe_anual": 0.1733,
+   "azar_superado": 697,
+   "azar_superado_en_sharpe": 570,
+   "agitacion": 1.91
+  },
+  {
+   "semilla": 1940,
+   "ganancia": -2842.44,
+   "sharpe_anual": -1.0188,
+   "azar_superado": 0,
+   "azar_superado_en_sharpe": 126,
+   "agitacion": 1.81
+  },
+  {
+   "semilla": 1941,
+   "ganancia": -743.46,
+   "sharpe_anual": -0.1842,
+   "azar_superado": 426,
+   "azar_superado_en_sharpe": 660,
+   "agitacion": 1.97
+  },
+  {
+   "semilla": 1942,
+   "ganancia": 240.16,
+   "sharpe_anual": 0.0768,
+   "azar_superado": 842,
+   "azar_superado_en_sharpe": 810,
+   "agitacion": 2.09
+  },
+  {
+   "semilla": 1943,
+   "ganancia": -1619.55,
+   "sharpe_anual": -0.4927,
+   "azar_superado": 8,
+   "azar_superado_en_sharpe": 109,
+   "agitacion": 1.93
+  },
+  {
+   "semilla": 1944,
+   "ganancia": -2480.66,
+   "sharpe_anual": -0.9096,
+   "azar_superado": 2,
+   "azar_superado_en_sharpe": 60,
+   "agitacion": 1.68
+  },
+  {
+   "semilla": 1945,
+   "ganancia": -1742.3,
+   "sharpe_anual": -0.5177,
+   "azar_superado": 28,
+   "azar_superado_en_sharpe": 260,
+   "agitacion": 1.8
+  },
+  {
+   "semilla": 1946,
+   "ganancia": -542.92,
+   "sharpe_anual": -0.15,
+   "azar_superado": 310,
+   "azar_superado_en_sharpe": 433,
+   "agitacion": 1.68
+  },
+  {
+   "semilla": 1947,
+   "ganancia": -2219.25,
+   "sharpe_anual": -0.6745,
+   "azar_superado": 0,
+   "azar_superado_en_sharpe": 27,
+   "agitacion": 2.03
+  },
+  {
+   "semilla": 1948,
+   "ganancia": -1328.4,
+   "sharpe_anual": -0.3213,
+   "azar_superado": 108,
+   "azar_superado_en_sharpe": 394,
+   "agitacion": 2.21
+  },
+  {
+   "semilla": 1949,
+   "ganancia": -1608.38,
+   "sharpe_anual": -0.4514,
+   "azar_superado": 31,
+   "azar_superado_en_sharpe": 228,
+   "agitacion": 1.73
+  },
+  {
+   "semilla": 1950,
+   "ganancia": -211.65,
+   "sharpe_anual": -0.0272,
+   "azar_superado": 637,
+   "azar_superado_en_sharpe": 715,
+   "agitacion": 2.62
+  },
+  {
+   "semilla": 1951,
+   "ganancia": -832.14,
+   "sharpe_anual": -0.2354,
+   "azar_superado": 359,
+   "azar_superado_en_sharpe": 576,
+   "agitacion": 2.05
+  },
+  {
+   "semilla": 1952,
+   "ganancia": -1856.04,
+   "sharpe_anual": -0.5584,
+   "azar_superado": 9,
+   "azar_superado_en_sharpe": 131,
+   "agitacion": 2.04
+  },
+  {
+   "semilla": 1953,
+   "ganancia": -975.27,
+   "sharpe_anual": -0.2661,
+   "azar_superado": 115,
+   "azar_superado_en_sharpe": 333,
+   "agitacion": 1.92
+  },
+  {
+   "semilla": 1954,
+   "ganancia": -1305.09,
+   "sharpe_anual": -0.4373,
+   "azar_superado": 401,
+   "azar_superado_en_sharpe": 689,
+   "agitacion": 1.86
+  },
+  {
+   "semilla": 1955,
+   "ganancia": 71.77,
+   "sharpe_anual": 0.0348,
+   "azar_superado": 605,
+   "azar_superado_en_sharpe": 601,
+   "agitacion": 2.25
+  },
+  {
+   "semilla": 1956,
+   "ganancia": -2870.11,
+   "sharpe_anual": -1.1798,
+   "azar_superado": 0,
+   "azar_superado_en_sharpe": 33,
+   "agitacion": 1.61
+  },
+  {
+   "semilla": 1957,
+   "ganancia": -2168.36,
+   "sharpe_anual": -0.6562,
+   "azar_superado": 11,
+   "azar_superado_en_sharpe": 384,
+   "agitacion": 2.03
+  },
+  {
+   "semilla": 1958,
+   "ganancia": -1313.11,
+   "sharpe_anual": -0.3664,
+   "azar_superado": 193,
+   "azar_superado_en_sharpe": 502,
+   "agitacion": 1.99
+  },
+  {
+   "semilla": 1959,
+   "ganancia": 945.14,
+   "sharpe_anual": 0.2541,
+   "azar_superado": 823,
+   "azar_superado_en_sharpe": 618,
+   "agitacion": 1.82
+  },
+  {
+   "semilla": 1960,
+   "ganancia": 367.21,
+   "sharpe_anual": 0.1014,
+   "azar_superado": 882,
+   "azar_superado_en_sharpe": 828,
+   "agitacion": 2.33
+  },
+  {
+   "semilla": 1961,
+   "ganancia": 1125.83,
+   "sharpe_anual": 0.2765,
+   "azar_superado": 739,
+   "azar_superado_en_sharpe": 528,
+   "agitacion": 1.99
+  },
+  {
+   "semilla": 1962,
+   "ganancia": -1503.14,
+   "sharpe_anual": -0.4211,
+   "azar_superado": 173,
+   "azar_superado_en_sharpe": 530,
+   "agitacion": 2.05
+  },
+  {
+   "semilla": 1963,
+   "ganancia": -1793.93,
+   "sharpe_anual": -0.5679,
+   "azar_superado": 12,
+   "azar_superado_en_sharpe": 206,
+   "agitacion": 1.91
+  },
+  {
+   "semilla": 1964,
+   "ganancia": -2141.48,
+   "sharpe_anual": -0.4775,
+   "azar_superado": 0,
+   "azar_superado_en_sharpe": 46,
+   "agitacion": 1.85
+  },
+  {
+   "semilla": 1965,
+   "ganancia": -743.8,
+   "sharpe_anual": -0.1671,
+   "azar_superado": 144,
+   "azar_superado_en_sharpe": 327,
+   "agitacion": 2.14
+  },
+  {
+   "semilla": 1966,
+   "ganancia": -1228.36,
+   "sharpe_anual": -0.2919,
+   "azar_superado": 201,
+   "azar_superado_en_sharpe": 526,
+   "agitacion": 2.0
+  },
+  {
+   "semilla": 1967,
+   "ganancia": 1666.76,
+   "sharpe_anual": 0.2902,
+   "azar_superado": 985,
+   "azar_superado_en_sharpe": 819,
+   "agitacion": 3.63
+  },
+  {
+   "semilla": 1968,
+   "ganancia": 1254.64,
+   "sharpe_anual": 0.3033,
+   "azar_superado": 953,
+   "azar_superado_en_sharpe": 794,
+   "agitacion": 2.06
+  },
+  {
+   "semilla": 1969,
+   "ganancia": -301.26,
+   "sharpe_anual": -0.0602,
+   "azar_superado": 571,
+   "azar_superado_en_sharpe": 681,
+   "agitacion": 2.53
+  },
+  {
+   "semilla": 1970,
+   "ganancia": -39.08,
+   "sharpe_anual": 0.0069,
+   "azar_superado": 402,
+   "azar_superado_en_sharpe": 425,
+   "agitacion": 1.95
+  },
+  {
+   "semilla": 1971,
+   "ganancia": 2480.33,
+   "sharpe_anual": 0.4848,
+   "azar_superado": 953,
+   "azar_superado_en_sharpe": 784,
+   "agitacion": 2.82
+  },
+  {
+   "semilla": 1972,
+   "ganancia": -125.72,
+   "sharpe_anual": -0.0213,
+   "azar_superado": 654,
+   "azar_superado_en_sharpe": 693,
+   "agitacion": 2.0
+  },
+  {
+   "semilla": 1973,
+   "ganancia": 4.82,
+   "sharpe_anual": 0.0202,
+   "azar_superado": 339,
+   "azar_superado_en_sharpe": 348,
+   "agitacion": 1.96
+  },
+  {
+   "semilla": 1974,
+   "ganancia": 135.77,
+   "sharpe_anual": 0.0491,
+   "azar_superado": 350,
+   "azar_superado_en_sharpe": 320,
+   "agitacion": 1.99
+  },
+  {
+   "semilla": 1975,
+   "ganancia": -211.83,
+   "sharpe_anual": -0.01,
+   "azar_superado": 670,
+   "azar_superado_en_sharpe": 745,
+   "agitacion": 3.51
+  },
+  {
+   "semilla": 1976,
+   "ganancia": -1133.37,
+   "sharpe_anual": -0.2745,
+   "azar_superado": 159,
+   "azar_superado_en_sharpe": 448,
+   "agitacion": 2.62
+  },
+  {
+   "semilla": 1977,
+   "ganancia": -1836.92,
+   "sharpe_anual": -0.5356,
+   "azar_superado": 14,
+   "azar_superado_en_sharpe": 287,
+   "agitacion": 2.04
+  },
+  {
+   "semilla": 1978,
+   "ganancia": 326.88,
+   "sharpe_anual": 0.0982,
+   "azar_superado": 664,
+   "azar_superado_en_sharpe": 574,
+   "agitacion": 2.21
+  },
+  {
+   "semilla": 1979,
+   "ganancia": 2984.9,
+   "sharpe_anual": 0.5665,
+   "azar_superado": 984,
+   "azar_superado_en_sharpe": 774,
+   "agitacion": 2.45
+  },
+  {
+   "semilla": 1980,
+   "ganancia": -588.64,
+   "sharpe_anual": -0.0987,
+   "azar_superado": 275,
+   "azar_superado_en_sharpe": 458,
+   "agitacion": 2.29
+  },
+  {
+   "semilla": 1981,
+   "ganancia": 2282.03,
+   "sharpe_anual": 0.4069,
+   "azar_superado": 992,
+   "azar_superado_en_sharpe": 909,
+   "agitacion": 3.96
+  },
+  {
+   "semilla": 1982,
+   "ganancia": 392.62,
+   "sharpe_anual": 0.1146,
+   "azar_superado": 814,
+   "azar_superado_en_sharpe": 752,
+   "agitacion": 1.91
+  },
+  {
+   "semilla": 1983,
+   "ganancia": -2955.36,
+   "sharpe_anual": -1.2942,
+   "azar_superado": 0,
+   "azar_superado_en_sharpe": 9,
+   "agitacion": 2.64
+  },
+  {
+   "semilla": 1984,
+   "ganancia": -1748.21,
+   "sharpe_anual": -0.5033,
+   "azar_superado": 54,
+   "azar_superado_en_sharpe": 257,
+   "agitacion": 1.98
+  },
+  {
+   "semilla": 1985,
+   "ganancia": -1518.88,
+   "sharpe_anual": -0.4002,
+   "azar_superado": 46,
+   "azar_superado_en_sharpe": 218,
+   "agitacion": 2.12
+  },
+  {
+   "semilla": 1986,
+   "ganancia": -2264.53,
+   "sharpe_anual": -0.6719,
+   "azar_superado": 1,
+   "azar_superado_en_sharpe": 153,
+   "agitacion": 1.82
+  },
+  {
+   "semilla": 1987,
+   "ganancia": 2146.89,
+   "sharpe_anual": 0.3252,
+   "azar_superado": 981,
+   "azar_superado_en_sharpe": 854,
+   "agitacion": 6.17
+  },
+  {
+   "semilla": 1988,
+   "ganancia": -2786.34,
+   "sharpe_anual": -0.7752,
+   "azar_superado": 0,
+   "azar_superado_en_sharpe": 112,
+   "agitacion": 2.06
+  },
+  {
+   "semilla": 1989,
+   "ganancia": -435.95,
+   "sharpe_anual": -0.1013,
+   "azar_superado": 261,
+   "azar_superado_en_sharpe": 334,
+   "agitacion": 2.07
+  },
+  {
+   "semilla": 1990,
+   "ganancia": -2593.47,
+   "sharpe_anual": -0.839,
+   "azar_superado": 0,
+   "azar_superado_en_sharpe": 171,
+   "agitacion": 1.98
+  },
+  {
+   "semilla": 1991,
+   "ganancia": -1771.14,
+   "sharpe_anual": -0.5982,
+   "azar_superado": 47,
+   "azar_superado_en_sharpe": 290,
+   "agitacion": 1.81
+  },
+  {
+   "semilla": 1992,
+   "ganancia": 3659.29,
+   "sharpe_anual": 0.6327,
+   "azar_superado": 999,
+   "azar_superado_en_sharpe": 964,
+   "agitacion": 4.66
+  },
+  {
+   "semilla": 1993,
+   "ganancia": -1194.74,
+   "sharpe_anual": -0.3472,
+   "azar_superado": 41,
+   "azar_superado_en_sharpe": 196,
+   "agitacion": 2.02
+  },
+  {
+   "semilla": 1994,
+   "ganancia": -1575.83,
+   "sharpe_anual": -0.3521,
+   "azar_superado": 136,
+   "azar_superado_en_sharpe": 607,
+   "agitacion": 2.59
+  },
+  {
+   "semilla": 1995,
+   "ganancia": 106.07,
+   "sharpe_anual": 0.0434,
+   "azar_superado": 400,
+   "azar_superado_en_sharpe": 390,
+   "agitacion": 2.06
+  },
+  {
+   "semilla": 1996,
+   "ganancia": -247.23,
+   "sharpe_anual": -0.0447,
+   "azar_superado": 358,
+   "azar_superado_en_sharpe": 441,
+   "agitacion": 2.25
+  },
+  {
+   "semilla": 1997,
+   "ganancia": -754.01,
+   "sharpe_anual": -0.2073,
+   "azar_superado": 550,
+   "azar_superado_en_sharpe": 770,
+   "agitacion": 2.13
+  },
+  {
+   "semilla": 1998,
+   "ganancia": -12.55,
+   "sharpe_anual": 0.0119,
+   "azar_superado": 655,
+   "azar_superado_en_sharpe": 664,
+   "agitacion": 1.92
+  },
+  {
+   "semilla": 1999,
+   "ganancia": 3532.33,
+   "sharpe_anual": 0.5929,
+   "azar_superado": 998,
+   "azar_superado_en_sharpe": 922,
+   "agitacion": 3.81
+  }
+ ]
+}

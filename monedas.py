@@ -19,6 +19,8 @@ import pandas as pd
 import pyarrow as pa
 import pyarrow.parquet as pq
 
+from riesgo import MARGEN
+
 HORA = pd.Timedelta(hours=1)
 DIA = pd.Timedelta(days=1)
 
@@ -48,6 +50,21 @@ ATADAS = frozenset('AEUR AUD BFUSD BKRW BUSD DAI EUR EURI FDUSD GBP KGST PAX PAX
 APALANCADAS = frozenset(_apalancadas())
 COPIAS = frozenset('BETH BNSOL WBETH WBTC'.split())
 EXCLUIDAS = ATADAS | APALANCADAS | COPIAS
+
+
+def supera(valor: float | np.ndarray, limite: float | np.ndarray) -> bool | np.ndarray:
+    """valor > limite, sin tomar por superación una igualdad que movió el redondeo.
+
+    Para Python, 2.85 > 0.57 * 5 es cierto, porque 0.57 * 5 le da 2.8499999999999996.
+    Los límites de las reglas se comparan con esta función, con al_menos o con
+    riesgo.alcanza, nunca con > o < directo.
+    """
+    return valor > limite + MARGEN * np.abs(limite)
+
+
+def al_menos(valor: float | np.ndarray, limite: float | np.ndarray) -> bool | np.ndarray:
+    """valor >= limite, con el mismo cuidado que supera()."""
+    return np.logical_not(supera(limite, valor))
 
 
 @dataclass(frozen=True)
@@ -97,7 +114,7 @@ def separar_monedas(nombre: str, velas: pd.DataFrame, fin: pd.Timestamp) -> list
         return []
     t = v.index
     sin_operar = np.asarray((t[1:] - t[:-1]) / HORA) - 1
-    salto = v['open'].to_numpy()[1:] > SALTO_MAXIMO * v['close'].to_numpy()[:-1]
+    salto = supera(v['open'].to_numpy()[1:], SALTO_MAXIMO * v['close'].to_numpy()[:-1])
     cortes = np.flatnonzero((sin_operar >= HORAS_SIN_OPERAR) | salto) + 1
 
     monedas = []
@@ -170,7 +187,7 @@ def elegir_monedas(d: Diario, dia: pd.Timestamp, cuantas: int) -> pd.Series:
              & (d.muere.isna() | (d.muere >= dia)).to_numpy()
              & (d.operaciones.loc[ayer].to_numpy() > 0)
              & np.array([n.split('.')[0] not in EXCLUIDAS for n in d.volumen.columns], dtype=bool))
-    entra[entra] &= np.median(cambios[:, entra], axis=0) >= CAMBIO_MINIMO
+    entra[entra] &= al_menos(np.median(cambios[:, entra], axis=0), CAMBIO_MINIMO)
 
     mediana = volumen.loc[:, entra].median().rename_axis('moneda').rename('volumen_mediano')
     return mediana.sort_index().sort_values(ascending=False, kind='stable').head(cuantas)

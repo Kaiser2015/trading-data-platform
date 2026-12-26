@@ -1,0 +1,1807 @@
+{
+ "para_que": "Se usó para escoger el límite de la prueba 3, el 26 de diciembre de 2026. No sirve para comprobarlo: para eso está ensayo_prueba3_sin_ventaja.json",
+ "resumen": {
+  "normal": {
+   "descripcion": "sin ventaja, como los del ensayo",
+   "diferencia_entre_epocas": 0.45,
+   "mercados": 80,
+   "superan_950": 8,
+   "superan_995": 4,
+   "superan_950_en_sharpe": 2,
+   "superan_900_en_sharpe": 5,
+   "agitacion_media": 2.74
+  },
+  "calmo": {
+   "descripcion": "sin ventaja, con épocas casi iguales",
+   "diferencia_entre_epocas": 0.15,
+   "mercados": 40,
+   "superan_950": 4,
+   "superan_995": 2,
+   "superan_950_en_sharpe": 0,
+   "superan_900_en_sharpe": 1,
+   "agitacion_media": 1.97
+  },
+  "violento": {
+   "descripcion": "sin ventaja, con épocas mucho más distintas",
+   "diferencia_entre_epocas": 0.75,
+   "mercados": 40,
+   "superan_950": 5,
+   "superan_995": 0,
+   "superan_950_en_sharpe": 0,
+   "superan_900_en_sharpe": 2,
+   "agitacion_media": 2.6
+  },
+  "ventaja": {
+   "descripcion": "con ventaja de 0.035",
+   "diferencia_entre_epocas": 0.45,
+   "mercados": 60,
+   "superan_950": 55,
+   "superan_995": 52,
+   "superan_950_en_sharpe": 41,
+   "superan_900_en_sharpe": 54,
+   "agitacion_media": 3.04
+  }
+ },
+ "mercados": [
+  {
+   "grupo": "normal",
+   "semilla": 0,
+   "azar_superado": 988,
+   "azar_superado_en_sharpe": 903,
+   "sharpe_anual": 0.321,
+   "agitacion": 2.16
+  },
+  {
+   "grupo": "normal",
+   "semilla": 1,
+   "azar_superado": 588,
+   "azar_superado_en_sharpe": 837,
+   "sharpe_anual": -0.203,
+   "agitacion": 2.47
+  },
+  {
+   "grupo": "normal",
+   "semilla": 2,
+   "azar_superado": 889,
+   "azar_superado_en_sharpe": 788,
+   "sharpe_anual": 0.187,
+   "agitacion": 2.89
+  },
+  {
+   "grupo": "normal",
+   "semilla": 3,
+   "azar_superado": 824,
+   "azar_superado_en_sharpe": 757,
+   "sharpe_anual": 0.111,
+   "agitacion": 2.82
+  },
+  {
+   "grupo": "normal",
+   "semilla": 4,
+   "azar_superado": 700,
+   "azar_superado_en_sharpe": 600,
+   "sharpe_anual": 0.125,
+   "agitacion": 2.47
+  },
+  {
+   "grupo": "normal",
+   "semilla": 5,
+   "azar_superado": 155,
+   "azar_superado_en_sharpe": 543,
+   "sharpe_anual": -0.451,
+   "agitacion": 1.82
+  },
+  {
+   "grupo": "normal",
+   "semilla": 6,
+   "azar_superado": 384,
+   "azar_superado_en_sharpe": 603,
+   "sharpe_anual": -0.175,
+   "agitacion": 2.08
+  },
+  {
+   "grupo": "normal",
+   "semilla": 7,
+   "azar_superado": 598,
+   "azar_superado_en_sharpe": 566,
+   "sharpe_anual": 0.073,
+   "agitacion": 2.76
+  },
+  {
+   "grupo": "normal",
+   "semilla": 8,
+   "azar_superado": 276,
+   "azar_superado_en_sharpe": 820,
+   "sharpe_anual": -0.443,
+   "agitacion": 2.25
+  },
+  {
+   "grupo": "normal",
+   "semilla": 9,
+   "azar_superado": 675,
+   "azar_superado_en_sharpe": 876,
+   "sharpe_anual": -0.164,
+   "agitacion": 2.26
+  },
+  {
+   "grupo": "normal",
+   "semilla": 10,
+   "azar_superado": 401,
+   "azar_superado_en_sharpe": 578,
+   "sharpe_anual": -0.158,
+   "agitacion": 2.18
+  },
+  {
+   "grupo": "normal",
+   "semilla": 11,
+   "azar_superado": 94,
+   "azar_superado_en_sharpe": 341,
+   "sharpe_anual": -0.435,
+   "agitacion": 1.94
+  },
+  {
+   "grupo": "normal",
+   "semilla": 12,
+   "azar_superado": 218,
+   "azar_superado_en_sharpe": 560,
+   "sharpe_anual": -0.357,
+   "agitacion": 1.69
+  },
+  {
+   "grupo": "normal",
+   "semilla": 13,
+   "azar_superado": 398,
+   "azar_superado_en_sharpe": 514,
+   "sharpe_anual": -0.118,
+   "agitacion": 1.85
+  },
+  {
+   "grupo": "normal",
+   "semilla": 14,
+   "azar_superado": 975,
+   "azar_superado_en_sharpe": 728,
+   "sharpe_anual": 0.508,
+   "agitacion": 2.41
+  },
+  {
+   "grupo": "normal",
+   "semilla": 15,
+   "azar_superado": 497,
+   "azar_superado_en_sharpe": 506,
+   "sharpe_anual": 0.008,
+   "agitacion": 2.05
+  },
+  {
+   "grupo": "normal",
+   "semilla": 16,
+   "azar_superado": 210,
+   "azar_superado_en_sharpe": 508,
+   "sharpe_anual": -0.261,
+   "agitacion": 2.35
+  },
+  {
+   "grupo": "normal",
+   "semilla": 17,
+   "azar_superado": 520,
+   "azar_superado_en_sharpe": 452,
+   "sharpe_anual": 0.11,
+   "agitacion": 2.27
+  },
+  {
+   "grupo": "normal",
+   "semilla": 18,
+   "azar_superado": 940,
+   "azar_superado_en_sharpe": 810,
+   "sharpe_anual": 0.374,
+   "agitacion": 2.03
+  },
+  {
+   "grupo": "normal",
+   "semilla": 19,
+   "azar_superado": 164,
+   "azar_superado_en_sharpe": 502,
+   "sharpe_anual": -0.382,
+   "agitacion": 1.92
+  },
+  {
+   "grupo": "normal",
+   "semilla": 20,
+   "azar_superado": 1,
+   "azar_superado_en_sharpe": 82,
+   "sharpe_anual": -0.551,
+   "agitacion": 1.8
+  },
+  {
+   "grupo": "normal",
+   "semilla": 21,
+   "azar_superado": 999,
+   "azar_superado_en_sharpe": 806,
+   "sharpe_anual": 0.604,
+   "agitacion": 4.77
+  },
+  {
+   "grupo": "normal",
+   "semilla": 22,
+   "azar_superado": 9,
+   "azar_superado_en_sharpe": 69,
+   "sharpe_anual": -0.326,
+   "agitacion": 1.69
+  },
+  {
+   "grupo": "normal",
+   "semilla": 23,
+   "azar_superado": 833,
+   "azar_superado_en_sharpe": 833,
+   "sharpe_anual": 0.024,
+   "agitacion": 2.03
+  },
+  {
+   "grupo": "normal",
+   "semilla": 24,
+   "azar_superado": 25,
+   "azar_superado_en_sharpe": 210,
+   "sharpe_anual": -0.537,
+   "agitacion": 1.89
+  },
+  {
+   "grupo": "normal",
+   "semilla": 25,
+   "azar_superado": 841,
+   "azar_superado_en_sharpe": 682,
+   "sharpe_anual": 0.23,
+   "agitacion": 2.65
+  },
+  {
+   "grupo": "normal",
+   "semilla": 26,
+   "azar_superado": 1000,
+   "azar_superado_en_sharpe": 953,
+   "sharpe_anual": 0.796,
+   "agitacion": 27.53
+  },
+  {
+   "grupo": "normal",
+   "semilla": 27,
+   "azar_superado": 290,
+   "azar_superado_en_sharpe": 435,
+   "sharpe_anual": -0.146,
+   "agitacion": 1.87
+  },
+  {
+   "grupo": "normal",
+   "semilla": 28,
+   "azar_superado": 339,
+   "azar_superado_en_sharpe": 414,
+   "sharpe_anual": -0.066,
+   "agitacion": 1.8
+  },
+  {
+   "grupo": "normal",
+   "semilla": 29,
+   "azar_superado": 662,
+   "azar_superado_en_sharpe": 707,
+   "sharpe_anual": -0.021,
+   "agitacion": 1.83
+  },
+  {
+   "grupo": "normal",
+   "semilla": 30,
+   "azar_superado": 147,
+   "azar_superado_en_sharpe": 558,
+   "sharpe_anual": -0.359,
+   "agitacion": 2.08
+  },
+  {
+   "grupo": "normal",
+   "semilla": 31,
+   "azar_superado": 946,
+   "azar_superado_en_sharpe": 904,
+   "sharpe_anual": 0.136,
+   "agitacion": 2.89
+  },
+  {
+   "grupo": "normal",
+   "semilla": 32,
+   "azar_superado": 0,
+   "azar_superado_en_sharpe": 127,
+   "sharpe_anual": -0.873,
+   "agitacion": 1.95
+  },
+  {
+   "grupo": "normal",
+   "semilla": 33,
+   "azar_superado": 755,
+   "azar_superado_en_sharpe": 694,
+   "sharpe_anual": 0.117,
+   "agitacion": 1.8
+  },
+  {
+   "grupo": "normal",
+   "semilla": 34,
+   "azar_superado": 374,
+   "azar_superado_en_sharpe": 357,
+   "sharpe_anual": 0.041,
+   "agitacion": 2.11
+  },
+  {
+   "grupo": "normal",
+   "semilla": 35,
+   "azar_superado": 191,
+   "azar_superado_en_sharpe": 475,
+   "sharpe_anual": -0.415,
+   "agitacion": 1.9
+  },
+  {
+   "grupo": "normal",
+   "semilla": 36,
+   "azar_superado": 961,
+   "azar_superado_en_sharpe": 662,
+   "sharpe_anual": 0.438,
+   "agitacion": 4.46
+  },
+  {
+   "grupo": "normal",
+   "semilla": 37,
+   "azar_superado": 1000,
+   "azar_superado_en_sharpe": 918,
+   "sharpe_anual": 0.787,
+   "agitacion": 21.89
+  },
+  {
+   "grupo": "normal",
+   "semilla": 38,
+   "azar_superado": 766,
+   "azar_superado_en_sharpe": 739,
+   "sharpe_anual": 0.068,
+   "agitacion": 2.25
+  },
+  {
+   "grupo": "normal",
+   "semilla": 39,
+   "azar_superado": 575,
+   "azar_superado_en_sharpe": 294,
+   "sharpe_anual": 0.305,
+   "agitacion": 1.96
+  },
+  {
+   "grupo": "normal",
+   "semilla": 40,
+   "azar_superado": 99,
+   "azar_superado_en_sharpe": 355,
+   "sharpe_anual": -0.297,
+   "agitacion": 1.83
+  },
+  {
+   "grupo": "normal",
+   "semilla": 41,
+   "azar_superado": 908,
+   "azar_superado_en_sharpe": 866,
+   "sharpe_anual": 0.112,
+   "agitacion": 2.51
+  },
+  {
+   "grupo": "normal",
+   "semilla": 42,
+   "azar_superado": 572,
+   "azar_superado_en_sharpe": 474,
+   "sharpe_anual": 0.124,
+   "agitacion": 1.97
+  },
+  {
+   "grupo": "normal",
+   "semilla": 43,
+   "azar_superado": 27,
+   "azar_superado_en_sharpe": 282,
+   "sharpe_anual": -0.651,
+   "agitacion": 1.73
+  },
+  {
+   "grupo": "normal",
+   "semilla": 44,
+   "azar_superado": 216,
+   "azar_superado_en_sharpe": 436,
+   "sharpe_anual": -0.223,
+   "agitacion": 2.06
+  },
+  {
+   "grupo": "normal",
+   "semilla": 45,
+   "azar_superado": 565,
+   "azar_superado_en_sharpe": 378,
+   "sharpe_anual": 0.163,
+   "agitacion": 2.55
+  },
+  {
+   "grupo": "normal",
+   "semilla": 46,
+   "azar_superado": 412,
+   "azar_superado_en_sharpe": 732,
+   "sharpe_anual": -0.257,
+   "agitacion": 1.99
+  },
+  {
+   "grupo": "normal",
+   "semilla": 47,
+   "azar_superado": 13,
+   "azar_superado_en_sharpe": 148,
+   "sharpe_anual": -0.448,
+   "agitacion": 1.79
+  },
+  {
+   "grupo": "normal",
+   "semilla": 48,
+   "azar_superado": 49,
+   "azar_superado_en_sharpe": 320,
+   "sharpe_anual": -0.463,
+   "agitacion": 1.74
+  },
+  {
+   "grupo": "normal",
+   "semilla": 49,
+   "azar_superado": 835,
+   "azar_superado_en_sharpe": 742,
+   "sharpe_anual": 0.172,
+   "agitacion": 2.18
+  },
+  {
+   "grupo": "normal",
+   "semilla": 50,
+   "azar_superado": 440,
+   "azar_superado_en_sharpe": 720,
+   "sharpe_anual": -0.197,
+   "agitacion": 2.26
+  },
+  {
+   "grupo": "normal",
+   "semilla": 51,
+   "azar_superado": 932,
+   "azar_superado_en_sharpe": 787,
+   "sharpe_anual": 0.507,
+   "agitacion": 2.13
+  },
+  {
+   "grupo": "normal",
+   "semilla": 52,
+   "azar_superado": 354,
+   "azar_superado_en_sharpe": 416,
+   "sharpe_anual": -0.045,
+   "agitacion": 1.89
+  },
+  {
+   "grupo": "normal",
+   "semilla": 53,
+   "azar_superado": 949,
+   "azar_superado_en_sharpe": 890,
+   "sharpe_anual": 0.304,
+   "agitacion": 2.17
+  },
+  {
+   "grupo": "normal",
+   "semilla": 54,
+   "azar_superado": 107,
+   "azar_superado_en_sharpe": 236,
+   "sharpe_anual": -0.185,
+   "agitacion": 2.02
+  },
+  {
+   "grupo": "normal",
+   "semilla": 55,
+   "azar_superado": 0,
+   "azar_superado_en_sharpe": 233,
+   "sharpe_anual": -0.651,
+   "agitacion": 2.18
+  },
+  {
+   "grupo": "normal",
+   "semilla": 56,
+   "azar_superado": 285,
+   "azar_superado_en_sharpe": 402,
+   "sharpe_anual": -0.078,
+   "agitacion": 2.03
+  },
+  {
+   "grupo": "normal",
+   "semilla": 57,
+   "azar_superado": 16,
+   "azar_superado_en_sharpe": 147,
+   "sharpe_anual": -0.31,
+   "agitacion": 1.91
+  },
+  {
+   "grupo": "normal",
+   "semilla": 58,
+   "azar_superado": 6,
+   "azar_superado_en_sharpe": 251,
+   "sharpe_anual": -0.854,
+   "agitacion": 2.04
+  },
+  {
+   "grupo": "normal",
+   "semilla": 59,
+   "azar_superado": 448,
+   "azar_superado_en_sharpe": 679,
+   "sharpe_anual": -0.209,
+   "agitacion": 2.22
+  },
+  {
+   "grupo": "normal",
+   "semilla": 60,
+   "azar_superado": 868,
+   "azar_superado_en_sharpe": 782,
+   "sharpe_anual": 0.173,
+   "agitacion": 2.05
+  },
+  {
+   "grupo": "normal",
+   "semilla": 61,
+   "azar_superado": 126,
+   "azar_superado_en_sharpe": 251,
+   "sharpe_anual": -0.221,
+   "agitacion": 1.97
+  },
+  {
+   "grupo": "normal",
+   "semilla": 62,
+   "azar_superado": 761,
+   "azar_superado_en_sharpe": 714,
+   "sharpe_anual": 0.091,
+   "agitacion": 2.26
+  },
+  {
+   "grupo": "normal",
+   "semilla": 63,
+   "azar_superado": 708,
+   "azar_superado_en_sharpe": 574,
+   "sharpe_anual": 0.151,
+   "agitacion": 2.08
+  },
+  {
+   "grupo": "normal",
+   "semilla": 64,
+   "azar_superado": 963,
+   "azar_superado_en_sharpe": 841,
+   "sharpe_anual": 0.324,
+   "agitacion": 2.27
+  },
+  {
+   "grupo": "normal",
+   "semilla": 65,
+   "azar_superado": 110,
+   "azar_superado_en_sharpe": 754,
+   "sharpe_anual": -0.641,
+   "agitacion": 2.03
+  },
+  {
+   "grupo": "normal",
+   "semilla": 66,
+   "azar_superado": 53,
+   "azar_superado_en_sharpe": 437,
+   "sharpe_anual": -0.773,
+   "agitacion": 1.58
+  },
+  {
+   "grupo": "normal",
+   "semilla": 67,
+   "azar_superado": 356,
+   "azar_superado_en_sharpe": 523,
+   "sharpe_anual": -0.161,
+   "agitacion": 2.12
+  },
+  {
+   "grupo": "normal",
+   "semilla": 68,
+   "azar_superado": 611,
+   "azar_superado_en_sharpe": 577,
+   "sharpe_anual": 0.075,
+   "agitacion": 2.27
+  },
+  {
+   "grupo": "normal",
+   "semilla": 69,
+   "azar_superado": 898,
+   "azar_superado_en_sharpe": 834,
+   "sharpe_anual": 0.117,
+   "agitacion": 2.8
+  },
+  {
+   "grupo": "normal",
+   "semilla": 70,
+   "azar_superado": 997,
+   "azar_superado_en_sharpe": 950,
+   "sharpe_anual": 0.468,
+   "agitacion": 3.29
+  },
+  {
+   "grupo": "normal",
+   "semilla": 71,
+   "azar_superado": 158,
+   "azar_superado_en_sharpe": 497,
+   "sharpe_anual": -0.416,
+   "agitacion": 2.13
+  },
+  {
+   "grupo": "normal",
+   "semilla": 72,
+   "azar_superado": 29,
+   "azar_superado_en_sharpe": 313,
+   "sharpe_anual": -0.451,
+   "agitacion": 1.81
+  },
+  {
+   "grupo": "normal",
+   "semilla": 73,
+   "azar_superado": 599,
+   "azar_superado_en_sharpe": 573,
+   "sharpe_anual": 0.061,
+   "agitacion": 1.87
+  },
+  {
+   "grupo": "normal",
+   "semilla": 74,
+   "azar_superado": 162,
+   "azar_superado_en_sharpe": 488,
+   "sharpe_anual": -0.307,
+   "agitacion": 2.32
+  },
+  {
+   "grupo": "normal",
+   "semilla": 75,
+   "azar_superado": 193,
+   "azar_superado_en_sharpe": 223,
+   "sharpe_anual": -0.051,
+   "agitacion": 1.91
+  },
+  {
+   "grupo": "normal",
+   "semilla": 76,
+   "azar_superado": 672,
+   "azar_superado_en_sharpe": 488,
+   "sharpe_anual": 0.265,
+   "agitacion": 2.11
+  },
+  {
+   "grupo": "normal",
+   "semilla": 77,
+   "azar_superado": 454,
+   "azar_superado_en_sharpe": 501,
+   "sharpe_anual": -0.045,
+   "agitacion": 1.71
+  },
+  {
+   "grupo": "normal",
+   "semilla": 78,
+   "azar_superado": 14,
+   "azar_superado_en_sharpe": 179,
+   "sharpe_anual": -0.608,
+   "agitacion": 1.76
+  },
+  {
+   "grupo": "normal",
+   "semilla": 79,
+   "azar_superado": 534,
+   "azar_superado_en_sharpe": 707,
+   "sharpe_anual": -0.128,
+   "agitacion": 2.1
+  },
+  {
+   "grupo": "calmo",
+   "semilla": 2700,
+   "azar_superado": 14,
+   "azar_superado_en_sharpe": 251,
+   "sharpe_anual": -0.634,
+   "agitacion": 1.97
+  },
+  {
+   "grupo": "calmo",
+   "semilla": 2701,
+   "azar_superado": 964,
+   "azar_superado_en_sharpe": 901,
+   "sharpe_anual": 0.362,
+   "agitacion": 2.16
+  },
+  {
+   "grupo": "calmo",
+   "semilla": 2702,
+   "azar_superado": 632,
+   "azar_superado_en_sharpe": 650,
+   "sharpe_anual": 0.001,
+   "agitacion": 1.96
+  },
+  {
+   "grupo": "calmo",
+   "semilla": 2703,
+   "azar_superado": 492,
+   "azar_superado_en_sharpe": 697,
+   "sharpe_anual": -0.234,
+   "agitacion": 1.98
+  },
+  {
+   "grupo": "calmo",
+   "semilla": 2704,
+   "azar_superado": 468,
+   "azar_superado_en_sharpe": 702,
+   "sharpe_anual": -0.211,
+   "agitacion": 2.86
+  },
+  {
+   "grupo": "calmo",
+   "semilla": 2705,
+   "azar_superado": 779,
+   "azar_superado_en_sharpe": 561,
+   "sharpe_anual": 0.402,
+   "agitacion": 2.14
+  },
+  {
+   "grupo": "calmo",
+   "semilla": 2706,
+   "azar_superado": 37,
+   "azar_superado_en_sharpe": 348,
+   "sharpe_anual": -0.623,
+   "agitacion": 1.91
+  },
+  {
+   "grupo": "calmo",
+   "semilla": 2707,
+   "azar_superado": 196,
+   "azar_superado_en_sharpe": 509,
+   "sharpe_anual": -0.351,
+   "agitacion": 1.86
+  },
+  {
+   "grupo": "calmo",
+   "semilla": 2708,
+   "azar_superado": 995,
+   "azar_superado_en_sharpe": 870,
+   "sharpe_anual": 0.677,
+   "agitacion": 2.27
+  },
+  {
+   "grupo": "calmo",
+   "semilla": 2709,
+   "azar_superado": 717,
+   "azar_superado_en_sharpe": 590,
+   "sharpe_anual": 0.212,
+   "agitacion": 1.84
+  },
+  {
+   "grupo": "calmo",
+   "semilla": 2710,
+   "azar_superado": 351,
+   "azar_superado_en_sharpe": 454,
+   "sharpe_anual": -0.126,
+   "agitacion": 1.95
+  },
+  {
+   "grupo": "calmo",
+   "semilla": 2711,
+   "azar_superado": 977,
+   "azar_superado_en_sharpe": 899,
+   "sharpe_anual": 0.228,
+   "agitacion": 2.3
+  },
+  {
+   "grupo": "calmo",
+   "semilla": 2712,
+   "azar_superado": 301,
+   "azar_superado_en_sharpe": 649,
+   "sharpe_anual": -0.406,
+   "agitacion": 1.93
+  },
+  {
+   "grupo": "calmo",
+   "semilla": 2713,
+   "azar_superado": 368,
+   "azar_superado_en_sharpe": 499,
+   "sharpe_anual": -0.154,
+   "agitacion": 1.84
+  },
+  {
+   "grupo": "calmo",
+   "semilla": 2714,
+   "azar_superado": 123,
+   "azar_superado_en_sharpe": 378,
+   "sharpe_anual": -0.32,
+   "agitacion": 1.74
+  },
+  {
+   "grupo": "calmo",
+   "semilla": 2715,
+   "azar_superado": 9,
+   "azar_superado_en_sharpe": 226,
+   "sharpe_anual": -1.018,
+   "agitacion": 1.79
+  },
+  {
+   "grupo": "calmo",
+   "semilla": 2716,
+   "azar_superado": 215,
+   "azar_superado_en_sharpe": 302,
+   "sharpe_anual": -0.106,
+   "agitacion": 1.83
+  },
+  {
+   "grupo": "calmo",
+   "semilla": 2717,
+   "azar_superado": 690,
+   "azar_superado_en_sharpe": 755,
+   "sharpe_anual": -0.073,
+   "agitacion": 2.08
+  },
+  {
+   "grupo": "calmo",
+   "semilla": 2718,
+   "azar_superado": 7,
+   "azar_superado_en_sharpe": 58,
+   "sharpe_anual": -0.414,
+   "agitacion": 1.72
+  },
+  {
+   "grupo": "calmo",
+   "semilla": 2719,
+   "azar_superado": 106,
+   "azar_superado_en_sharpe": 393,
+   "sharpe_anual": -0.507,
+   "agitacion": 1.85
+  },
+  {
+   "grupo": "calmo",
+   "semilla": 2720,
+   "azar_superado": 430,
+   "azar_superado_en_sharpe": 583,
+   "sharpe_anual": -0.237,
+   "agitacion": 1.72
+  },
+  {
+   "grupo": "calmo",
+   "semilla": 2721,
+   "azar_superado": 109,
+   "azar_superado_en_sharpe": 413,
+   "sharpe_anual": -0.437,
+   "agitacion": 1.9
+  },
+  {
+   "grupo": "calmo",
+   "semilla": 2722,
+   "azar_superado": 347,
+   "azar_superado_en_sharpe": 639,
+   "sharpe_anual": -0.333,
+   "agitacion": 1.92
+  },
+  {
+   "grupo": "calmo",
+   "semilla": 2723,
+   "azar_superado": 401,
+   "azar_superado_en_sharpe": 521,
+   "sharpe_anual": -0.129,
+   "agitacion": 1.95
+  },
+  {
+   "grupo": "calmo",
+   "semilla": 2724,
+   "azar_superado": 744,
+   "azar_superado_en_sharpe": 826,
+   "sharpe_anual": -0.105,
+   "agitacion": 1.89
+  },
+  {
+   "grupo": "calmo",
+   "semilla": 2725,
+   "azar_superado": 39,
+   "azar_superado_en_sharpe": 447,
+   "sharpe_anual": -0.822,
+   "agitacion": 1.84
+  },
+  {
+   "grupo": "calmo",
+   "semilla": 2726,
+   "azar_superado": 943,
+   "azar_superado_en_sharpe": 780,
+   "sharpe_anual": 0.463,
+   "agitacion": 1.96
+  },
+  {
+   "grupo": "calmo",
+   "semilla": 2727,
+   "azar_superado": 243,
+   "azar_superado_en_sharpe": 419,
+   "sharpe_anual": -0.254,
+   "agitacion": 1.84
+  },
+  {
+   "grupo": "calmo",
+   "semilla": 2728,
+   "azar_superado": 171,
+   "azar_superado_en_sharpe": 552,
+   "sharpe_anual": -0.53,
+   "agitacion": 1.83
+  },
+  {
+   "grupo": "calmo",
+   "semilla": 2729,
+   "azar_superado": 660,
+   "azar_superado_en_sharpe": 582,
+   "sharpe_anual": 0.115,
+   "agitacion": 1.85
+  },
+  {
+   "grupo": "calmo",
+   "semilla": 2730,
+   "azar_superado": 413,
+   "azar_superado_en_sharpe": 486,
+   "sharpe_anual": -0.055,
+   "agitacion": 1.86
+  },
+  {
+   "grupo": "calmo",
+   "semilla": 2731,
+   "azar_superado": 303,
+   "azar_superado_en_sharpe": 562,
+   "sharpe_anual": -0.262,
+   "agitacion": 2.02
+  },
+  {
+   "grupo": "calmo",
+   "semilla": 2732,
+   "azar_superado": 373,
+   "azar_superado_en_sharpe": 250,
+   "sharpe_anual": 0.197,
+   "agitacion": 1.94
+  },
+  {
+   "grupo": "calmo",
+   "semilla": 2733,
+   "azar_superado": 31,
+   "azar_superado_en_sharpe": 267,
+   "sharpe_anual": -0.505,
+   "agitacion": 1.84
+  },
+  {
+   "grupo": "calmo",
+   "semilla": 2734,
+   "azar_superado": 1000,
+   "azar_superado_en_sharpe": 786,
+   "sharpe_anual": 1.074,
+   "agitacion": 2.63
+  },
+  {
+   "grupo": "calmo",
+   "semilla": 2735,
+   "azar_superado": 417,
+   "azar_superado_en_sharpe": 792,
+   "sharpe_anual": -0.383,
+   "agitacion": 2.32
+  },
+  {
+   "grupo": "calmo",
+   "semilla": 2736,
+   "azar_superado": 880,
+   "azar_superado_en_sharpe": 722,
+   "sharpe_anual": 0.306,
+   "agitacion": 1.97
+  },
+  {
+   "grupo": "calmo",
+   "semilla": 2737,
+   "azar_superado": 293,
+   "azar_superado_en_sharpe": 633,
+   "sharpe_anual": -0.358,
+   "agitacion": 1.96
+  },
+  {
+   "grupo": "calmo",
+   "semilla": 2738,
+   "azar_superado": 83,
+   "azar_superado_en_sharpe": 281,
+   "sharpe_anual": -0.347,
+   "agitacion": 1.92
+  },
+  {
+   "grupo": "calmo",
+   "semilla": 2739,
+   "azar_superado": 58,
+   "azar_superado_en_sharpe": 360,
+   "sharpe_anual": -0.559,
+   "agitacion": 1.73
+  },
+  {
+   "grupo": "violento",
+   "semilla": 2600,
+   "azar_superado": 178,
+   "azar_superado_en_sharpe": 391,
+   "sharpe_anual": -0.276,
+   "agitacion": 2.28
+  },
+  {
+   "grupo": "violento",
+   "semilla": 2601,
+   "azar_superado": 5,
+   "azar_superado_en_sharpe": 251,
+   "sharpe_anual": -0.645,
+   "agitacion": 2.16
+  },
+  {
+   "grupo": "violento",
+   "semilla": 2602,
+   "azar_superado": 0,
+   "azar_superado_en_sharpe": 26,
+   "sharpe_anual": -0.639,
+   "agitacion": 2.99
+  },
+  {
+   "grupo": "violento",
+   "semilla": 2603,
+   "azar_superado": 33,
+   "azar_superado_en_sharpe": 633,
+   "sharpe_anual": -0.397,
+   "agitacion": 3.08
+  },
+  {
+   "grupo": "violento",
+   "semilla": 2604,
+   "azar_superado": 104,
+   "azar_superado_en_sharpe": 633,
+   "sharpe_anual": -0.375,
+   "agitacion": 2.62
+  },
+  {
+   "grupo": "violento",
+   "semilla": 2605,
+   "azar_superado": 0,
+   "azar_superado_en_sharpe": 45,
+   "sharpe_anual": -1.201,
+   "agitacion": 1.76
+  },
+  {
+   "grupo": "violento",
+   "semilla": 2606,
+   "azar_superado": 888,
+   "azar_superado_en_sharpe": 525,
+   "sharpe_anual": 0.28,
+   "agitacion": 3.42
+  },
+  {
+   "grupo": "violento",
+   "semilla": 2607,
+   "azar_superado": 974,
+   "azar_superado_en_sharpe": 916,
+   "sharpe_anual": 0.221,
+   "agitacion": 2.83
+  },
+  {
+   "grupo": "violento",
+   "semilla": 2608,
+   "azar_superado": 386,
+   "azar_superado_en_sharpe": 641,
+   "sharpe_anual": -0.056,
+   "agitacion": 3.3
+  },
+  {
+   "grupo": "violento",
+   "semilla": 2609,
+   "azar_superado": 420,
+   "azar_superado_en_sharpe": 545,
+   "sharpe_anual": -0.063,
+   "agitacion": 1.84
+  },
+  {
+   "grupo": "violento",
+   "semilla": 2610,
+   "azar_superado": 658,
+   "azar_superado_en_sharpe": 537,
+   "sharpe_anual": 0.151,
+   "agitacion": 2.01
+  },
+  {
+   "grupo": "violento",
+   "semilla": 2611,
+   "azar_superado": 972,
+   "azar_superado_en_sharpe": 703,
+   "sharpe_anual": 0.521,
+   "agitacion": 2.68
+  },
+  {
+   "grupo": "violento",
+   "semilla": 2612,
+   "azar_superado": 599,
+   "azar_superado_en_sharpe": 514,
+   "sharpe_anual": 0.092,
+   "agitacion": 6.87
+  },
+  {
+   "grupo": "violento",
+   "semilla": 2613,
+   "azar_superado": 26,
+   "azar_superado_en_sharpe": 278,
+   "sharpe_anual": -0.483,
+   "agitacion": 5.77
+  },
+  {
+   "grupo": "violento",
+   "semilla": 2614,
+   "azar_superado": 209,
+   "azar_superado_en_sharpe": 623,
+   "sharpe_anual": -0.259,
+   "agitacion": 2.69
+  },
+  {
+   "grupo": "violento",
+   "semilla": 2615,
+   "azar_superado": 20,
+   "azar_superado_en_sharpe": 194,
+   "sharpe_anual": -0.35,
+   "agitacion": 2.1
+  },
+  {
+   "grupo": "violento",
+   "semilla": 2616,
+   "azar_superado": 275,
+   "azar_superado_en_sharpe": 323,
+   "sharpe_anual": 0.001,
+   "agitacion": 3.73
+  },
+  {
+   "grupo": "violento",
+   "semilla": 2617,
+   "azar_superado": 966,
+   "azar_superado_en_sharpe": 904,
+   "sharpe_anual": 0.359,
+   "agitacion": 3.11
+  },
+  {
+   "grupo": "violento",
+   "semilla": 2618,
+   "azar_superado": 992,
+   "azar_superado_en_sharpe": 757,
+   "sharpe_anual": 0.627,
+   "agitacion": 1.7
+  },
+  {
+   "grupo": "violento",
+   "semilla": 2619,
+   "azar_superado": 0,
+   "azar_superado_en_sharpe": 3,
+   "sharpe_anual": -1.311,
+   "agitacion": 1.58
+  },
+  {
+   "grupo": "violento",
+   "semilla": 2620,
+   "azar_superado": 143,
+   "azar_superado_en_sharpe": 768,
+   "sharpe_anual": -0.407,
+   "agitacion": 2.29
+  },
+  {
+   "grupo": "violento",
+   "semilla": 2621,
+   "azar_superado": 705,
+   "azar_superado_en_sharpe": 608,
+   "sharpe_anual": 0.122,
+   "agitacion": 2.29
+  },
+  {
+   "grupo": "violento",
+   "semilla": 2622,
+   "azar_superado": 841,
+   "azar_superado_en_sharpe": 495,
+   "sharpe_anual": 0.302,
+   "agitacion": 3.58
+  },
+  {
+   "grupo": "violento",
+   "semilla": 2623,
+   "azar_superado": 678,
+   "azar_superado_en_sharpe": 642,
+   "sharpe_anual": 0.088,
+   "agitacion": 1.81
+  },
+  {
+   "grupo": "violento",
+   "semilla": 2624,
+   "azar_superado": 18,
+   "azar_superado_en_sharpe": 218,
+   "sharpe_anual": -0.477,
+   "agitacion": 1.82
+  },
+  {
+   "grupo": "violento",
+   "semilla": 2625,
+   "azar_superado": 26,
+   "azar_superado_en_sharpe": 139,
+   "sharpe_anual": -0.464,
+   "agitacion": 1.88
+  },
+  {
+   "grupo": "violento",
+   "semilla": 2626,
+   "azar_superado": 34,
+   "azar_superado_en_sharpe": 326,
+   "sharpe_anual": -0.423,
+   "agitacion": 2.43
+  },
+  {
+   "grupo": "violento",
+   "semilla": 2627,
+   "azar_superado": 0,
+   "azar_superado_en_sharpe": 36,
+   "sharpe_anual": -1.551,
+   "agitacion": 1.53
+  },
+  {
+   "grupo": "violento",
+   "semilla": 2628,
+   "azar_superado": 900,
+   "azar_superado_en_sharpe": 538,
+   "sharpe_anual": 0.42,
+   "agitacion": 3.6
+  },
+  {
+   "grupo": "violento",
+   "semilla": 2629,
+   "azar_superado": 0,
+   "azar_superado_en_sharpe": 87,
+   "sharpe_anual": -0.872,
+   "agitacion": 1.65
+  },
+  {
+   "grupo": "violento",
+   "semilla": 2630,
+   "azar_superado": 215,
+   "azar_superado_en_sharpe": 480,
+   "sharpe_anual": -0.304,
+   "agitacion": 1.89
+  },
+  {
+   "grupo": "violento",
+   "semilla": 2631,
+   "azar_superado": 1,
+   "azar_superado_en_sharpe": 324,
+   "sharpe_anual": -0.494,
+   "agitacion": 2.15
+  },
+  {
+   "grupo": "violento",
+   "semilla": 2632,
+   "azar_superado": 200,
+   "azar_superado_en_sharpe": 366,
+   "sharpe_anual": -0.042,
+   "agitacion": 2.48
+  },
+  {
+   "grupo": "violento",
+   "semilla": 2633,
+   "azar_superado": 66,
+   "azar_superado_en_sharpe": 271,
+   "sharpe_anual": -0.363,
+   "agitacion": 1.41
+  },
+  {
+   "grupo": "violento",
+   "semilla": 2634,
+   "azar_superado": 961,
+   "azar_superado_en_sharpe": 695,
+   "sharpe_anual": 0.405,
+   "agitacion": 3.63
+  },
+  {
+   "grupo": "violento",
+   "semilla": 2635,
+   "azar_superado": 78,
+   "azar_superado_en_sharpe": 450,
+   "sharpe_anual": -0.253,
+   "agitacion": 2.22
+  },
+  {
+   "grupo": "violento",
+   "semilla": 2636,
+   "azar_superado": 107,
+   "azar_superado_en_sharpe": 298,
+   "sharpe_anual": -0.208,
+   "agitacion": 1.76
+  },
+  {
+   "grupo": "violento",
+   "semilla": 2637,
+   "azar_superado": 580,
+   "azar_superado_en_sharpe": 375,
+   "sharpe_anual": 0.174,
+   "agitacion": 1.86
+  },
+  {
+   "grupo": "violento",
+   "semilla": 2638,
+   "azar_superado": 93,
+   "azar_superado_en_sharpe": 477,
+   "sharpe_anual": -0.422,
+   "agitacion": 2.71
+  },
+  {
+   "grupo": "violento",
+   "semilla": 2639,
+   "azar_superado": 59,
+   "azar_superado_en_sharpe": 455,
+   "sharpe_anual": -0.395,
+   "agitacion": 2.49
+  },
+  {
+   "grupo": "ventaja",
+   "semilla": 2500,
+   "azar_superado": 1000,
+   "azar_superado_en_sharpe": 964,
+   "sharpe_anual": 0.557,
+   "agitacion": 2.82
+  },
+  {
+   "grupo": "ventaja",
+   "semilla": 2501,
+   "azar_superado": 1000,
+   "azar_superado_en_sharpe": 999,
+   "sharpe_anual": 1.54,
+   "agitacion": 3.35
+  },
+  {
+   "grupo": "ventaja",
+   "semilla": 2502,
+   "azar_superado": 1000,
+   "azar_superado_en_sharpe": 998,
+   "sharpe_anual": 1.058,
+   "agitacion": 3.12
+  },
+  {
+   "grupo": "ventaja",
+   "semilla": 2503,
+   "azar_superado": 1000,
+   "azar_superado_en_sharpe": 996,
+   "sharpe_anual": 1.434,
+   "agitacion": 3.07
+  },
+  {
+   "grupo": "ventaja",
+   "semilla": 2504,
+   "azar_superado": 991,
+   "azar_superado_en_sharpe": 684,
+   "sharpe_anual": 0.892,
+   "agitacion": 2.46
+  },
+  {
+   "grupo": "ventaja",
+   "semilla": 2505,
+   "azar_superado": 997,
+   "azar_superado_en_sharpe": 951,
+   "sharpe_anual": 0.486,
+   "agitacion": 2.64
+  },
+  {
+   "grupo": "ventaja",
+   "semilla": 2506,
+   "azar_superado": 869,
+   "azar_superado_en_sharpe": 815,
+   "sharpe_anual": 0.126,
+   "agitacion": 2.28
+  },
+  {
+   "grupo": "ventaja",
+   "semilla": 2507,
+   "azar_superado": 1000,
+   "azar_superado_en_sharpe": 952,
+   "sharpe_anual": 0.773,
+   "agitacion": 3.4
+  },
+  {
+   "grupo": "ventaja",
+   "semilla": 2508,
+   "azar_superado": 1000,
+   "azar_superado_en_sharpe": 982,
+   "sharpe_anual": 0.92,
+   "agitacion": 2.41
+  },
+  {
+   "grupo": "ventaja",
+   "semilla": 2509,
+   "azar_superado": 1000,
+   "azar_superado_en_sharpe": 868,
+   "sharpe_anual": 0.897,
+   "agitacion": 3.57
+  },
+  {
+   "grupo": "ventaja",
+   "semilla": 2510,
+   "azar_superado": 1000,
+   "azar_superado_en_sharpe": 1000,
+   "sharpe_anual": 1.01,
+   "agitacion": 2.39
+  },
+  {
+   "grupo": "ventaja",
+   "semilla": 2511,
+   "azar_superado": 814,
+   "azar_superado_en_sharpe": 912,
+   "sharpe_anual": -0.173,
+   "agitacion": 2.26
+  },
+  {
+   "grupo": "ventaja",
+   "semilla": 2512,
+   "azar_superado": 1000,
+   "azar_superado_en_sharpe": 907,
+   "sharpe_anual": 1.237,
+   "agitacion": 2.38
+  },
+  {
+   "grupo": "ventaja",
+   "semilla": 2513,
+   "azar_superado": 1000,
+   "azar_superado_en_sharpe": 996,
+   "sharpe_anual": 1.168,
+   "agitacion": 2.91
+  },
+  {
+   "grupo": "ventaja",
+   "semilla": 2514,
+   "azar_superado": 1000,
+   "azar_superado_en_sharpe": 986,
+   "sharpe_anual": 1.605,
+   "agitacion": 3.08
+  },
+  {
+   "grupo": "ventaja",
+   "semilla": 2515,
+   "azar_superado": 993,
+   "azar_superado_en_sharpe": 915,
+   "sharpe_anual": 0.519,
+   "agitacion": 2.19
+  },
+  {
+   "grupo": "ventaja",
+   "semilla": 2516,
+   "azar_superado": 1000,
+   "azar_superado_en_sharpe": 990,
+   "sharpe_anual": 1.102,
+   "agitacion": 5.0
+  },
+  {
+   "grupo": "ventaja",
+   "semilla": 2517,
+   "azar_superado": 1000,
+   "azar_superado_en_sharpe": 991,
+   "sharpe_anual": 1.127,
+   "agitacion": 3.3
+  },
+  {
+   "grupo": "ventaja",
+   "semilla": 2518,
+   "azar_superado": 1000,
+   "azar_superado_en_sharpe": 995,
+   "sharpe_anual": 0.953,
+   "agitacion": 2.25
+  },
+  {
+   "grupo": "ventaja",
+   "semilla": 2519,
+   "azar_superado": 1000,
+   "azar_superado_en_sharpe": 932,
+   "sharpe_anual": 0.832,
+   "agitacion": 2.82
+  },
+  {
+   "grupo": "ventaja",
+   "semilla": 2520,
+   "azar_superado": 1000,
+   "azar_superado_en_sharpe": 978,
+   "sharpe_anual": 1.51,
+   "agitacion": 2.84
+  },
+  {
+   "grupo": "ventaja",
+   "semilla": 2521,
+   "azar_superado": 1000,
+   "azar_superado_en_sharpe": 960,
+   "sharpe_anual": 0.914,
+   "agitacion": 2.43
+  },
+  {
+   "grupo": "ventaja",
+   "semilla": 2522,
+   "azar_superado": 1000,
+   "azar_superado_en_sharpe": 988,
+   "sharpe_anual": 1.147,
+   "agitacion": 3.93
+  },
+  {
+   "grupo": "ventaja",
+   "semilla": 2523,
+   "azar_superado": 1000,
+   "azar_superado_en_sharpe": 993,
+   "sharpe_anual": 0.915,
+   "agitacion": 3.41
+  },
+  {
+   "grupo": "ventaja",
+   "semilla": 2524,
+   "azar_superado": 958,
+   "azar_superado_en_sharpe": 970,
+   "sharpe_anual": -0.041,
+   "agitacion": 2.81
+  },
+  {
+   "grupo": "ventaja",
+   "semilla": 2525,
+   "azar_superado": 1000,
+   "azar_superado_en_sharpe": 913,
+   "sharpe_anual": 0.456,
+   "agitacion": 4.18
+  },
+  {
+   "grupo": "ventaja",
+   "semilla": 2526,
+   "azar_superado": 1000,
+   "azar_superado_en_sharpe": 954,
+   "sharpe_anual": 0.726,
+   "agitacion": 2.21
+  },
+  {
+   "grupo": "ventaja",
+   "semilla": 2527,
+   "azar_superado": 1000,
+   "azar_superado_en_sharpe": 957,
+   "sharpe_anual": 0.9,
+   "agitacion": 4.09
+  },
+  {
+   "grupo": "ventaja",
+   "semilla": 2528,
+   "azar_superado": 1000,
+   "azar_superado_en_sharpe": 1000,
+   "sharpe_anual": 1.934,
+   "agitacion": 4.17
+  },
+  {
+   "grupo": "ventaja",
+   "semilla": 2529,
+   "azar_superado": 997,
+   "azar_superado_en_sharpe": 943,
+   "sharpe_anual": 0.541,
+   "agitacion": 2.32
+  },
+  {
+   "grupo": "ventaja",
+   "semilla": 2530,
+   "azar_superado": 1000,
+   "azar_superado_en_sharpe": 965,
+   "sharpe_anual": 1.437,
+   "agitacion": 2.92
+  },
+  {
+   "grupo": "ventaja",
+   "semilla": 2531,
+   "azar_superado": 1000,
+   "azar_superado_en_sharpe": 1000,
+   "sharpe_anual": 0.401,
+   "agitacion": 2.21
+  },
+  {
+   "grupo": "ventaja",
+   "semilla": 2532,
+   "azar_superado": 1000,
+   "azar_superado_en_sharpe": 997,
+   "sharpe_anual": 1.174,
+   "agitacion": 3.13
+  },
+  {
+   "grupo": "ventaja",
+   "semilla": 2533,
+   "azar_superado": 1000,
+   "azar_superado_en_sharpe": 1000,
+   "sharpe_anual": 1.351,
+   "agitacion": 3.81
+  },
+  {
+   "grupo": "ventaja",
+   "semilla": 2534,
+   "azar_superado": 351,
+   "azar_superado_en_sharpe": 549,
+   "sharpe_anual": -0.22,
+   "agitacion": 1.91
+  },
+  {
+   "grupo": "ventaja",
+   "semilla": 2535,
+   "azar_superado": 999,
+   "azar_superado_en_sharpe": 959,
+   "sharpe_anual": 0.819,
+   "agitacion": 2.32
+  },
+  {
+   "grupo": "ventaja",
+   "semilla": 2536,
+   "azar_superado": 1000,
+   "azar_superado_en_sharpe": 991,
+   "sharpe_anual": 1.365,
+   "agitacion": 2.68
+  },
+  {
+   "grupo": "ventaja",
+   "semilla": 2537,
+   "azar_superado": 996,
+   "azar_superado_en_sharpe": 831,
+   "sharpe_anual": 0.682,
+   "agitacion": 3.1
+  },
+  {
+   "grupo": "ventaja",
+   "semilla": 2538,
+   "azar_superado": 1000,
+   "azar_superado_en_sharpe": 986,
+   "sharpe_anual": 1.102,
+   "agitacion": 2.72
+  },
+  {
+   "grupo": "ventaja",
+   "semilla": 2539,
+   "azar_superado": 1000,
+   "azar_superado_en_sharpe": 942,
+   "sharpe_anual": 1.578,
+   "agitacion": 4.0
+  },
+  {
+   "grupo": "ventaja",
+   "semilla": 2540,
+   "azar_superado": 1000,
+   "azar_superado_en_sharpe": 960,
+   "sharpe_anual": 0.891,
+   "agitacion": 2.65
+  },
+  {
+   "grupo": "ventaja",
+   "semilla": 2541,
+   "azar_superado": 1000,
+   "azar_superado_en_sharpe": 950,
+   "sharpe_anual": 1.247,
+   "agitacion": 2.49
+  },
+  {
+   "grupo": "ventaja",
+   "semilla": 2542,
+   "azar_superado": 1000,
+   "azar_superado_en_sharpe": 926,
+   "sharpe_anual": 1.082,
+   "agitacion": 3.35
+  },
+  {
+   "grupo": "ventaja",
+   "semilla": 2543,
+   "azar_superado": 1000,
+   "azar_superado_en_sharpe": 927,
+   "sharpe_anual": 1.449,
+   "agitacion": 3.74
+  },
+  {
+   "grupo": "ventaja",
+   "semilla": 2544,
+   "azar_superado": 1000,
+   "azar_superado_en_sharpe": 983,
+   "sharpe_anual": 0.939,
+   "agitacion": 2.09
+  },
+  {
+   "grupo": "ventaja",
+   "semilla": 2545,
+   "azar_superado": 860,
+   "azar_superado_en_sharpe": 918,
+   "sharpe_anual": -0.075,
+   "agitacion": 2.76
+  },
+  {
+   "grupo": "ventaja",
+   "semilla": 2546,
+   "azar_superado": 1000,
+   "azar_superado_en_sharpe": 991,
+   "sharpe_anual": 1.846,
+   "agitacion": 3.62
+  },
+  {
+   "grupo": "ventaja",
+   "semilla": 2547,
+   "azar_superado": 1000,
+   "azar_superado_en_sharpe": 994,
+   "sharpe_anual": 1.491,
+   "agitacion": 3.17
+  },
+  {
+   "grupo": "ventaja",
+   "semilla": 2548,
+   "azar_superado": 1000,
+   "azar_superado_en_sharpe": 1000,
+   "sharpe_anual": 1.015,
+   "agitacion": 4.01
+  },
+  {
+   "grupo": "ventaja",
+   "semilla": 2549,
+   "azar_superado": 999,
+   "azar_superado_en_sharpe": 961,
+   "sharpe_anual": 0.636,
+   "agitacion": 3.0
+  },
+  {
+   "grupo": "ventaja",
+   "semilla": 2550,
+   "azar_superado": 1000,
+   "azar_superado_en_sharpe": 999,
+   "sharpe_anual": 0.504,
+   "agitacion": 2.47
+  },
+  {
+   "grupo": "ventaja",
+   "semilla": 2551,
+   "azar_superado": 1000,
+   "azar_superado_en_sharpe": 950,
+   "sharpe_anual": 0.536,
+   "agitacion": 2.53
+  },
+  {
+   "grupo": "ventaja",
+   "semilla": 2552,
+   "azar_superado": 1000,
+   "azar_superado_en_sharpe": 945,
+   "sharpe_anual": 0.705,
+   "agitacion": 2.63
+  },
+  {
+   "grupo": "ventaja",
+   "semilla": 2553,
+   "azar_superado": 948,
+   "azar_superado_en_sharpe": 839,
+   "sharpe_anual": 0.349,
+   "agitacion": 2.26
+  },
+  {
+   "grupo": "ventaja",
+   "semilla": 2554,
+   "azar_superado": 998,
+   "azar_superado_en_sharpe": 976,
+   "sharpe_anual": 0.502,
+   "agitacion": 2.97
+  },
+  {
+   "grupo": "ventaja",
+   "semilla": 2555,
+   "azar_superado": 1000,
+   "azar_superado_en_sharpe": 1000,
+   "sharpe_anual": 1.038,
+   "agitacion": 3.15
+  },
+  {
+   "grupo": "ventaja",
+   "semilla": 2556,
+   "azar_superado": 1000,
+   "azar_superado_en_sharpe": 907,
+   "sharpe_anual": 0.794,
+   "agitacion": 2.87
+  },
+  {
+   "grupo": "ventaja",
+   "semilla": 2557,
+   "azar_superado": 1000,
+   "azar_superado_en_sharpe": 991,
+   "sharpe_anual": 1.262,
+   "agitacion": 3.01
+  },
+  {
+   "grupo": "ventaja",
+   "semilla": 2558,
+   "azar_superado": 1000,
+   "azar_superado_en_sharpe": 946,
+   "sharpe_anual": 0.968,
+   "agitacion": 2.72
+  },
+  {
+   "grupo": "ventaja",
+   "semilla": 2559,
+   "azar_superado": 1000,
+   "azar_superado_en_sharpe": 996,
+   "sharpe_anual": 1.131,
+   "agitacion": 7.77
+  }
+ ]
+}

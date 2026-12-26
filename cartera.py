@@ -50,13 +50,16 @@ except ImportError:
 CAPITAL_CARTERA = 20_000.0          # USDT simulados, una sola cuenta
 CODIGO_CARTERA = ['cartera.py', 'riesgo.py']
 
-# Cómo termina cada señal. Las cinco primeras se compraron; las otras cuatro, no:
+# Cómo termina cada señal. Las cinco primeras se compraron; las otras cinco, no:
 # no quedaba riesgo ni efectivo, nunca se pudo operar a tiempo, no se podía poner
-# un stop válido, o la cuenta ya estaba detenida.
-FINALES = ['abierta', 'señal', 'stop', 'parada', 'perdida', 'sin espacio', 'sin operar', 'inválida', 'cuenta detenida']
-ABIERTA, SENAL, STOP, PARADA, PERDIDA, SIN_ESPACIO, SIN_OPERAR, INVALIDA, DETENIDA = FINALES
+# un stop válido, la cuenta ya estaba detenida, o venía encendida desde antes de
+# que empezara la cuenta.
+FINALES = ['abierta', 'señal', 'stop', 'parada', 'perdida', 'sin espacio', 'sin operar', 'inválida', 'cuenta detenida',
+           'anterior']
+ABIERTA, SENAL, STOP, PARADA, PERDIDA, SIN_ESPACIO, SIN_OPERAR, INVALIDA, DETENIDA, ANTERIOR = FINALES
 # El motor compilado no maneja textos: usa la posición en FINALES
-(_ABIERTA, _SENAL, _STOP, _PARADA, _PERDIDA, _SIN_ESPACIO, _SIN_OPERAR, _INVALIDA, _DETENIDA) = range(len(FINALES))
+(_ABIERTA, _SENAL, _STOP, _PARADA, _PERDIDA, _SIN_ESPACIO, _SIN_OPERAR, _INVALIDA, _DETENIDA,
+ _ANTERIOR) = range(len(FINALES))
 
 
 @dataclass(frozen=True)
@@ -159,6 +162,10 @@ def armar_mercado(monedas: Iterable[Moneda], inicio: pd.Timestamp, fin: pd.Times
         inicio, fin: primera y última hora que se simulan.
         variantes: pares (velas_entrada, velas_salida).
         senal: función con la forma de estrategias.tendencia.
+
+    Raises:
+        ValueError: si el mercado no empieza un día 1, o si a una moneda le
+            faltan horas. Las velas deben venir de monedas.separar_monedas.
     """
     if not (inicio.is_month_start and inicio == inicio.normalize()):
         raise ValueError("el mercado debe empezar el día 1 de un mes, a las 00:00")
@@ -169,6 +176,8 @@ def armar_mercado(monedas: Iterable[Moneda], inicio: pd.Timestamp, fin: pd.Times
 
     for k, m in enumerate(monedas):
         v = m.velas.assign(ticker=m.nombre)
+        if (np.diff(v.index.to_numpy('datetime64[ns]')) != np.timedelta64(1, 'h')).any():
+            raise ValueError(f"a {m.nombre} le faltan horas o están desordenadas")
         primera = int((v.index[0] - inicio) / HORA)                 # negativa si ya existía antes de `inicio`
         nombres.append(m.nombre)
         muertes.append(np.iinfo(np.int64).max if m.muere is None else int((m.muere - inicio) / HORA))
@@ -218,6 +227,10 @@ def tabla_de_puestos(m: Mercado, listas: pd.DataFrame) -> np.ndarray:
 
     Cada celda es la posición de la moneda en m.monedas, o -1 si ese mes hubo
     menos monedas.
+
+    Raises:
+        ValueError: si en algún mes no hay ninguna. Las reglas no dicen qué
+            hacer entonces, así que hay que decidirlo antes de seguir.
     """
     posicion = {nombre: k for k, nombre in enumerate(m.monedas)}
     meses = m.horas[m.horas.is_month_start & (m.horas.hour == 0)]
@@ -225,6 +238,8 @@ def tabla_de_puestos(m: Mercado, listas: pd.DataFrame) -> np.ndarray:
     for k, mes in enumerate(meses):
         lista = listas[listas['mes'] == mes]
         tabla[k, lista['puesto'] - 1] = [posicion[nombre] for nombre in lista['moneda']]
+        if lista.empty:
+            raise ValueError(f"ninguna moneda cumple las reglas en {mes:%Y-%m}")
     return tabla
 
 
@@ -274,7 +289,8 @@ def _recorrer(abre, minimo, cierra, opera, atr, muere, desliz, moneda, enciende,
     n_abiertas, n_esperan, siguiente = 0, 0, 0
     efectivo, maximo, parada = capital_inicial, capital_inicial, -1
 
-    while siguiente < n and enciende[siguiente] < desde:                    # ya venían encendidas
+    while siguiente < n and enciende[siguiente] < desde:
+        final[siguiente] = _ANTERIOR
         siguiente += 1
 
     for i in range(desde, hasta):
@@ -391,6 +407,8 @@ def simular(m: Mercado, senales: pd.DataFrame, costos: CostosCartera = CostosCar
     enciende = senales['enciende'].to_numpy(np.int64)
     if (np.diff(enciende) < 0).any():
         raise ValueError("las señales deben venir en orden de llegada")
+    if not senales['moneda'].between(0, len(m.monedas) - 1).all():          # -1 sería la última de la tabla
+        raise ValueError("hay señales sin moneda")
     usadas = enciende < hasta
     al_minimo = np.random.default_rng(costos.semilla).random(len(senales)) < costos.prob_stop_al_minimo
     return _recorrer(m.abre, m.minimo, m.cierra, m.opera, m.atr, m.muere, costos.deslizamiento(m.monedas),
@@ -503,8 +521,8 @@ def version_cartera() -> str:
 def correr_experimento_cartera(m: Mercado, senales: pd.DataFrame, estrategia: str, hipotesis: str, parametros: dict,
                                costos: CostosCartera = CostosCartera(), riesgo: RiesgoCartera = RiesgoCartera(),
                                capital_inicial: float = CAPITAL_CARTERA, ruta: Path = RUTA_REGISTRO,
-                               desde: int = 0, hasta: int | None = None,
-                               senal: Callable = tendencia) -> tuple[ResultadoCartera, int]:
+                               desde: int = 0, hasta: int | None = None, senal: Callable = tendencia,
+                               huellas: dict[str, str] | None = None) -> tuple[ResultadoCartera, int]:
     """Corre la cuenta y guarda el experimento. Es la única puerta para probar estrategias con ella.
 
     Hace lo mismo que registro.correr_experimento y escribe en la misma tabla,
@@ -515,6 +533,8 @@ def correr_experimento_cartera(m: Mercado, senales: pd.DataFrame, estrategia: st
         senales: salida de senales_en_lista().
         parametros: los números de esta variante, incluidas las monedas.
         senal: la función con que se armó el mercado; su código queda en el registro.
+        huellas: lo que no cambia esta cuenta pero sí la validación a la que
+            pertenece (ver validacion_ronda2.huellas_de_la_validacion).
 
     Raises:
         ValueError: si falta el nombre o la hipótesis.
@@ -530,7 +550,7 @@ def correr_experimento_cartera(m: Mercado, senales: pd.DataFrame, estrategia: st
     compras = senales[['moneda', 'enciende', 'apaga']].to_numpy(np.int64).tobytes()
     entrada = [hashlib.sha256(h.encode('ascii') + compras).hexdigest()[:12] for h in (exacta, redondeada)]
     datos = {'monedas': int(senales['moneda'].nunique()), 'desde': str(m.horas[0]), 'hasta': str(m.horas[hasta - 1]),
-             'huella': exacta, 'entrada': entrada[0], 'entrada_redondeada': entrada[1]}
+             'huella': exacta, 'entrada': entrada[0], 'entrada_redondeada': entrada[1], **(huellas or {})}
     if desde:
         datos['simulado_desde'] = str(m.horas[desde])
     monedas_py = _huella_archivos([Path(__file__).with_name('monedas.py')])

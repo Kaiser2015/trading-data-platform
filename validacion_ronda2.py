@@ -13,6 +13,7 @@ Uso, una sola vez y después de la auditoría:
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import math
 import sys
@@ -29,11 +30,12 @@ from cartera import (CAPITAL_CARTERA, CostosCartera, Mercado, ResultadoCartera, 
                      conciliar_cartera, correr_experimento_cartera, mes_de_cada_hora, senales_en_lista, simular,
                      tabla_de_puestos)
 from descarga import CARPETA_DATOS, INICIO_EXAMEN, cargar_velas_diseno
+from descarga_ronda2 import version_datos
 from estrategia import CAPITAL_INICIAL
 from estrategias import tendencia
 from laboratorio import senal_de_ejemplo
-from monedas import GRANDES, HORA, leer_monedas
-from registro import contar_intentos, correr_experimento
+from monedas import GRANDES, HORA, al_menos, leer_monedas, supera
+from registro import _huella_archivos, contar_intentos, correr_experimento
 from riesgo import Riesgo
 from validacion import (CAMBIO_SENSIBILIDAD, CARPETA_RESULTADOS, CORTE_TRAMOS, EXIGIDO, PERDIDA_MAXIMA_REGIMEN,
                         RETENCION_MINIMA, UMBRAL_MES, caida_maxima, cuenta_total, deflated_sharpe, sharpe_diario,
@@ -46,7 +48,9 @@ REPETICIONES = 1_000                        # mezclas de stops y versiones al az
 REMUESTREOS = 10_000                        # intervalos y control contra la suerte
 MESES_POR_BLOQUE = 6
 HORAS_DE_BORDE = 90 * 24                    # el calendario al azar se corre al menos 90 días
+EXIGIDO_AZAR = 0.995                        # prueba 3: parte de los calendarios al azar que hay que superar
 PROPORCIONES = np.arange(1001) / 1000       # de 0 a 100 % en pasos de 0,1 puntos
+CODIGO_PRUEBAS = ['validacion.py', 'validacion_ronda2.py']                  # las ocho pruebas y todos sus límites
 
 ESTRATEGIA = 'tendencia_cartera'
 TEXTO = ('La misma regla de tendencia funciona mejor si el riesgo total de 1 % se reparte entre unas 30 monedas '
@@ -114,6 +118,16 @@ class Datos:
         return senales_en_lista(self.mercado, (v.entrada, v.salida), self.puestos_de(v))
 
 
+def huellas_de_la_validacion(datos: Datos) -> dict[str, str]:
+    """Con qué listas y con qué código de las pruebas se hizo una validación. Queda en cada fila del registro.
+
+    La cuenta puede salir igual con otra lista, porque solo depende de las
+    monedas que compró. Las pruebas 3, 4 y 8 no: usan la lista completa.
+    """
+    return {'listas': hashlib.sha256(np.ascontiguousarray(datos.puestos)).hexdigest()[:12],
+            'pruebas': _huella_archivos([Path(__file__).with_name(n) for n in CODIGO_PRUEBAS])}
+
+
 # =============================================================================
 # HERRAMIENTAS DE LAS PRUEBAS
 # =============================================================================
@@ -123,34 +137,92 @@ def mover_calendario(senales: pd.DataFrame, puestos: np.ndarray, meses: np.ndarr
 
     Cada señal conserva su duración y su puesto por volumen: pasa a la moneda
     que tenía ese puesto en la lista de la nueva fecha. Las que eran simultáneas
-    siguen siéndolo. Una señal que cruza el final se cierra ahí.
+    siguen siéndolo. Una señal que cruza el final se cierra ahí: se vende en la
+    apertura de la última hora, con sus costos.
 
     Args:
         puestos: la lista de cada mes.
         meses: número de mes de cada hora (ver cartera.mes_de_cada_hora).
+
+    Raises:
+        ValueError: si en la nueva fecha no existe el puesto de alguna señal.
     """
     horas = len(meses)
     enciende = (senales['enciende'].to_numpy() + salto) % horas
-    apaga = np.minimum(enciende + (senales['apaga'] - senales['enciende']).to_numpy(), horas)
-    lista = puestos[meses[enciende]]
-    ultimo = (lista >= 0).sum(axis=1) - 1                       # si ese mes hubo menos monedas, la última
+    apaga = np.minimum(enciende + (senales['apaga'] - senales['enciende']).to_numpy(), horas - 2)
     puesto = senales['puesto'].to_numpy()
-    moneda = lista[np.arange(len(lista)), np.minimum(puesto, ultimo)]
+    moneda = puestos[meses[enciende], puesto]
+    if (moneda < 0).any():
+        raise ValueError("hay un mes con menos monedas que puestos: la prueba 3 no dice a cuál pasar la señal")
     orden = np.lexsort((puesto, enciende))
     return pd.DataFrame({'moneda': moneda[orden], 'enciende': enciende[orden], 'apaga': apaga[orden],
                          'puesto': puesto[orden]})
 
 
+def ganancia_final(capital: np.ndarray) -> float:
+    """USDT ganados al terminar, frente al capital inicial."""
+    return float(capital[-1] - CAPITAL_CARTERA)
+
+
+def calendarios_al_azar(datos: Datos, medir: Callable[[np.ndarray], object] = ganancia_final) -> np.ndarray:
+    """Prueba 3: corre la cuenta con cada calendario al azar y mide el resultado.
+
+    Args:
+        medir: qué se anota de cada cuenta, a partir de su capital hora por hora.
+
+    Returns:
+        Una medida por calendario, en el orden de las semillas.
+    """
+    m, principal, lista = datos.mercado, datos.senales(PRINCIPAL), datos.puestos_de(PRINCIPAL)
+    meses, medidas = mes_de_cada_hora(m.horas), []
+    for semilla in range(REPETICIONES):
+        salto = int(np.random.default_rng(semilla).integers(HORAS_DE_BORDE, len(meses) - HORAS_DE_BORDE, endpoint=True))
+        corrido = mover_calendario(principal, lista, meses, salto)
+        medidas.append(medir(simular(m, corrido, riesgo=PRINCIPAL.riesgo)[0]))
+    return np.array(medidas)
+
+
+def agitacion(datos: Datos) -> float:
+    """Cuánto más se mueve el precio durante las señales de la estrategia que con el calendario corrido.
+
+    Es la varianza por hora frente al ATR de la compra. Con 1 se moverían igual.
+    Una señal de tendencia dura cuando el precio sube mucho, y entonces cada
+    hora mueve más dinero. Con el calendario corrido eso se pierde, y por eso la
+    prueba 3 exige superar a más del 95 % de los calendarios. Solo informa: si
+    con datos reales es mucho mayor que en el ensayo, la prueba 3 vale menos.
+    """
+    m, principal, lista = datos.mercado, datos.senales(PRINCIPAL), datos.puestos_de(PRINCIPAL)
+    meses = mes_de_cada_hora(m.horas)
+    acumulado = np.cumsum(np.nan_to_num(m.cierra - m.abre) ** 2, axis=1)
+
+    def media(senales: pd.DataFrame) -> float:
+        k, a, b = (senales[c].to_numpy() for c in ('moneda', 'enciende', 'apaga'))
+        b = np.minimum(b, len(meses) - 1)
+        sirve = (b > a) & (m.atr[k, a] > 0)
+        k, a, b = k[sirve], a[sirve], b[sirve]
+        return ((acumulado[k, b] - acumulado[k, a]) / m.atr[k, a] ** 2).sum() / (b - a).sum()
+    corridos = [media(mover_calendario(principal, lista, meses, int(x)))
+                for x in np.linspace(HORAS_DE_BORDE, len(meses) - HORAS_DE_BORDE, 12)]
+    return float(media(principal) / np.mean(corridos))
+
+
 def rival(m: Mercado, listas: np.ndarray, costos: CostosCartera, proporciones: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     """Prueba 4: comprar y mantener una proporción fija del capital, con ajuste mensual y costos.
 
-    El primer día de cada mes, en la apertura, reparte la proporción invertida
-    por partes iguales entre las monedas de la lista y deja el resto en
-    efectivo. Una moneda que dejó de operar se conserva a su último precio, y
-    también se puede vender a ese precio. Las dos cosas favorecen al rival.
+    Cada mes reparte la proporción invertida por partes iguales entre las
+    monedas de la lista y deja el resto en efectivo. Lo hace en la primera
+    apertura del mes en que operan todas las que hay que comprar o vender.
+
+    Una moneda que dejó de operar se conserva a su último precio, y en el
+    siguiente ajuste pasa a efectivo a ese mismo precio. Las dos cosas favorecen
+    al rival. Si una moneda de la lista no opera en todo el mes, no se compra y
+    su parte queda en efectivo.
 
     Returns:
         (capital final, caída máxima) de cada proporción.
+
+    Raises:
+        ValueError: si en un mes no hay ninguna hora en que operen todas.
     """
     des = costos.deslizamiento(m.monedas)
     al_comprar = (1 + des) * (1 + costos.comision) - 1
@@ -159,12 +231,30 @@ def rival(m: Mercado, listas: np.ndarray, costos: CostosCartera, proporciones: n
     bordes = np.r_[np.flatnonzero(np.diff(meses, prepend=-1)), len(meses)]
 
     tiene = np.zeros((len(proporciones), len(m.monedas)))       # unidades de cada moneda
-    efectivo = np.full(len(proporciones), CAPITAL_CARTERA)
-    maximo, caida = efectivo.copy(), np.zeros(len(proporciones))
-    for lista, a, b in zip(listas, bordes[:-1], bordes[1:]):
+    capital = efectivo = maximo = np.full(len(proporciones), CAPITAL_CARTERA)
+    caida = np.zeros(len(proporciones))
+
+    def seguir(usadas: np.ndarray, desde: int, hasta: int) -> None:
+        """Valora lo que tiene el rival en cada cierre y actualiza su caída máxima."""
+        nonlocal capital, maximo, caida
+        if desde < hasta:
+            curva = efectivo[:, None] + tiene[:, usadas] @ m.cierra[usadas, desde:hasta]
+            picos = np.maximum(maximo[:, None], np.maximum.accumulate(curva, axis=1))
+            caida = np.maximum(caida, (1 - curva / picos).max(axis=1))
+            capital, maximo = curva[:, -1], picos[:, -1]
+
+    for mes, (lista, a, b) in enumerate(zip(listas, bordes[:-1], bordes[1:])):
         lista = lista[lista >= 0]
         usadas = np.union1d(np.flatnonzero(tiene.any(axis=0)), lista)
-        precio, entra = m.abre[usadas, a], np.isin(usadas, lista)
+        operan = m.opera[usadas, a:b]
+        activas = operan.any(axis=1)                            # las demás no operan en todo el mes
+        juntas = operan[activas].all(axis=0)
+        if not juntas.any():
+            raise ValueError(f"mes {mes}: no hay una hora en que operen todas las monedas del rival")
+        ajuste = a + int(juntas.argmax())
+        seguir(usadas, a, ajuste)
+
+        precio, entra = m.abre[usadas, ajuste], np.isin(usadas, lista) & activas
         valor = tiene[:, usadas] * precio
         antes = efectivo + valor.sum(axis=1)
         despues = antes
@@ -174,19 +264,15 @@ def rival(m: Mercado, listas: np.ndarray, costos: CostosCartera, proporciones: n
             costo = np.where(cambio > 0, cambio * al_comprar[usadas], -cambio * al_vender[usadas]).sum(axis=1)
             despues = antes - costo
         tiene[:, usadas] = meta / precio
-        efectivo = despues * (1 - proporciones)
-        parte = (m.cierra[lista, a:b] / m.abre[lista, a][:, None]).mean(axis=0)
-        curva = despues[:, None] * ((1 - proporciones)[:, None] + proporciones[:, None] * parte)
-        picos = np.maximum(maximo[:, None], np.maximum.accumulate(curva, axis=1))
-        caida = np.maximum(caida, (1 - curva / picos).max(axis=1))
-        maximo = picos[:, -1]
-    return curva[:, -1], caida
+        efectivo = despues - meta.sum(axis=1)
+        seguir(usadas, ajuste, b)
+    return capital, caida
 
 
 def mejor_rival(m: Mercado, listas: np.ndarray, costos: CostosCartera, caida_propia: float) -> tuple[float, float]:
     """Ganancia y proporción invertida del mejor rival que no cae más que la estrategia."""
     final, caida = rival(m, listas, costos, PROPORCIONES)
-    permitido = np.where(caida <= caida_propia, final, -np.inf)
+    permitido = np.where(supera(caida, caida_propia), -np.inf, final)
     k = int(permitido.argmax())
     return float(final[k] - CAPITAL_CARTERA), float(PROPORCIONES[k])
 
@@ -238,7 +324,7 @@ def tipo_de_cada_mes(m: Mercado, listas: np.ndarray) -> np.ndarray:
     bordes = np.r_[np.flatnonzero(np.diff(meses, prepend=-1)), len(meses)]
     cambio = np.array([(m.cierra[lista[lista >= 0], b - 1] / m.abre[lista[lista >= 0], a] - 1).mean()
                        for lista, a, b in zip(listas, bordes[:-1], bordes[1:])])
-    return np.where(cambio > UMBRAL_MES, 'subida', np.where(cambio < -UMBRAL_MES, 'caída', 'lateral'))
+    return np.where(supera(cambio, UMBRAL_MES), 'subida', np.where(supera(-UMBRAL_MES, cambio), 'caída', 'lateral'))
 
 
 def retornos_ronda1(velas: pd.DataFrame, **registro) -> dict[str, np.ndarray]:
@@ -261,7 +347,7 @@ def retornos_ronda1(velas: pd.DataFrame, **registro) -> dict[str, np.ndarray]:
 
 def decidir(aprobadas: set[int], sharpe: float, sharpe_base: float, limite_diferencia: float) -> str:
     """Los tres resultados posibles de la ronda (ver 'Cómo se decide' en las reglas)."""
-    mejor = sharpe > 0 and sharpe > sharpe_base
+    mejor = sharpe > 0 and supera(sharpe, sharpe_base)
     if mejor and {1, 2, 3, 8} <= aprobadas and limite_diferencia > 0:
         return 'mejora demostrada'
     if mejor and {1, 3, 8} <= aprobadas:
@@ -281,13 +367,14 @@ APRUEBA_SI: dict[int, Callable[[dict], bool]] = {
     1: lambda c: (c['costos_por_1_5'] > 0 and c['stops_al_minimo'] > 0
                   and c['mezclas_que_ganan'] >= EXIGIDO * REPETICIONES),
     2: lambda c: (c['sharpe_hasta_2022'] > 0 and c['sharpe_desde_2023'] > 0
-                  and c['sharpe_desde_2023'] >= RETENCION_MINIMA * c['sharpe_hasta_2022']),
-    3: lambda c: c['azar_superado'] >= EXIGIDO * REPETICIONES,
-    4: lambda c: all(c['ganancia'] > r['ganancia'] for r in c['rivales'].values()),
+                  and al_menos(c['sharpe_desde_2023'], RETENCION_MINIMA * c['sharpe_hasta_2022'])),
+    3: lambda c: c['azar_superado'] >= EXIGIDO_AZAR * REPETICIONES,
+    4: lambda c: all(supera(c['ganancia'], r['ganancia']) for r in c['rivales'].values()),
     5: lambda c: c['mensual_limite_inferior'] > 0,
-    6: lambda c: c['sharpe_corregido'] >= EXIGIDO and c['sharpe_anual'] > c['sharpe_de_la_suerte'],
+    6: lambda c: al_menos(c['sharpe_corregido'], EXIGIDO) and supera(c['sharpe_anual'], c['sharpe_de_la_suerte']),
     7: lambda c: all(g > 0 for g in c['sensibilidad'].values()),
-    8: lambda c: not c['parada'] and all(g >= -PERDIDA_MAXIMA_REGIMEN * CAPITAL_CARTERA for g in c['por_tipo_de_mes'].values()),
+    8: lambda c: not c['parada'] and all(al_menos(g, -PERDIDA_MAXIMA_REGIMEN * CAPITAL_CARTERA)
+                                         for g in c['por_tipo_de_mes'].values()),
 }
 
 
@@ -305,19 +392,18 @@ def validar(datos: Datos, avisar: Callable[[str], None] = print, senal: Callable
     Returns:
         (cifras, capital de la estrategia y de la comparación, hora por hora).
     """
-    m, principal = datos.mercado, datos.senales(PRINCIPAL)
-    meses, lista = mes_de_cada_hora(m.horas), datos.puestos_de(PRINCIPAL)
-    corte, anual = m.hora(CORTE_TRAMOS), math.sqrt(365)
+    m, principal, lista = datos.mercado, datos.senales(PRINCIPAL), datos.puestos_de(PRINCIPAL)
+    corte, anual, huellas = m.hora(CORTE_TRAMOS), math.sqrt(365), huellas_de_la_validacion(datos)
 
     def correr(v: Variante = PRINCIPAL, costos: CostosCartera = CostosCartera(), **periodo) -> ResultadoCartera:
         return correr_experimento_cartera(m, datos.senales(v), ESTRATEGIA, TEXTO, v.parametros, costos, v.riesgo,
-                                          senal=senal, **periodo, **registro)[0]
+                                          senal=senal, huellas=huellas, **periodo, **registro)[0]
 
     def ganancia(r: ResultadoCartera) -> float:
-        return float(r.curva['capital'].iloc[-1] - CAPITAL_CARTERA)
+        return ganancia_final(r.curva['capital'].to_numpy())
 
     def rapida(senales: pd.DataFrame, costos: CostosCartera = CostosCartera()) -> float:
-        return float(simular(m, senales, costos, PRINCIPAL.riesgo)[0][-1] - CAPITAL_CARTERA)
+        return ganancia_final(simular(m, senales, costos, PRINCIPAL.riesgo)[0])
 
     base, comparacion = correr(), correr(COMPARACION)
     if not all(conciliar_cartera(m, r)['coinciden'] for r in (base, comparacion)):
@@ -358,13 +444,11 @@ def validar(datos: Datos, avisar: Callable[[str], None] = print, senal: Callable
     anotar(2, f"Sharpe anual hasta 2022: {c['sharpe_hasta_2022']:.2f} | desde 2023: {c['sharpe_desde_2023']:.2f}")
 
     # 3. Contra el azar
-    saltos = [int(np.random.default_rng(s).integers(HORAS_DE_BORDE, len(meses) - HORAS_DE_BORDE, endpoint=True))
-              for s in range(REPETICIONES)]
-    azar = np.array([rapida(mover_calendario(principal, lista, meses, s)) for s in saltos])
-    c |= {'azar_superado': int((c['ganancia'] > azar).sum()),
-          'azar_percentiles': {str(p): float(np.percentile(azar, p)) for p in (5, 50, 95)}}
+    azar = calendarios_al_azar(datos)
+    c |= {'azar_superado': int(supera(c['ganancia'], azar).sum()), 'agitacion': agitacion(datos),
+          'azar_percentiles': {str(p): float(np.percentile(azar, p)) for p in (5, 50, 95, 99.5)}}
     anotar(3, f"supera a {c['azar_superado']} de {REPETICIONES} calendarios al azar "
-              f"(mediana del azar: {np.median(azar):+,.0f})")
+              f"(mediana del azar: {np.median(azar):+,.0f}) | agitación {c['agitacion']:.1f}")
 
     # 4. Contra comprar y mantener
     rivales = {n: mejor_rival(m, x, CostosCartera(), caida)
@@ -414,6 +498,7 @@ def validar(datos: Datos, avisar: Callable[[str], None] = print, senal: Callable
                         'caida_maxima_pct': caida_maxima(np.r_[CAPITAL_CARTERA, comparacion.curva['capital']]) * 100},
         'metricas': json.loads(base.metricas.to_json(orient='index'))['CUENTA'],
         'por_anio': dict(zip(map(str, fin_de_anio.index), np.diff(np.r_[CAPITAL_CARTERA, fin_de_anio]).tolist())),
+        'huellas': {'mercado': m.huellas[0], **huellas},
     }, pd.DataFrame({'principal': capital, 'comparacion': comparacion.curva['capital']})
 
 
@@ -422,11 +507,14 @@ def cargar_datos(carpeta: Path = CARPETA_DATOS) -> Datos:
 
     Raises:
         FileNotFoundError: si falta la descarga.
-        ValueError: si hay velas del examen final.
+        ValueError: si los datos los armó otra versión del código, o si hay
+            velas del examen final.
     """
     ronda2 = carpeta / 'ronda2'
-    if not (ronda2 / 'monedas.parquet').exists():
+    if not (ronda2 / 'origen.json').exists():
         raise FileNotFoundError("falta la descarga: corre `python descarga_ronda2.py`")
+    if json.loads((ronda2 / 'origen.json').read_text(encoding='utf-8'))['codigo'] != version_datos():
+        raise ValueError("los datos son de otra versión del código: vuelve a correr `python descarga_ronda2.py`")
 
     def revisadas():
         for x in leer_monedas(ronda2):

@@ -2,6 +2,8 @@
 
 **Estado:** aprobada por Kaiser el 25 de diciembre de 2026, antes de probar nada. Es la segunda versión, corregida tras la crítica de ChatGPT (`auditorias/2026-12-25-chatgpt-reglas-ronda-2.md`).
 
+**Cambio aprobado por Kaiser el 26 de diciembre de 2026, también antes de probar nada:** el límite de la prueba 3 pasa de 950 a 995. Está al final de este archivo. El resto del texto es el del 25 de diciembre.
+
 Si algo de este archivo cambia después de ver un resultado, cuenta como una variante nueva. Cuando una regla obliga a suponer algo, se supone en contra de la estrategia.
 
 ## Qué se quiere saber
@@ -144,3 +146,38 @@ Lista hecha el 25 de diciembre de 2026 con los nombres del archivo de Binance, s
 **Productos apalancados (50):** las versiones UP y DOWN de 1INCH, AAVE, ADA, BCH, BNB, BTC, DOT, EOS, ETH, FIL, LINK, LTC, SUSHI, SXP, TRX, UNI, XLM, XRP, XTZ y YFI; las versiones BULL y BEAR de BNB, EOS, ETH y XRP; y BULL y BEAR. JUP y SYRUP no son apalancados y sí pueden entrar.
 
 **Copias de otra moneda (4):** BETH, BNSOL, WBETH, WBTC.
+
+## Cambio del 26 de diciembre de 2026: el límite de la prueba 3
+
+**Estado:** aprobado por Kaiser el 26 de diciembre de 2026. Nadie había corrido la estrategia con las 30 monedas reales, así que no responde a ningún resultado.
+
+**Qué cambia.** En la prueba 3, la estrategia debe terminar con más capital que al menos **995** de los 1.000 calendarios al azar, y no 950. El sorteo, las semillas y la comparación quedan igual. Ninguna otra regla cambia.
+
+**Por qué.** Este archivo dice que la prueba 3 deja pasar 6 de cada 100 reglas sin ventaja. Esa cifra estaba mal: salió de una simulación demasiado sencilla. En el ensayo del 25 de diciembre, con épocas tranquilas y violentas, dejó pasar 27 de 200, el 13,5 %. ChatGPT confirmó el problema en su auditoría y recomendó este límite, u otra medida que no dependa de cuánto se mueve el precio.
+
+Hay dos causas. Las señales que más duran son las de monedas que subieron mucho, y a un precio más alto la misma posición gana y pierde más dinero cada hora. Además, la tendencia suele comprar cuando el precio empieza a moverse más que en los días anteriores. Con el calendario corrido se pierden las dos cosas, y el azar gana y pierde menos de lo que debería.
+
+**Cómo se escogió.** Se compararon cuatro opciones en 220 mercados inventados. En 160 ninguna regla tiene ventaja; en 60 las tendencias existen de verdad, y la estrategia tiene un Sharpe medio de 0,92.
+
+| La estrategia debe superar | Aprueba sin ventaja | Aprueba con ventaja |
+| --- | --- | --- |
+| 950 calendarios, en ganancia (regla del 25 de diciembre) | 17 de 160 (11 %) | 55 de 60 (92 %) |
+| **995 calendarios, en ganancia (regla nueva)** | **6 de 160 (4 %)** | **52 de 60 (87 %)** |
+| 950 calendarios, en Sharpe | 2 de 160 (1 %) | 41 de 60 (68 %) |
+| 900 calendarios, en Sharpe | 8 de 160 (5 %) | 54 de 60 (90 %) |
+
+Con 995 la suerte pasa menos de 5 veces de cada 100, se pierde poca capacidad de reconocer una ventaja real, y cambia un solo número.
+
+**Cómo se comprobó.** Con otros 1.200 mercados, que no se usaron para escoger. El criterio se fijó antes de correrlos: de 800 sin ventaja, como máximo 52 aprobados.
+
+| Mercados nuevos | Superan a 950 (regla del 25 de diciembre) | Superan a 995 (regla nueva) |
+| --- | --- | --- |
+| 800 sin ventaja | 75 de 800 (9,4 %) | **23 de 800 (2,9 %)** |
+| Los 200 sin ventaja del ensayo completo | 18 de 200 (9,0 %) | **6 de 200 (3,0 %)** |
+| 200 con ventaja, con un Sharpe medio de 0,87 | 188 de 200 (94 %) | **164 de 200 (82 %)** |
+
+Cumple el criterio: 23 aprobados de 800, con un máximo de 52. El cambio tiene un precio: reconoce 82 de cada 100 ventajas reales de ese tamaño, y con 950 reconocía 94.
+
+**Por qué no 996.** En los mismos mercados nuevos da casi lo mismo: aprueban 27 de 1.000 sin ventaja en lugar de 29, y 161 de 200 con ventaja en lugar de 164. Se dejó 995 porque se fijó antes de correrlos.
+
+**Qué no garantiza.** Superar a 995 de 1.000 no significa que la suerte lo consiga 5 de cada 1.000 veces: en los mercados inventados lo consigue unas 3 de cada 100. Eso depende de cuánto más se mueve el precio durante las señales que con el calendario corrido. Si en el mercado real la diferencia es mayor que en los inventados, la suerte pasará más veces. La validación mostrará esa diferencia junto al resultado de la prueba 3, solo como información.
