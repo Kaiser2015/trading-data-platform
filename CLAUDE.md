@@ -57,12 +57,22 @@ python laboratorio.py      # backtest realista sobre los datos de diseño
 python registro.py         # experimentos guardados
 python tests_descarga.py
 python tests_motor.py
+
+python tests_ronda2.py     # todo lo de la ronda 2, sin internet ni datos reales
+python descarga_ronda2.py  # velas de todos los pares contra USDT, hasta noviembre de 2025
+python ensayo_ronda2.py    # las ocho pruebas en 200 mercados inventados (con numba, cerca de una hora)
 ```
 
 - `descarga.py`: velas de 1 hora verificadas. `cargar_velas_diseno()` completa las horas que faltan con precio plano y `n_trades = 0`.
 - `costos.py` y `riesgo.py`: comisión, deslizamiento, tamaño de cada compra, stop y parada por caída máxima.
 - `estrategia.py`: `backtest_realista` es el motor de la etapa 2. A diferencia del `backtest` del Mes 1, ejecuta en la **apertura de la vela siguiente**, solo está comprado o fuera, y cobra costos.
 - `registro.py`: `correr_experimento` corre un backtest y lo guarda en `registro.db`.
+
+Ronda 2, una sola cuenta para unas 30 monedas (el detalle está en `docs/DETALLES_RONDA2.md`):
+
+- `monedas.py`: separa las monedas que usaron el mismo nombre (`LUNA`, `LUNA.2`) y elige la lista de cada mes.
+- `cartera.py`: el motor. Recibe una tabla con una fila por señal, no una columna `senal`. `_recorrer` solo usa números y arreglos para que numba pueda compilarlo; sin numba da lo mismo, más lento.
+- `validacion_ronda2.py`: las ocho pruebas de la ronda 2. `APRUEBA_SI` tiene los límites de las reglas.
 
 ### Quién hace qué
 
@@ -75,7 +85,8 @@ python tests_motor.py
 
 - **Examen final bajo llave:** no abras `datos/velas_1h_examen.parquet` ni los meses de `datos/crudos/` desde diciembre de 2025. Se miran una sola vez, en la tarea 15. De las monedas nuevas no se descarga ningún mes desde diciembre de 2025.
 - **Las reglas de cada ronda se aprueban y se suben a GitHub antes de probar nada.** Las de la ronda 2 están en `docs/HIPOTESIS_RONDA2.md`.
-- **Toda estrategia se prueba con `correr_experimento`,** nunca con `backtest_realista` suelto. La hipótesis se escribe antes de ver el resultado. `registro.db` no se borra ni se edita.
+- **`validacion_ronda2.py --con-datos-reales` se corre una sola vez,** después de que ChatGPT audite el motor. Antes de eso nadie corre la estrategia sobre `datos/ronda2/`, ni siquiera en una copia.
+- **Toda estrategia se prueba con `correr_experimento` o `correr_experimento_cartera`,** nunca con el motor suelto. La hipótesis se escribe antes de ver el resultado. `registro.db` no se borra ni se edita.
 - **Los límites de las ocho pruebas de la etapa 3 no se ajustan** después de ver un resultado.
 - **Las comparaciones de precios contra un límite usan `riesgo.alcanza`,** no `<=` directo: el redondeo puede saltarse un stop.
 - **Las señales nuevas comparan `close > close` de hace 20 velas** en lugar de la SMA20 contra la anterior: es lo mismo, sin error de redondeo.

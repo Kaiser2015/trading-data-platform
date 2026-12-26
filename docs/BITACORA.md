@@ -2,6 +2,16 @@
 
 Lo más reciente va arriba. Una entrada por entrega.
 
+## 2026-12-25: ronda 2, descarga y motor listos
+
+- Las reglas aprobadas están en GitHub desde las 19:58, antes de que existiera el código.
+- Nuevos: `descarga_ronda2.py`, `monedas.py`, `cartera.py`, `validacion_ronda2.py`, `ensayo_ronda2.py` y `tests_ronda2.py` (75 pruebas). Los módulos de la ronda 1 y `registro.db` no cambiaron.
+- El motor nuevo repite al centavo los dos resultados de la ronda 1.
+- Ensayo en 200 mercados inventados sin ventaja: ninguno aprueba las ocho pruebas. El máximo acordado era 10.
+- El ensayo mostró que la prueba 3 deja pasar 13,5 % de los mercados sin ventaja, y no 6 % como decían las reglas. No se cambió ningún límite. ChatGPT debe revisarlo antes de que haya un resultado.
+- `docs/DETALLES_RONDA2.md` dice qué hace el programa en los casos que las reglas no describen.
+- Falta que Kaiser corra la descarga y que ChatGPT audite. Nadie ha corrido la estrategia con las 30 monedas reales.
+
 ## 2026-12-25: las reglas de la ronda 2, corregidas
 
 - ChatGPT encontró seis fallas en la propuesta, cuatro de gravedad alta. Las seis se comprobaron y se corrigieron antes de probar nada.

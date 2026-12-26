@@ -1,0 +1,333 @@
+"""
+descarga_ronda2.py — Módulo 14: velas de todos los pares contra USDT.
+
+Baja del archivo público de Binance las velas de 1 hora de octubre de 2019 a
+noviembre de 2025, comprueba cada archivo con su CHECKSUM, y elige las monedas
+de cada mes con las reglas de docs/HIPOTESIS_RONDA2.md (ver monedas.py).
+
+No necesita cuenta ni claves: son datos públicos. No descarga ningún mes desde
+diciembre de 2025, que es el examen final, y no prueba ninguna estrategia.
+
+Uso:
+    python descarga_ronda2.py
+
+Son decenas de miles de archivos pequeños y puede tardar una hora o más. Si se
+corta internet o cierras la ventana, vuelve a correrlo: sigue donde iba.
+
+Mientras trabaja, guarda lo descargado en la carpeta temporal de Windows, para
+que OneDrive no intente subirlo. Al final deja en datos/ronda2/ solo las
+monedas que entraron alguna vez en la lista.
+"""
+from __future__ import annotations
+
+import hashlib
+import http.client
+import io
+import sys
+import tempfile
+import threading
+import time
+import urllib.parse
+import xml.etree.ElementTree as ET
+import zipfile
+from collections.abc import Iterator
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+from data_engine import cargar_parquet
+from descarga import (CARPETA_DATOS, COLUMNAS_BINANCE, INICIO_EXAMEN, INTENTOS, ArchivoCorruptoError,
+                      DatosInvalidosError, _a_fecha, _leer_url, lista_meses)
+from monedas import (ACTIVIDAD, EXCLUIDAS, GRANDES, HORA, PRECIOS, Moneda, guardar_diario, guardar_monedas,
+                     listas_mensuales, resumir_por_dia, separar_monedas)
+
+URL_LISTADO = 'https://s3-ap-northeast-1.amazonaws.com/data.binance.vision'
+URL_ARCHIVOS = 'https://data.binance.vision'
+PREFIJO = 'data/spot/monthly/klines/'
+
+PRIMER_MES = '2019-10'                                              # octubre a diciembre de 2019: solo historia
+PRIMERA_LISTA = '2020-01'
+ULTIMO_MES = str((INICIO_EXAMEN - HORA).to_period('M'))             # noviembre de 2025
+PUESTOS_GUARDADOS = 36                                              # la prueba 7 usa hasta 36 monedas
+HILOS = 16
+
+CARPETA_TEMPORAL = Path(tempfile.gettempdir()) / 'trading_ronda2'
+_ALTO = threading.Event()                                           # avisa a todos los hilos que hay que parar
+
+
+def _leer(url: str) -> bytes:
+    """Como descarga._leer_url, y además reintenta si la respuesta llega cortada a la mitad.
+
+    Con dos archivos por mes son unas 50.000 peticiones: alguna va a fallar.
+    """
+    for intento in range(1, INTENTOS + 1):
+        try:
+            return _leer_url(url)
+        except FileNotFoundError:
+            raise
+        except (http.client.HTTPException, OSError) as e:
+            error = e
+        time.sleep(intento)
+    raise ConnectionError(f"se perdió la conexión: {url} ({error})")
+
+
+# =============================================================================
+# 1. QUÉ HAY PUBLICADO
+# =============================================================================
+
+def listar(prefijo: str, url: str = URL_LISTADO) -> tuple[list[str], list[str]]:
+    """Carpetas y archivos que Binance tiene bajo `prefijo`. Solo nombres, ningún precio."""
+    carpetas, archivos, desde = [], [], ''
+    while True:
+        consulta = urllib.parse.urlencode({'delimiter': '/', 'prefix': prefijo, 'marker': desde})
+        raiz = ET.fromstring(_leer(f'{url}?{consulta}'))
+        campo = {e.tag.rpartition('}')[2]: e.text or '' for e in raiz}
+        carpetas += [e.text for e in raiz.iterfind('{*}CommonPrefixes/{*}Prefix')]
+        archivos += [e.text for e in raiz.iterfind('{*}Contents/{*}Key')]
+        if campo.get('IsTruncated') != 'true':
+            return carpetas, archivos
+        if not campo.get('NextMarker') or campo['NextMarker'] == desde:
+            raise DatosInvalidosError(f"el listado de {prefijo} quedó incompleto")
+        desde = campo['NextMarker']
+
+
+def pares_candidatos(url: str = URL_LISTADO) -> list[str]:
+    """Todos los pares contra USDT, también los retirados, sin los 83 del anexo."""
+    pares = [c.removeprefix(PREFIJO).rstrip('/') for c in listar(PREFIJO, url)[0]]
+    return sorted(p for p in pares if p.endswith('USDT') and p.removesuffix('USDT') not in EXCLUIDAS | {''})
+
+
+def meses_publicados(par: str, url: str = URL_LISTADO) -> list[str]:
+    """Meses que Binance publica de un par, solo entre PRIMER_MES y ULTIMO_MES."""
+    inicio, fin = f'{par}-1h-', '.zip'
+    nombres = [a.rpartition('/')[2] for a in listar(f'{PREFIJO}{par}/1h/', url)[1]]
+    meses = [n[len(inicio):-len(fin)] for n in nombres if n.startswith(inicio) and n.endswith(fin)]
+    return sorted(m for m in meses if PRIMER_MES <= m <= ULTIMO_MES)
+
+
+# =============================================================================
+# 2. DESCARGA
+# =============================================================================
+
+def leer_velas(contenido: bytes) -> pd.DataFrame:
+    """Convierte un .zip mensual ya verificado en velas con su volumen en USDT."""
+    with zipfile.ZipFile(io.BytesIO(contenido)) as z, z.open(z.namelist()[0]) as f:
+        crudo = pd.read_csv(f, header=None, names=COLUMNAS_BINANCE, dtype=str)
+    if not crudo['open_time'].iloc[0].isdigit():            # algunos archivos traen encabezado
+        crudo = crudo.iloc[1:]
+    v = pd.DataFrame({c: pd.to_numeric(crudo[c]) for c in PRECIOS}).assign(
+        volumen_usdt=pd.to_numeric(crudo['quote_volume']), compra_usdt=pd.to_numeric(crudo['taker_buy_quote']),
+        n_trades=pd.to_numeric(crudo['n_trades']).astype('int64'))
+    return v.set_index(pd.DatetimeIndex(_a_fecha(crudo['open_time']), name='timestamp').as_unit('ns'))
+
+
+def bajar_mes(par: str, mes: str, url: str = URL_ARCHIVOS) -> pd.DataFrame:
+    """Baja un mes, lo verifica con su CHECKSUM y devuelve sus velas.
+
+    Raises:
+        ValueError: si se pide un mes del examen final.
+        ArchivoCorruptoError: si el contenido no coincide con el CHECKSUM.
+        DatosInvalidosError: si el archivo trae velas de otro mes.
+    """
+    if not PRIMER_MES <= mes <= ULTIMO_MES:
+        raise ValueError(f"{mes} está fuera del diseño: desde {INICIO_EXAMEN.date()} todo queda bajo llave")
+    direccion = f'{url}/{PREFIJO}' + urllib.parse.quote(f'{par}/1h/{par}-1h-{mes}.zip')
+    esperado = _leer(direccion + '.CHECKSUM').split()[0].decode('ascii').lower()
+    contenido = _leer(direccion)
+    if hashlib.sha256(contenido).hexdigest() != esperado:
+        raise ArchivoCorruptoError(f"{par} {mes}: el archivo no coincide con su CHECKSUM")
+    v = leer_velas(contenido)
+    if (v.index.to_period('M') != pd.Period(mes)).any():
+        raise DatosInvalidosError(f"{par} {mes}: el archivo trae velas de otro mes")
+    return v
+
+
+def revisar_velas(v: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Aparta las velas imposibles. Devuelve (buenas, rechazadas con su motivo).
+
+    Una vela rechazada queda como una hora sin operaciones. No se corrige nada:
+    si aparece alguna, se informa al final para revisarla.
+    """
+    ohlc = v[PRECIOS]
+    motivos = {
+        'duplicada': v.index.duplicated(),
+        'fuera de hora': v.index != v.index.floor('h'),
+        'celda vacía': v.isna().any(axis=1),
+        'precio no positivo': (ohlc <= 0).any(axis=1),
+        'máximo menor': v['high'] < ohlc.max(axis=1),
+        'mínimo mayor': v['low'] > ohlc.min(axis=1),
+        # Tolerancia relativa: Binance redondea por separado los dos volúmenes
+        'volumen imposible': (v[ACTIVIDAD] < 0).any(axis=1) | (v['compra_usdt'] > v['volumen_usdt'] * (1 + 1e-6) + 1e-6),
+    }
+    motivo = np.select([np.asarray(m) for m in motivos.values()], list(motivos), default='')
+    return v[motivo == ''], v.assign(motivo=motivo)[motivo != '']
+
+
+def bajar_par(par: str, carpeta: Path, url_listado: str = URL_LISTADO, url_archivos: str = URL_ARCHIVOS) -> int:
+    """Baja todos los meses de un par y los deja en `carpeta`. Si ya estaba, no hace nada.
+
+    El archivo aparece con su nombre definitivo solo cuando está completo.
+
+    Returns:
+        Número de meses descargados en esta corrida.
+    """
+    ruta = carpeta / f'{par}.parquet'
+    if ruta.exists():
+        return 0
+    meses, partes = meses_publicados(par, url_listado), []
+    for mes in meses:
+        if _ALTO.is_set():
+            raise InterruptedError(par)
+        partes.append(bajar_mes(par, mes, url_archivos))
+    if partes:
+        v = pd.concat(partes).sort_index(kind='stable')
+    else:                                                   # el par es posterior a noviembre de 2025
+        v = pd.DataFrame(columns=PRECIOS + ACTIVIDAD, index=pd.DatetimeIndex([], name='timestamp'), dtype=float)
+    buenas, malas = revisar_velas(v)
+    malas.to_csv(carpeta / f'{par}.rechazadas.csv')
+    parcial = ruta.with_suffix('.parcial')
+    buenas.to_parquet(parcial, compression='zstd')
+    parcial.replace(ruta)
+    return len(meses)
+
+
+def bajar_todo(pares: list[str], carpeta: Path, url_listado: str = URL_LISTADO, url_archivos: str = URL_ARCHIVOS) -> int:
+    """Baja muchos pares a la vez y muestra el avance. Devuelve los meses descargados.
+
+    Raises:
+        ConnectionError: si se pierde internet. Se detiene sin seguir con los demás.
+        DatosInvalidosError: si algún archivo de Binance está mal. Primero
+            termina los demás pares, y el mensaje dice cuáles faltan y por qué.
+    """
+    carpeta.mkdir(parents=True, exist_ok=True)
+    meses, inicio, fallas = 0, time.perf_counter(), []
+    _ALTO.clear()
+    with ThreadPoolExecutor(HILOS) as grupo:
+        tareas = {grupo.submit(bajar_par, p, carpeta, url_listado, url_archivos): p for p in pares}
+        try:
+            for listos, tarea in enumerate(as_completed(tareas), start=1):
+                try:
+                    meses += tarea.result()
+                except ConnectionError:
+                    raise
+                except Exception as e:                          # un par dañado no debe perder el trabajo de los demás
+                    fallas.append(f"{tareas[tarea]}: {type(e).__name__}: {e}")
+                minutos = (time.perf_counter() - inicio) / 60
+                faltan = minutos * (len(pares) - listos) / listos
+                print(f"\r     {listos} de {len(pares)} pares, {meses} archivos nuevos. Van {minutos:.0f} min y faltan "
+                      f"unos {faltan:.0f}   ", end='', flush=True)
+        except BaseException:
+            _ALTO.set()
+            grupo.shutdown(wait=False, cancel_futures=True)
+            raise
+    print()
+    if fallas:
+        raise DatosInvalidosError(f"{len(fallas)} pares no se pudieron bajar:\n  " + "\n  ".join(sorted(fallas)))
+    return meses
+
+
+# =============================================================================
+# 3. ARMAR LOS DATOS DE LA RONDA 2
+# =============================================================================
+
+def _monedas_de(pares: list[str], carpeta: Path, solo: set[str] | None = None) -> Iterator[Moneda]:
+    """Las monedas de cada par ya descargado, de a una. `solo` limita los nombres."""
+    for par in pares:
+        for m in separar_monedas(par.removesuffix('USDT'), pd.read_parquet(carpeta / f'{par}.parquet'), INICIO_EXAMEN - HORA):
+            if solo is None or m.nombre in solo:
+                yield m
+
+
+def comparar_con_ronda1(destino: Path, temporal: Path) -> str:
+    """Las velas de BTC y ETH deben ser idénticas a las que ya se usaron en la ronda 1."""
+    ruta, columnas = destino / 'velas_1h_diseno.parquet', [*PRECIOS, 'n_trades']
+    if not ruta.exists():
+        return "no se pudo comparar: falta velas_1h_diseno.parquet"
+    antes = cargar_parquet(ruta, ['ticker', *columnas])
+    for t in GRANDES:
+        viejas = antes.loc[antes['ticker'] == t, columnas].sort_index()
+        nuevas = pd.read_parquet(temporal / f'{t}USDT.parquet', columns=columnas)
+        nuevas = nuevas[nuevas.index >= pd.Timestamp(PRIMERA_LISTA)]
+        horas = [x.index.to_numpy('datetime64[ns]') for x in (viejas, nuevas)]
+        if not (np.array_equal(*horas) and np.array_equal(viejas.to_numpy(float), nuevas.to_numpy(float))):
+            return f"DISTINTAS en {t}: avísale a Claude antes de seguir"
+    return "iguales"
+
+
+def meses_sin_archivo(pares: list[str], temporal: Path) -> list[str]:
+    """Meses que faltan en medio de la historia de un par: puede ser una pausa real o un hueco del archivo."""
+    faltan = []
+    for par in pares:
+        meses = pd.read_parquet(temporal / f'{par}.parquet', columns=['close']).index.to_period('M').unique()
+        if len(meses):
+            faltan += [f'{par} {m}' for m in pd.period_range(meses.min(), meses.max(), freq='M').difference(meses)]
+    return faltan
+
+
+def construir(destino: Path = CARPETA_DATOS, temporal: Path = CARPETA_TEMPORAL,
+              url_listado: str = URL_LISTADO, url_archivos: str = URL_ARCHIVOS) -> dict:
+    """Baja todo, elige las monedas de cada mes y guarda. Es lo que ejecuta el programa."""
+    print("1/3  Buscando qué pares hay publicados")
+    pares = pares_candidatos(url_listado)
+    if any(f'{g}USDT' not in pares for g in GRANDES):
+        raise DatosInvalidosError("el listado no trae BTC y ETH: algo cambió en el archivo de Binance")
+    print(f"     {len(pares)} pares contra USDT\n2/3  Bajando y verificando las velas")
+    nuevos = bajar_todo(pares, temporal, url_listado, url_archivos)
+
+    print("3/3  Eligiendo las monedas de cada mes (unos minutos)")
+    diario = resumir_por_dia(_monedas_de(pares, temporal))
+    meses = [pd.Timestamp(m) for m in lista_meses(PRIMERA_LISTA, ULTIMO_MES)]
+    listas = listas_mensuales(diario, meses, PUESTOS_GUARDADOS)
+    usadas = set(listas['moneda']) | set(GRANDES)
+
+    carpeta = destino / 'ronda2'
+    carpeta.mkdir(parents=True, exist_ok=True)
+    for vieja in carpeta.glob('velas_*.parquet'):
+        vieja.unlink()
+    guardar_monedas(_monedas_de(pares, temporal, usadas), carpeta)
+    guardar_diario(diario, carpeta)
+    listas.to_csv(carpeta / 'listas.csv', index=False)
+    tablas = [pd.read_csv(r).assign(par=r.name.split('.')[0]) for r in sorted(temporal.glob('*.rechazadas.csv'))]
+    rechazadas = pd.concat([t for t in tablas if len(t)] or [pd.DataFrame(columns=['par', 'motivo'])])
+    rechazadas.to_csv(carpeta / 'rechazadas.csv', index=False)
+    return {'pares': len(pares), 'nuevos': nuevos, 'monedas': diario.volumen.shape[1], 'usadas': len(usadas),
+            'muertas': int(diario.muere.notna().sum()), 'por_mes': listas.groupby('mes').size(),
+            'rechazadas': rechazadas, 'sin_archivo': meses_sin_archivo(pares, temporal),
+            'ronda1': comparar_con_ronda1(destino, temporal), 'ultima': INICIO_EXAMEN - HORA,
+            'bytes': sum(r.stat().st_size for r in carpeta.iterdir())}
+
+
+def main() -> int:
+    print("Descarga de la ronda 2: datos públicos, sin claves. No prueba ninguna estrategia.\n")
+    try:
+        r = construir()
+    except (DatosInvalidosError, ConnectionError, FileNotFoundError, ET.ParseError) as e:
+        print(f"\n\nSE DETUVO: {e}")
+        print("Vuelve a correr `python descarga_ronda2.py`: sigue donde iba. Si se repite, pásale este mensaje a Claude.")
+        return 1
+    except KeyboardInterrupt:
+        print("\n\nInterrumpido. Vuelve a correr `python descarga_ronda2.py` cuando quieras: sigue donde iba.")
+        return 1
+    print("\n" + "=" * 62)
+    print("RESULTADO (copia este bloque completo y pásaselo a Claude)")
+    print("=" * 62)
+    print(f"pares revisados:             {r['pares']} (archivos nuevos: {r['nuevos']})")
+    print(f"monedas distintas:           {r['monedas']}, de las que {r['muertas']} dejaron de operar")
+    print(f"monedas elegidas alguna vez: {r['usadas']}")
+    print(f"listas mensuales:            {len(r['por_mes'])}, con {r['por_mes'].min()} a {r['por_mes'].max()} monedas")
+    print(f"última hora permitida:       {r['ultima']}")
+    print(f"BTC y ETH contra la ronda 1: {r['ronda1']}")
+    print(f"velas rechazadas:            {len(r['rechazadas'])}")
+    if len(r['rechazadas']):
+        print(r['rechazadas'].groupby(['par', 'motivo']).size().head(20).to_string())
+    print(f"meses que faltan en medio:   {len(r['sin_archivo'])} {', '.join(r['sin_archivo'][:12])}")
+    print(f"tamaño en datos/ronda2:      {r['bytes'] / 1e6:.0f} MB")
+    print("=" * 62)
+    print(f"\nLos archivos temporales quedaron en {CARPETA_TEMPORAL}. No los borres todavía.")
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

@@ -46,11 +46,17 @@ flowchart LR
 | `validacion.py` | Las ocho pruebas que debe aprobar una estrategia |
 | `laboratorio.py` | Corre el backtest realista sobre los datos reales de diseño |
 | `descarga.py` | Velas reales de Binance: descarga, verificación, calidad y separación del examen final |
+| `descarga_ronda2.py` | Velas de todos los pares contra USDT, hasta noviembre de 2025 |
+| `monedas.py` | Separa monedas con el mismo nombre y elige las 30 de cada mes |
+| `cartera.py` | Motor de una sola cuenta para muchas monedas, con un tope de riesgo total |
+| `validacion_ronda2.py` | Las ocho pruebas de la ronda 2 y la comparación con BTC y ETH |
+| `ensayo_ronda2.py` | Las ocho pruebas en 200 mercados inventados donde ninguna regla puede ganar |
 | `reporte.py` | Tabla resumen, matriz de correlación y veredicto |
 | `tests.py` | 28 tests: casos a mano, invariantes y perturbación |
 | `tests_descarga.py` | 15 tests de la descarga, sin usar internet |
 | `tests_motor.py` | 52 tests de costos, riesgo, backtest realista y registro |
 | `tests_validacion.py` | 23 tests de las estrategias y de las ocho pruebas |
+| `tests_ronda2.py` | 75 tests de la ronda 2: descarga, listas, motor y pruebas |
 | `main.py` | Orquesta el pipeline completo |
 
 ---
@@ -74,7 +80,12 @@ python tests_motor.py      # tests de la etapa 2
 
 python validacion.py       # las ocho pruebas de la etapa 3 (tarda varios minutos)
 python tests_validacion.py # tests de la etapa 3
+
+python descarga_ronda2.py  # ronda 2: velas de todos los pares contra USDT (puede tardar una hora)
+python tests_ronda2.py     # tests de la ronda 2
 ```
+
+Con `pip install numba`, que es opcional, el motor de la ronda 2 corre unas 100 veces más rápido.
 
 ---
 

@@ -4,6 +4,11 @@ La más reciente va arriba. Una decisión no se borra: si cambia, se agrega otra
 
 | Fecha | Decisión | Razón |
 | --- | --- | --- |
+| 2026-12-25 | La cuenta única tiene su propio motor, `cartera.py`. El de la ronda 1 no se toca | Los resultados de la ronda 1 se pueden repetir igual, y el registro no los cuenta otra vez |
+| 2026-12-25 | Los casos que las reglas no describen quedan en `DETALLES_RONDA2.md`, escritos antes de ver un resultado | El archivo de reglas aprobado no se edita |
+| 2026-12-25 | La prueba 3 se queda en 950 de 1.000, aunque el ensayo mostró que es más fácil de lo previsto. ChatGPT la revisa antes de correr nada | Ninguna decisión depende solo de ella: las ocho juntas no dejaron pasar ninguno de 200 mercados sin ventaja |
+| 2026-12-25 | Los .zip de Binance se verifican y se leen, pero no se guardan | Son decenas de miles, y `datos/` está en OneDrive |
+| 2026-12-25 | `numba` es opcional | El motor corre unas 100 veces más rápido con él, y da lo mismo sin él |
 | 2026-12-25 | Kaiser aprueba las reglas de la ronda 2 (`HIPOTESIS_RONDA2.md`), con tres niveles para decidir si las 30 monedas se quedan | Antes de probar nada. ChatGPT pedía un solo nivel, con evidencia fuerte. En una simulación, una mejora real solo lo alcanzó entre 22 y 38 veces de cada 100 |
 | 2026-12-25 | El proyecto incluye ML, más datos del mercado y noticias, y avanza por rondas dentro de la etapa 3. En cada una entra una sola cosa, y se queda si mejora al sistema anterior | Es el alcance del documento V3.0. Así se sabe qué aporta cada parte |
 | 2026-12-25 | El bot se construye cuando el sistema completo apruebe el examen final. Reemplaza la propuesta de probarlo ya con la señal de FVG | Tendrá que leer en vivo los mismos datos que use ese sistema, y todavía no se sabe cuáles son |
