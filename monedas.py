@@ -63,8 +63,8 @@ def supera(valor: float | np.ndarray, limite: float | np.ndarray) -> bool | np.n
 
 
 def al_menos(valor: float | np.ndarray, limite: float | np.ndarray) -> bool | np.ndarray:
-    """valor >= limite, con el mismo cuidado que supera()."""
-    return np.logical_not(supera(limite, valor))
+    """valor >= limite, con el mismo cuidado que supera(). Una cifra indefinida no alcanza ningún límite."""
+    return valor >= limite - MARGEN * np.abs(limite)
 
 
 @dataclass(frozen=True)

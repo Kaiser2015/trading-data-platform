@@ -1,5 +1,5 @@
 {
- "version": "5ee46dd661bc",
+ "version": "cb57279a44ca",
  "resumen": {
   "mercados": 200,
   "aprueban_las_ocho": 0,
@@ -37,7 +37,7 @@
    "sharpe_btc_eth": 0.1117,
    "operaciones": 1362,
    "monedas_perdidas": 0,
-   "segundos": 32.3
+   "segundos": 121.8
   },
   {
    "semilla": 1001,
@@ -55,7 +55,7 @@
    "sharpe_btc_eth": -0.1972,
    "operaciones": 1264,
    "monedas_perdidas": 3,
-   "segundos": 31.8
+   "segundos": 111.7
   },
   {
    "semilla": 1002,
@@ -73,7 +73,7 @@
    "sharpe_btc_eth": -0.7982,
    "operaciones": 1372,
    "monedas_perdidas": 4,
-   "segundos": 31.1
+   "segundos": 139.2
   },
   {
    "semilla": 1003,
@@ -93,7 +93,7 @@
    "sharpe_btc_eth": 0.1185,
    "operaciones": 1291,
    "monedas_perdidas": 4,
-   "segundos": 30.3
+   "segundos": 133.9
   },
   {
    "semilla": 1004,
@@ -112,7 +112,7 @@
    "sharpe_btc_eth": 0.8056,
    "operaciones": 1260,
    "monedas_perdidas": 0,
-   "segundos": 32.3
+   "segundos": 184.8
   },
   {
    "semilla": 1005,
@@ -128,7 +128,7 @@
    "sharpe_btc_eth": -0.3921,
    "operaciones": 1137,
    "monedas_perdidas": 0,
-   "segundos": 30.7
+   "segundos": 182.9
   },
   {
    "semilla": 1006,
@@ -148,7 +148,7 @@
    "sharpe_btc_eth": 0.1363,
    "operaciones": 1276,
    "monedas_perdidas": 1,
-   "segundos": 32.7
+   "segundos": 99.0
   },
   {
    "semilla": 1007,
@@ -166,7 +166,7 @@
    "sharpe_btc_eth": 0.0142,
    "operaciones": 1213,
    "monedas_perdidas": 1,
-   "segundos": 32.4
+   "segundos": 96.3
   },
   {
    "semilla": 1008,
@@ -187,7 +187,7 @@
    "sharpe_btc_eth": -0.0631,
    "operaciones": 1215,
    "monedas_perdidas": 0,
-   "segundos": 34.2
+   "segundos": 156.9
   },
   {
    "semilla": 1009,
@@ -203,7 +203,7 @@
    "sharpe_btc_eth": -0.3331,
    "operaciones": 1217,
    "monedas_perdidas": 1,
-   "segundos": 36.7
+   "segundos": 153.2
   },
   {
    "semilla": 1010,
@@ -226,7 +226,7 @@
    "sharpe_btc_eth": 0.7766,
    "operaciones": 1295,
    "monedas_perdidas": 2,
-   "segundos": 36.4
+   "segundos": 135.9
   },
   {
    "semilla": 1011,
@@ -244,7 +244,7 @@
    "sharpe_btc_eth": 0.0378,
    "operaciones": 1328,
    "monedas_perdidas": 2,
-   "segundos": 36.4
+   "segundos": 134.8
   },
   {
    "semilla": 1012,
@@ -266,7 +266,7 @@
    "sharpe_btc_eth": 0.6638,
    "operaciones": 1286,
    "monedas_perdidas": 3,
-   "segundos": 30.5
+   "segundos": 74.1
   },
   {
    "semilla": 1013,
@@ -284,7 +284,7 @@
    "sharpe_btc_eth": 0.0275,
    "operaciones": 1366,
    "monedas_perdidas": 3,
-   "segundos": 31.2
+   "segundos": 76.8
   },
   {
    "semilla": 1014,
@@ -304,7 +304,7 @@
    "sharpe_btc_eth": 0.0703,
    "operaciones": 1359,
    "monedas_perdidas": 4,
-   "segundos": 32.3
+   "segundos": 130.2
   },
   {
    "semilla": 1015,
@@ -322,7 +322,7 @@
    "sharpe_btc_eth": -0.0894,
    "operaciones": 1410,
    "monedas_perdidas": 2,
-   "segundos": 44.0
+   "segundos": 160.6
   },
   {
    "semilla": 1016,
@@ -342,7 +342,7 @@
    "sharpe_btc_eth": 0.4069,
    "operaciones": 1297,
    "monedas_perdidas": 0,
-   "segundos": 32.0
+   "segundos": 181.1
   },
   {
    "semilla": 1017,
@@ -360,7 +360,7 @@
    "sharpe_btc_eth": -0.7939,
    "operaciones": 1303,
    "monedas_perdidas": 5,
-   "segundos": 33.5
+   "segundos": 157.7
   },
   {
    "semilla": 1018,
@@ -376,7 +376,7 @@
    "sharpe_btc_eth": -0.2413,
    "operaciones": 1319,
    "monedas_perdidas": 2,
-   "segundos": 38.9
+   "segundos": 95.1
   },
   {
    "semilla": 1019,
@@ -394,7 +394,7 @@
    "sharpe_btc_eth": -0.2902,
    "operaciones": 1156,
    "monedas_perdidas": 1,
-   "segundos": 34.8
+   "segundos": 91.2
   },
   {
    "semilla": 1020,
@@ -412,7 +412,7 @@
    "sharpe_btc_eth": 0.212,
    "operaciones": 1400,
    "monedas_perdidas": 2,
-   "segundos": 36.9
+   "segundos": 87.1
   },
   {
    "semilla": 1021,
@@ -431,7 +431,7 @@
    "sharpe_btc_eth": -0.2269,
    "operaciones": 1252,
    "monedas_perdidas": 3,
-   "segundos": 42.4
+   "segundos": 91.9
   },
   {
    "semilla": 1022,
@@ -449,7 +449,7 @@
    "sharpe_btc_eth": -0.3895,
    "operaciones": 1298,
    "monedas_perdidas": 3,
-   "segundos": 44.8
+   "segundos": 119.1
   },
   {
    "semilla": 1023,
@@ -465,7 +465,7 @@
    "sharpe_btc_eth": -0.7114,
    "operaciones": 1183,
    "monedas_perdidas": 2,
-   "segundos": 47.2
+   "segundos": 107.1
   },
   {
    "semilla": 1024,
@@ -481,7 +481,7 @@
    "sharpe_btc_eth": -0.7622,
    "operaciones": 1121,
    "monedas_perdidas": 1,
-   "segundos": 46.1
+   "segundos": 60.6
   },
   {
    "semilla": 1025,
@@ -497,7 +497,7 @@
    "sharpe_btc_eth": 0.3494,
    "operaciones": 1180,
    "monedas_perdidas": 1,
-   "segundos": 42.1
+   "segundos": 60.5
   },
   {
    "semilla": 1026,
@@ -513,7 +513,7 @@
    "sharpe_btc_eth": -0.7513,
    "operaciones": 1156,
    "monedas_perdidas": 0,
-   "segundos": 36.1
+   "segundos": 26.9
   },
   {
    "semilla": 1027,
@@ -533,7 +533,7 @@
    "sharpe_btc_eth": 0.4921,
    "operaciones": 1375,
    "monedas_perdidas": 4,
-   "segundos": 37.5
+   "segundos": 28.3
   },
   {
    "semilla": 1028,
@@ -551,7 +551,7 @@
    "sharpe_btc_eth": -0.1463,
    "operaciones": 1211,
    "monedas_perdidas": 2,
-   "segundos": 31.2
+   "segundos": 27.3
   },
   {
    "semilla": 1029,
@@ -569,7 +569,7 @@
    "sharpe_btc_eth": 0.44,
    "operaciones": 1328,
    "monedas_perdidas": 2,
-   "segundos": 33.1
+   "segundos": 28.4
   },
   {
    "semilla": 1030,
@@ -587,7 +587,7 @@
    "sharpe_btc_eth": -0.1235,
    "operaciones": 1341,
    "monedas_perdidas": 2,
-   "segundos": 31.5
+   "segundos": 27.7
   },
   {
    "semilla": 1031,
@@ -605,7 +605,7 @@
    "sharpe_btc_eth": 0.1662,
    "operaciones": 1300,
    "monedas_perdidas": 3,
-   "segundos": 49.5
+   "segundos": 27.9
   },
   {
    "semilla": 1032,
@@ -621,7 +621,7 @@
    "sharpe_btc_eth": -0.7304,
    "operaciones": 1203,
    "monedas_perdidas": 2,
-   "segundos": 49.8
+   "segundos": 29.6
   },
   {
    "semilla": 1033,
@@ -641,7 +641,7 @@
    "sharpe_btc_eth": -0.1352,
    "operaciones": 1336,
    "monedas_perdidas": 3,
-   "segundos": 31.1
+   "segundos": 30.1
   },
   {
    "semilla": 1034,
@@ -659,7 +659,7 @@
    "sharpe_btc_eth": -0.2795,
    "operaciones": 1246,
    "monedas_perdidas": 2,
-   "segundos": 30.3
+   "segundos": 27.5
   },
   {
    "semilla": 1035,
@@ -675,7 +675,7 @@
    "sharpe_btc_eth": 0.1253,
    "operaciones": 1335,
    "monedas_perdidas": 3,
-   "segundos": 32.7
+   "segundos": 27.5
   },
   {
    "semilla": 1036,
@@ -693,7 +693,7 @@
    "sharpe_btc_eth": -0.6044,
    "operaciones": 1290,
    "monedas_perdidas": 3,
-   "segundos": 30.1
+   "segundos": 27.2
   },
   {
    "semilla": 1037,
@@ -711,7 +711,7 @@
    "sharpe_btc_eth": -0.3841,
    "operaciones": 1274,
    "monedas_perdidas": 4,
-   "segundos": 29.5
+   "segundos": 26.9
   },
   {
    "semilla": 1038,
@@ -729,7 +729,7 @@
    "sharpe_btc_eth": -1.0535,
    "operaciones": 1174,
    "monedas_perdidas": 1,
-   "segundos": 29.7
+   "segundos": 26.7
   },
   {
    "semilla": 1039,
@@ -745,7 +745,7 @@
    "sharpe_btc_eth": -0.2716,
    "operaciones": 1320,
    "monedas_perdidas": 0,
-   "segundos": 29.5
+   "segundos": 27.3
   },
   {
    "semilla": 1040,
@@ -763,7 +763,7 @@
    "sharpe_btc_eth": -0.3436,
    "operaciones": 1302,
    "monedas_perdidas": 1,
-   "segundos": 31.3
+   "segundos": 27.8
   },
   {
    "semilla": 1041,
@@ -784,7 +784,7 @@
    "sharpe_btc_eth": -0.3358,
    "operaciones": 1186,
    "monedas_perdidas": 1,
-   "segundos": 27.8
+   "segundos": 27.4
   },
   {
    "semilla": 1042,
@@ -802,7 +802,7 @@
    "sharpe_btc_eth": 0.1795,
    "operaciones": 1377,
    "monedas_perdidas": 4,
-   "segundos": 32.8
+   "segundos": 27.9
   },
   {
    "semilla": 1043,
@@ -820,7 +820,7 @@
    "sharpe_btc_eth": -0.2974,
    "operaciones": 1224,
    "monedas_perdidas": 2,
-   "segundos": 28.6
+   "segundos": 27.0
   },
   {
    "semilla": 1044,
@@ -838,7 +838,7 @@
    "sharpe_btc_eth": -0.0543,
    "operaciones": 1328,
    "monedas_perdidas": 2,
-   "segundos": 27.7
+   "segundos": 27.3
   },
   {
    "semilla": 1045,
@@ -854,7 +854,7 @@
    "sharpe_btc_eth": -0.4689,
    "operaciones": 1198,
    "monedas_perdidas": 1,
-   "segundos": 27.3
+   "segundos": 26.5
   },
   {
    "semilla": 1046,
@@ -876,7 +876,7 @@
    "sharpe_btc_eth": 0.5984,
    "operaciones": 1242,
    "monedas_perdidas": 2,
-   "segundos": 31.4
+   "segundos": 26.7
   },
   {
    "semilla": 1047,
@@ -897,7 +897,7 @@
    "sharpe_btc_eth": 0.5568,
    "operaciones": 1140,
    "monedas_perdidas": 0,
-   "segundos": 27.8
+   "segundos": 26.0
   },
   {
    "semilla": 1048,
@@ -915,7 +915,7 @@
    "sharpe_btc_eth": 0.4089,
    "operaciones": 1280,
    "monedas_perdidas": 1,
-   "segundos": 29.6
+   "segundos": 27.3
   },
   {
    "semilla": 1049,
@@ -931,7 +931,7 @@
    "sharpe_btc_eth": -0.1901,
    "operaciones": 1335,
    "monedas_perdidas": 2,
-   "segundos": 29.1
+   "segundos": 27.9
   },
   {
    "semilla": 1050,
@@ -951,7 +951,7 @@
    "sharpe_btc_eth": 0.5184,
    "operaciones": 1332,
    "monedas_perdidas": 5,
-   "segundos": 34.1
+   "segundos": 27.4
   },
   {
    "semilla": 1051,
@@ -967,7 +967,7 @@
    "sharpe_btc_eth": -0.3231,
    "operaciones": 1279,
    "monedas_perdidas": 4,
-   "segundos": 30.1
+   "segundos": 26.9
   },
   {
    "semilla": 1052,
@@ -985,7 +985,7 @@
    "sharpe_btc_eth": -0.2544,
    "operaciones": 1258,
    "monedas_perdidas": 2,
-   "segundos": 30.6
+   "segundos": 25.6
   },
   {
    "semilla": 1053,
@@ -1001,7 +1001,7 @@
    "sharpe_btc_eth": -0.1446,
    "operaciones": 1294,
    "monedas_perdidas": 2,
-   "segundos": 28.6
+   "segundos": 26.1
   },
   {
    "semilla": 1054,
@@ -1021,7 +1021,7 @@
    "sharpe_btc_eth": 0.5156,
    "operaciones": 1337,
    "monedas_perdidas": 2,
-   "segundos": 35.0
+   "segundos": 28.7
   },
   {
    "semilla": 1055,
@@ -1039,7 +1039,7 @@
    "sharpe_btc_eth": -0.2232,
    "operaciones": 1287,
    "monedas_perdidas": 2,
-   "segundos": 34.0
+   "segundos": 27.3
   },
   {
    "semilla": 1056,
@@ -1055,7 +1055,7 @@
    "sharpe_btc_eth": -0.775,
    "operaciones": 1091,
    "monedas_perdidas": 0,
-   "segundos": 34.7
+   "segundos": 26.2
   },
   {
    "semilla": 1057,
@@ -1076,7 +1076,7 @@
    "sharpe_btc_eth": 0.3147,
    "operaciones": 1331,
    "monedas_perdidas": 1,
-   "segundos": 38.6
+   "segundos": 27.6
   },
   {
    "semilla": 1058,
@@ -1096,7 +1096,7 @@
    "sharpe_btc_eth": -0.0873,
    "operaciones": 1291,
    "monedas_perdidas": 4,
-   "segundos": 28.9
+   "segundos": 27.4
   },
   {
    "semilla": 1059,
@@ -1112,7 +1112,7 @@
    "sharpe_btc_eth": -0.5839,
    "operaciones": 1196,
    "monedas_perdidas": 1,
-   "segundos": 29.3
+   "segundos": 26.2
   },
   {
    "semilla": 1060,
@@ -1128,7 +1128,7 @@
    "sharpe_btc_eth": -0.1819,
    "operaciones": 1287,
    "monedas_perdidas": 4,
-   "segundos": 30.1
+   "segundos": 27.6
   },
   {
    "semilla": 1061,
@@ -1148,7 +1148,7 @@
    "sharpe_btc_eth": -0.0619,
    "operaciones": 1265,
    "monedas_perdidas": 1,
-   "segundos": 29.6
+   "segundos": 28.3
   },
   {
    "semilla": 1062,
@@ -1186,7 +1186,7 @@
    "sharpe_btc_eth": 0.1003,
    "operaciones": 1321,
    "monedas_perdidas": 4,
-   "segundos": 30.6
+   "segundos": 28.6
   },
   {
    "semilla": 1064,
@@ -1206,7 +1206,7 @@
    "sharpe_btc_eth": 0.4172,
    "operaciones": 1394,
    "monedas_perdidas": 2,
-   "segundos": 30.9
+   "segundos": 29.4
   },
   {
    "semilla": 1065,
@@ -1224,7 +1224,7 @@
    "sharpe_btc_eth": -0.3058,
    "operaciones": 1276,
    "monedas_perdidas": 5,
-   "segundos": 29.5
+   "segundos": 28.7
   },
   {
    "semilla": 1066,
@@ -1242,7 +1242,7 @@
    "sharpe_btc_eth": 0.0799,
    "operaciones": 1302,
    "monedas_perdidas": 2,
-   "segundos": 36.2
+   "segundos": 27.7
   },
   {
    "semilla": 1067,
@@ -1262,7 +1262,7 @@
    "sharpe_btc_eth": -0.1063,
    "operaciones": 1233,
    "monedas_perdidas": 0,
-   "segundos": 33.3
+   "segundos": 26.9
   },
   {
    "semilla": 1068,
@@ -1278,7 +1278,7 @@
    "sharpe_btc_eth": 0.0593,
    "operaciones": 1290,
    "monedas_perdidas": 3,
-   "segundos": 30.2
+   "segundos": 26.7
   },
   {
    "semilla": 1069,
@@ -1294,7 +1294,7 @@
    "sharpe_btc_eth": -0.3287,
    "operaciones": 1208,
    "monedas_perdidas": 1,
-   "segundos": 32.4
+   "segundos": 26.7
   },
   {
    "semilla": 1070,
@@ -1310,7 +1310,7 @@
    "sharpe_btc_eth": -0.4256,
    "operaciones": 1212,
    "monedas_perdidas": 3,
-   "segundos": 36.8
+   "segundos": 26.0
   },
   {
    "semilla": 1071,
@@ -1331,7 +1331,7 @@
    "sharpe_btc_eth": -0.0292,
    "operaciones": 1342,
    "monedas_perdidas": 3,
-   "segundos": 36.1
+   "segundos": 27.6
   },
   {
    "semilla": 1072,
@@ -1349,7 +1349,7 @@
    "sharpe_btc_eth": -0.6226,
    "operaciones": 1210,
    "monedas_perdidas": 4,
-   "segundos": 63.1
+   "segundos": 26.6
   },
   {
    "semilla": 1073,
@@ -1367,7 +1367,7 @@
    "sharpe_btc_eth": -0.714,
    "operaciones": 1260,
    "monedas_perdidas": 3,
-   "segundos": 72.5
+   "segundos": 27.2
   },
   {
    "semilla": 1074,
@@ -1385,7 +1385,7 @@
    "sharpe_btc_eth": -0.1039,
    "operaciones": 1281,
    "monedas_perdidas": 3,
-   "segundos": 72.1
+   "segundos": 26.8
   },
   {
    "semilla": 1075,
@@ -1404,7 +1404,7 @@
    "sharpe_btc_eth": -0.0795,
    "operaciones": 1317,
    "monedas_perdidas": 2,
-   "segundos": 68.5
+   "segundos": 27.6
   },
   {
    "semilla": 1076,
@@ -1424,7 +1424,7 @@
    "sharpe_btc_eth": 0.0254,
    "operaciones": 1226,
    "monedas_perdidas": 0,
-   "segundos": 63.3
+   "segundos": 26.6
   },
   {
    "semilla": 1077,
@@ -1444,7 +1444,7 @@
    "sharpe_btc_eth": 0.1727,
    "operaciones": 1249,
    "monedas_perdidas": 1,
-   "segundos": 68.3
+   "segundos": 27.2
   },
   {
    "semilla": 1078,
@@ -1460,7 +1460,7 @@
    "sharpe_btc_eth": 0.2408,
    "operaciones": 1309,
    "monedas_perdidas": 1,
-   "segundos": 47.6
+   "segundos": 27.1
   },
   {
    "semilla": 1079,
@@ -1481,7 +1481,7 @@
    "sharpe_btc_eth": 0.1588,
    "operaciones": 1116,
    "monedas_perdidas": 6,
-   "segundos": 38.8
+   "segundos": 26.9
   },
   {
    "semilla": 1080,
@@ -1497,7 +1497,7 @@
    "sharpe_btc_eth": -0.0827,
    "operaciones": 1051,
    "monedas_perdidas": 3,
-   "segundos": 34.2
+   "segundos": 25.3
   },
   {
    "semilla": 1081,
@@ -1515,7 +1515,7 @@
    "sharpe_btc_eth": -0.2071,
    "operaciones": 1194,
    "monedas_perdidas": 2,
-   "segundos": 37.2
+   "segundos": 26.4
   },
   {
    "semilla": 1082,
@@ -1531,7 +1531,7 @@
    "sharpe_btc_eth": -0.6838,
    "operaciones": 1291,
    "monedas_perdidas": 0,
-   "segundos": 40.6
+   "segundos": 25.3
   },
   {
    "semilla": 1083,
@@ -1549,7 +1549,7 @@
    "sharpe_btc_eth": 0.4767,
    "operaciones": 1394,
    "monedas_perdidas": 4,
-   "segundos": 38.1
+   "segundos": 26.8
   },
   {
    "semilla": 1084,
@@ -1567,7 +1567,7 @@
    "sharpe_btc_eth": -0.4789,
    "operaciones": 1184,
    "monedas_perdidas": 1,
-   "segundos": 36.9
+   "segundos": 25.5
   },
   {
    "semilla": 1085,
@@ -1583,7 +1583,7 @@
    "sharpe_btc_eth": -0.1027,
    "operaciones": 1311,
    "monedas_perdidas": 1,
-   "segundos": 33.9
+   "segundos": 26.2
   },
   {
    "semilla": 1086,
@@ -1601,7 +1601,7 @@
    "sharpe_btc_eth": -0.1003,
    "operaciones": 1221,
    "monedas_perdidas": 1,
-   "segundos": 31.7
+   "segundos": 26.1
   },
   {
    "semilla": 1087,
@@ -1621,7 +1621,7 @@
    "sharpe_btc_eth": 0.3764,
    "operaciones": 1226,
    "monedas_perdidas": 3,
-   "segundos": 29.9
+   "segundos": 26.4
   },
   {
    "semilla": 1088,
@@ -1637,7 +1637,7 @@
    "sharpe_btc_eth": 0.0922,
    "operaciones": 1348,
    "monedas_perdidas": 4,
-   "segundos": 31.2
+   "segundos": 27.0
   },
   {
    "semilla": 1089,
@@ -1655,7 +1655,7 @@
    "sharpe_btc_eth": -0.6779,
    "operaciones": 1087,
    "monedas_perdidas": 4,
-   "segundos": 34.7
+   "segundos": 25.5
   },
   {
    "semilla": 1090,
@@ -1671,7 +1671,7 @@
    "sharpe_btc_eth": -0.322,
    "operaciones": 1216,
    "monedas_perdidas": 1,
-   "segundos": 35.9
+   "segundos": 26.4
   },
   {
    "semilla": 1091,
@@ -1687,7 +1687,7 @@
    "sharpe_btc_eth": 0.2285,
    "operaciones": 1330,
    "monedas_perdidas": 1,
-   "segundos": 37.2
+   "segundos": 27.3
   },
   {
    "semilla": 1092,
@@ -1705,7 +1705,7 @@
    "sharpe_btc_eth": -0.0145,
    "operaciones": 1269,
    "monedas_perdidas": 2,
-   "segundos": 38.9
+   "segundos": 27.0
   },
   {
    "semilla": 1093,
@@ -1726,7 +1726,7 @@
    "sharpe_btc_eth": 0.2469,
    "operaciones": 1216,
    "monedas_perdidas": 3,
-   "segundos": 34.9
+   "segundos": 26.5
   },
   {
    "semilla": 1094,
@@ -1744,7 +1744,7 @@
    "sharpe_btc_eth": -0.4603,
    "operaciones": 1282,
    "monedas_perdidas": 3,
-   "segundos": 42.7
+   "segundos": 26.8
   },
   {
    "semilla": 1095,
@@ -1764,7 +1764,7 @@
    "sharpe_btc_eth": 0.1352,
    "operaciones": 1292,
    "monedas_perdidas": 3,
-   "segundos": 37.6
+   "segundos": 26.9
   },
   {
    "semilla": 1096,
@@ -1784,7 +1784,7 @@
    "sharpe_btc_eth": -0.0645,
    "operaciones": 1319,
    "monedas_perdidas": 4,
-   "segundos": 38.0
+   "segundos": 26.8
   },
   {
    "semilla": 1097,
@@ -1802,7 +1802,7 @@
    "sharpe_btc_eth": -0.4102,
    "operaciones": 1207,
    "monedas_perdidas": 1,
-   "segundos": 37.2
+   "segundos": 25.8
   },
   {
    "semilla": 1098,
@@ -1822,7 +1822,7 @@
    "sharpe_btc_eth": 0.3631,
    "operaciones": 1338,
    "monedas_perdidas": 1,
-   "segundos": 38.5
+   "segundos": 28.7
   },
   {
    "semilla": 1099,
@@ -1840,7 +1840,7 @@
    "sharpe_btc_eth": -0.3441,
    "operaciones": 1273,
    "monedas_perdidas": 4,
-   "segundos": 35.5
+   "segundos": 28.1
   },
   {
    "semilla": 1100,
@@ -1858,7 +1858,7 @@
    "sharpe_btc_eth": -0.103,
    "operaciones": 1307,
    "monedas_perdidas": 0,
-   "segundos": 31.5
+   "segundos": 27.5
   },
   {
    "semilla": 1101,
@@ -1876,7 +1876,7 @@
    "sharpe_btc_eth": -0.5565,
    "operaciones": 1353,
    "monedas_perdidas": 2,
-   "segundos": 35.1
+   "segundos": 28.3
   },
   {
    "semilla": 1102,
@@ -1894,7 +1894,7 @@
    "sharpe_btc_eth": 0.2,
    "operaciones": 1280,
    "monedas_perdidas": 2,
-   "segundos": 29.9
+   "segundos": 27.9
   },
   {
    "semilla": 1103,
@@ -1910,7 +1910,7 @@
    "sharpe_btc_eth": -0.4535,
    "operaciones": 1207,
    "monedas_perdidas": 4,
-   "segundos": 28.5
+   "segundos": 27.9
   },
   {
    "semilla": 1104,
@@ -1926,7 +1926,7 @@
    "sharpe_btc_eth": 0.1614,
    "operaciones": 1262,
    "monedas_perdidas": 4,
-   "segundos": 33.9
+   "segundos": 28.2
   },
   {
    "semilla": 1105,
@@ -1944,7 +1944,7 @@
    "sharpe_btc_eth": -0.2292,
    "operaciones": 1183,
    "monedas_perdidas": 1,
-   "segundos": 32.5
+   "segundos": 27.6
   },
   {
    "semilla": 1106,
@@ -1962,7 +1962,7 @@
    "sharpe_btc_eth": -0.3666,
    "operaciones": 1291,
    "monedas_perdidas": 2,
-   "segundos": 37.7
+   "segundos": 31.3
   },
   {
    "semilla": 1107,
@@ -1982,7 +1982,7 @@
    "sharpe_btc_eth": -0.2809,
    "operaciones": 1321,
    "monedas_perdidas": 1,
-   "segundos": 40.3
+   "segundos": 28.7
   },
   {
    "semilla": 1108,
@@ -2002,7 +2002,7 @@
    "sharpe_btc_eth": -0.0704,
    "operaciones": 1481,
    "monedas_perdidas": 4,
-   "segundos": 39.1
+   "segundos": 29.0
   },
   {
    "semilla": 1109,
@@ -2018,7 +2018,7 @@
    "sharpe_btc_eth": 0.2559,
    "operaciones": 1303,
    "monedas_perdidas": 3,
-   "segundos": 34.1
+   "segundos": 29.2
   },
   {
    "semilla": 1110,
@@ -2034,7 +2034,7 @@
    "sharpe_btc_eth": 0.0201,
    "operaciones": 1353,
    "monedas_perdidas": 3,
-   "segundos": 49.1
+   "segundos": 30.5
   },
   {
    "semilla": 1111,
@@ -2053,7 +2053,7 @@
    "sharpe_btc_eth": 0.4729,
    "operaciones": 1223,
    "monedas_perdidas": 2,
-   "segundos": 39.8
+   "segundos": 30.0
   },
   {
    "semilla": 1112,
@@ -2074,7 +2074,7 @@
    "sharpe_btc_eth": 0.2523,
    "operaciones": 1202,
    "monedas_perdidas": 1,
-   "segundos": 41.9
+   "segundos": 30.4
   },
   {
    "semilla": 1113,
@@ -2092,7 +2092,7 @@
    "sharpe_btc_eth": -0.0278,
    "operaciones": 1392,
    "monedas_perdidas": 4,
-   "segundos": 39.2
+   "segundos": 30.0
   },
   {
    "semilla": 1114,
@@ -2112,7 +2112,7 @@
    "sharpe_btc_eth": 0.1189,
    "operaciones": 1330,
    "monedas_perdidas": 2,
-   "segundos": 37.1
+   "segundos": 27.8
   },
   {
    "semilla": 1115,
@@ -2131,7 +2131,7 @@
    "sharpe_btc_eth": -0.1217,
    "operaciones": 1286,
    "monedas_perdidas": 3,
-   "segundos": 37.8
+   "segundos": 27.9
   },
   {
    "semilla": 1116,
@@ -2149,7 +2149,7 @@
    "sharpe_btc_eth": -0.2454,
    "operaciones": 1274,
    "monedas_perdidas": 2,
-   "segundos": 40.0
+   "segundos": 27.3
   },
   {
    "semilla": 1117,
@@ -2170,7 +2170,7 @@
    "sharpe_btc_eth": 0.2409,
    "operaciones": 1285,
    "monedas_perdidas": 3,
-   "segundos": 41.2
+   "segundos": 29.3
   },
   {
    "semilla": 1118,
@@ -2188,7 +2188,7 @@
    "sharpe_btc_eth": -0.4956,
    "operaciones": 1258,
    "monedas_perdidas": 3,
-   "segundos": 35.0
+   "segundos": 26.5
   },
   {
    "semilla": 1119,
@@ -2209,7 +2209,7 @@
    "sharpe_btc_eth": 0.2563,
    "operaciones": 1162,
    "monedas_perdidas": 1,
-   "segundos": 38.7
+   "segundos": 26.5
   },
   {
    "semilla": 1120,
@@ -2229,7 +2229,7 @@
    "sharpe_btc_eth": 0.3312,
    "operaciones": 1249,
    "monedas_perdidas": 3,
-   "segundos": 39.8
+   "segundos": 36.4
   },
   {
    "semilla": 1121,
@@ -2245,7 +2245,7 @@
    "sharpe_btc_eth": 0.0399,
    "operaciones": 1221,
    "monedas_perdidas": 3,
-   "segundos": 37.3
+   "segundos": 28.6
   },
   {
    "semilla": 1122,
@@ -2265,7 +2265,7 @@
    "sharpe_btc_eth": -0.1554,
    "operaciones": 1326,
    "monedas_perdidas": 1,
-   "segundos": 38.0
+   "segundos": 30.4
   },
   {
    "semilla": 1123,
@@ -2283,7 +2283,7 @@
    "sharpe_btc_eth": -0.7424,
    "operaciones": 1171,
    "monedas_perdidas": 2,
-   "segundos": 36.2
+   "segundos": 31.1
   },
   {
    "semilla": 1124,
@@ -2299,7 +2299,7 @@
    "sharpe_btc_eth": -0.5042,
    "operaciones": 1275,
    "monedas_perdidas": 3,
-   "segundos": 32.8
+   "segundos": 27.4
   },
   {
    "semilla": 1125,
@@ -2317,7 +2317,7 @@
    "sharpe_btc_eth": 0.0898,
    "operaciones": 1302,
    "monedas_perdidas": 6,
-   "segundos": 35.9
+   "segundos": 28.5
   },
   {
    "semilla": 1126,
@@ -2336,7 +2336,7 @@
    "sharpe_btc_eth": -0.95,
    "operaciones": 1160,
    "monedas_perdidas": 1,
-   "segundos": 32.8
+   "segundos": 29.4
   },
   {
    "semilla": 1127,
@@ -2354,7 +2354,7 @@
    "sharpe_btc_eth": 0.3336,
    "operaciones": 1253,
    "monedas_perdidas": 3,
-   "segundos": 31.1
+   "segundos": 28.5
   },
   {
    "semilla": 1128,
@@ -2372,7 +2372,7 @@
    "sharpe_btc_eth": 0.0223,
    "operaciones": 1187,
    "monedas_perdidas": 1,
-   "segundos": 32.8
+   "segundos": 27.8
   },
   {
    "semilla": 1129,
@@ -2390,7 +2390,7 @@
    "sharpe_btc_eth": -0.0657,
    "operaciones": 1375,
    "monedas_perdidas": 1,
-   "segundos": 29.2
+   "segundos": 29.8
   },
   {
    "semilla": 1130,
@@ -2412,7 +2412,7 @@
    "sharpe_btc_eth": -0.0584,
    "operaciones": 1279,
    "monedas_perdidas": 3,
-   "segundos": 29.4
+   "segundos": 27.4
   },
   {
    "semilla": 1131,
@@ -2430,7 +2430,7 @@
    "sharpe_btc_eth": 0.1632,
    "operaciones": 1298,
    "monedas_perdidas": 2,
-   "segundos": 32.4
+   "segundos": 27.9
   },
   {
    "semilla": 1132,
@@ -2446,7 +2446,7 @@
    "sharpe_btc_eth": -0.7918,
    "operaciones": 1134,
    "monedas_perdidas": 1,
-   "segundos": 31.1
+   "segundos": 26.4
   },
   {
    "semilla": 1133,
@@ -2464,7 +2464,7 @@
    "sharpe_btc_eth": -0.3575,
    "operaciones": 1385,
    "monedas_perdidas": 1,
-   "segundos": 32.1
+   "segundos": 28.3
   },
   {
    "semilla": 1134,
@@ -2483,7 +2483,7 @@
    "sharpe_btc_eth": 0.3659,
    "operaciones": 1328,
    "monedas_perdidas": 0,
-   "segundos": 33.4
+   "segundos": 28.3
   },
   {
    "semilla": 1135,
@@ -2499,7 +2499,7 @@
    "sharpe_btc_eth": 0.426,
    "operaciones": 1151,
    "monedas_perdidas": 2,
-   "segundos": 34.2
+   "segundos": 27.1
   },
   {
    "semilla": 1136,
@@ -2517,7 +2517,7 @@
    "sharpe_btc_eth": -0.3366,
    "operaciones": 1109,
    "monedas_perdidas": 3,
-   "segundos": 31.0
+   "segundos": 25.9
   },
   {
    "semilla": 1137,
@@ -2533,7 +2533,7 @@
    "sharpe_btc_eth": -0.7165,
    "operaciones": 1095,
    "monedas_perdidas": 2,
-   "segundos": 34.6
+   "segundos": 25.9
   },
   {
    "semilla": 1138,
@@ -2555,7 +2555,7 @@
    "sharpe_btc_eth": 0.2766,
    "operaciones": 1327,
    "monedas_perdidas": 0,
-   "segundos": 35.1
+   "segundos": 29.5
   },
   {
    "semilla": 1139,
@@ -2577,7 +2577,7 @@
    "sharpe_btc_eth": 0.2366,
    "operaciones": 1290,
    "monedas_perdidas": 1,
-   "segundos": 36.0
+   "segundos": 28.4
   },
   {
    "semilla": 1140,
@@ -2595,7 +2595,7 @@
    "sharpe_btc_eth": 0.0206,
    "operaciones": 1293,
    "monedas_perdidas": 1,
-   "segundos": 35.7
+   "segundos": 29.3
   },
   {
    "semilla": 1141,
@@ -2613,7 +2613,7 @@
    "sharpe_btc_eth": -0.1147,
    "operaciones": 1305,
    "monedas_perdidas": 2,
-   "segundos": 42.2
+   "segundos": 28.5
   },
   {
    "semilla": 1142,
@@ -2633,7 +2633,7 @@
    "sharpe_btc_eth": -0.034,
    "operaciones": 1235,
    "monedas_perdidas": 3,
-   "segundos": 34.7
+   "segundos": 28.1
   },
   {
    "semilla": 1143,
@@ -2649,7 +2649,7 @@
    "sharpe_btc_eth": -0.4715,
    "operaciones": 1178,
    "monedas_perdidas": 0,
-   "segundos": 33.4
+   "segundos": 28.0
   },
   {
    "semilla": 1144,
@@ -2665,7 +2665,7 @@
    "sharpe_btc_eth": -0.095,
    "operaciones": 1291,
    "monedas_perdidas": 0,
-   "segundos": 35.8
+   "segundos": 28.3
   },
   {
    "semilla": 1145,
@@ -2683,7 +2683,7 @@
    "sharpe_btc_eth": -0.0001,
    "operaciones": 1302,
    "monedas_perdidas": 0,
-   "segundos": 39.7
+   "segundos": 27.5
   },
   {
    "semilla": 1146,
@@ -2701,7 +2701,7 @@
    "sharpe_btc_eth": -0.2424,
    "operaciones": 1368,
    "monedas_perdidas": 2,
-   "segundos": 37.6
+   "segundos": 28.0
   },
   {
    "semilla": 1147,
@@ -2717,7 +2717,7 @@
    "sharpe_btc_eth": -0.783,
    "operaciones": 1332,
    "monedas_perdidas": 5,
-   "segundos": 33.7
+   "segundos": 27.3
   },
   {
    "semilla": 1148,
@@ -2735,7 +2735,7 @@
    "sharpe_btc_eth": 0.3153,
    "operaciones": 1239,
    "monedas_perdidas": 1,
-   "segundos": 38.1
+   "segundos": 27.4
   },
   {
    "semilla": 1149,
@@ -2753,7 +2753,7 @@
    "sharpe_btc_eth": -0.1699,
    "operaciones": 1378,
    "monedas_perdidas": 6,
-   "segundos": 42.9
+   "segundos": 28.5
   },
   {
    "semilla": 1150,
@@ -2769,7 +2769,7 @@
    "sharpe_btc_eth": -0.4934,
    "operaciones": 1098,
    "monedas_perdidas": 3,
-   "segundos": 33.8
+   "segundos": 29.4
   },
   {
    "semilla": 1151,
@@ -2785,7 +2785,7 @@
    "sharpe_btc_eth": -0.4705,
    "operaciones": 932,
    "monedas_perdidas": 2,
-   "segundos": 32.1
+   "segundos": 27.1
   },
   {
    "semilla": 1152,
@@ -2803,7 +2803,7 @@
    "sharpe_btc_eth": -0.2289,
    "operaciones": 1415,
    "monedas_perdidas": 4,
-   "segundos": 34.4
+   "segundos": 32.2
   },
   {
    "semilla": 1153,
@@ -2824,7 +2824,7 @@
    "sharpe_btc_eth": 0.3305,
    "operaciones": 1241,
    "monedas_perdidas": 1,
-   "segundos": 39.1
+   "segundos": 30.5
   },
   {
    "semilla": 1154,
@@ -2842,7 +2842,7 @@
    "sharpe_btc_eth": -0.1772,
    "operaciones": 1352,
    "monedas_perdidas": 3,
-   "segundos": 36.9
+   "segundos": 29.2
   },
   {
    "semilla": 1155,
@@ -2860,7 +2860,7 @@
    "sharpe_btc_eth": -0.1822,
    "operaciones": 1349,
    "monedas_perdidas": 3,
-   "segundos": 40.5
+   "segundos": 29.4
   },
   {
    "semilla": 1156,
@@ -2878,7 +2878,7 @@
    "sharpe_btc_eth": -0.0954,
    "operaciones": 1283,
    "monedas_perdidas": 3,
-   "segundos": 30.1
+   "segundos": 28.9
   },
   {
    "semilla": 1157,
@@ -2894,7 +2894,7 @@
    "sharpe_btc_eth": -0.3743,
    "operaciones": 1345,
    "monedas_perdidas": 2,
-   "segundos": 28.5
+   "segundos": 28.3
   },
   {
    "semilla": 1158,
@@ -2912,7 +2912,7 @@
    "sharpe_btc_eth": 0.0095,
    "operaciones": 1299,
    "monedas_perdidas": 3,
-   "segundos": 28.6
+   "segundos": 28.2
   },
   {
    "semilla": 1159,
@@ -2930,7 +2930,7 @@
    "sharpe_btc_eth": -0.8344,
    "operaciones": 1407,
    "monedas_perdidas": 1,
-   "segundos": 27.0
+   "segundos": 28.5
   },
   {
    "semilla": 1160,
@@ -2949,7 +2949,7 @@
    "sharpe_btc_eth": 0.1743,
    "operaciones": 1345,
    "monedas_perdidas": 4,
-   "segundos": 27.3
+   "segundos": 28.7
   },
   {
    "semilla": 1161,
@@ -2967,7 +2967,7 @@
    "sharpe_btc_eth": 0.1488,
    "operaciones": 1303,
    "monedas_perdidas": 3,
-   "segundos": 28.0
+   "segundos": 28.6
   },
   {
    "semilla": 1162,
@@ -2985,7 +2985,7 @@
    "sharpe_btc_eth": -0.0328,
    "operaciones": 1284,
    "monedas_perdidas": 2,
-   "segundos": 27.6
+   "segundos": 27.7
   },
   {
    "semilla": 1163,
@@ -3004,7 +3004,7 @@
    "sharpe_btc_eth": 0.2614,
    "operaciones": 1248,
    "monedas_perdidas": 3,
-   "segundos": 28.6
+   "segundos": 27.9
   },
   {
    "semilla": 1164,
@@ -3025,7 +3025,7 @@
    "sharpe_btc_eth": 0.3438,
    "operaciones": 1319,
    "monedas_perdidas": 1,
-   "segundos": 29.9
+   "segundos": 27.9
   },
   {
    "semilla": 1165,
@@ -3046,7 +3046,7 @@
    "sharpe_btc_eth": 0.1218,
    "operaciones": 1229,
    "monedas_perdidas": 0,
-   "segundos": 27.2
+   "segundos": 27.0
   },
   {
    "semilla": 1166,
@@ -3064,7 +3064,7 @@
    "sharpe_btc_eth": -0.2354,
    "operaciones": 1164,
    "monedas_perdidas": 2,
-   "segundos": 28.3
+   "segundos": 27.2
   },
   {
    "semilla": 1167,
@@ -3084,7 +3084,7 @@
    "sharpe_btc_eth": -0.0749,
    "operaciones": 1300,
    "monedas_perdidas": 2,
-   "segundos": 27.8
+   "segundos": 28.4
   },
   {
    "semilla": 1168,
@@ -3104,7 +3104,7 @@
    "sharpe_btc_eth": 0.3767,
    "operaciones": 1171,
    "monedas_perdidas": 3,
-   "segundos": 27.2
+   "segundos": 27.3
   },
   {
    "semilla": 1169,
@@ -3120,7 +3120,7 @@
    "sharpe_btc_eth": -0.5855,
    "operaciones": 1131,
    "monedas_perdidas": 3,
-   "segundos": 26.4
+   "segundos": 26.7
   },
   {
    "semilla": 1170,
@@ -3136,7 +3136,7 @@
    "sharpe_btc_eth": 0.2249,
    "operaciones": 1260,
    "monedas_perdidas": 4,
-   "segundos": 27.5
+   "segundos": 27.4
   },
   {
    "semilla": 1171,
@@ -3152,7 +3152,7 @@
    "sharpe_btc_eth": -0.5989,
    "operaciones": 1321,
    "monedas_perdidas": 0,
-   "segundos": 26.4
+   "segundos": 26.9
   },
   {
    "semilla": 1172,
@@ -3170,7 +3170,7 @@
    "sharpe_btc_eth": -0.4602,
    "operaciones": 1332,
    "monedas_perdidas": 2,
-   "segundos": 26.2
+   "segundos": 26.4
   },
   {
    "semilla": 1173,
@@ -3188,7 +3188,7 @@
    "sharpe_btc_eth": -0.0786,
    "operaciones": 1462,
    "monedas_perdidas": 7,
-   "segundos": 31.9
+   "segundos": 27.7
   },
   {
    "semilla": 1174,
@@ -3206,7 +3206,7 @@
    "sharpe_btc_eth": 0.2396,
    "operaciones": 1144,
    "monedas_perdidas": 2,
-   "segundos": 28.0
+   "segundos": 26.2
   },
   {
    "semilla": 1175,
@@ -3224,7 +3224,7 @@
    "sharpe_btc_eth": -0.6557,
    "operaciones": 1345,
    "monedas_perdidas": 2,
-   "segundos": 35.4
+   "segundos": 27.3
   },
   {
    "semilla": 1176,
@@ -3242,7 +3242,7 @@
    "sharpe_btc_eth": 0.1427,
    "operaciones": 1294,
    "monedas_perdidas": 3,
-   "segundos": 32.5
+   "segundos": 27.9
   },
   {
    "semilla": 1177,
@@ -3260,7 +3260,7 @@
    "sharpe_btc_eth": -0.1354,
    "operaciones": 1261,
    "monedas_perdidas": 3,
-   "segundos": 29.7
+   "segundos": 27.5
   },
   {
    "semilla": 1178,
@@ -3276,7 +3276,7 @@
    "sharpe_btc_eth": -0.1648,
    "operaciones": 1239,
    "monedas_perdidas": 2,
-   "segundos": 34.3
+   "segundos": 28.2
   },
   {
    "semilla": 1179,
@@ -3294,7 +3294,7 @@
    "sharpe_btc_eth": 0.0867,
    "operaciones": 1256,
    "monedas_perdidas": 3,
-   "segundos": 30.9
+   "segundos": 28.7
   },
   {
    "semilla": 1180,
@@ -3310,7 +3310,7 @@
    "sharpe_btc_eth": -0.1171,
    "operaciones": 1183,
    "monedas_perdidas": 5,
-   "segundos": 30.6
+   "segundos": 26.9
   },
   {
    "semilla": 1181,
@@ -3328,7 +3328,7 @@
    "sharpe_btc_eth": -0.3506,
    "operaciones": 1412,
    "monedas_perdidas": 3,
-   "segundos": 28.9
+   "segundos": 28.0
   },
   {
    "semilla": 1182,
@@ -3350,7 +3350,7 @@
    "sharpe_btc_eth": 0.7335,
    "operaciones": 1267,
    "monedas_perdidas": 3,
-   "segundos": 32.5
+   "segundos": 27.5
   },
   {
    "semilla": 1183,
@@ -3368,7 +3368,7 @@
    "sharpe_btc_eth": -0.3767,
    "operaciones": 1309,
    "monedas_perdidas": 1,
-   "segundos": 34.1
+   "segundos": 26.3
   },
   {
    "semilla": 1184,
@@ -3386,7 +3386,7 @@
    "sharpe_btc_eth": -0.2508,
    "operaciones": 1277,
    "monedas_perdidas": 2,
-   "segundos": 35.5
+   "segundos": 26.3
   },
   {
    "semilla": 1185,
@@ -3404,7 +3404,7 @@
    "sharpe_btc_eth": 0.0003,
    "operaciones": 1317,
    "monedas_perdidas": 3,
-   "segundos": 30.0
+   "segundos": 26.7
   },
   {
    "semilla": 1186,
@@ -3422,7 +3422,7 @@
    "sharpe_btc_eth": -0.2921,
    "operaciones": 1304,
    "monedas_perdidas": 1,
-   "segundos": 27.6
+   "segundos": 26.6
   },
   {
    "semilla": 1187,
@@ -3443,7 +3443,7 @@
    "sharpe_btc_eth": 0.6478,
    "operaciones": 1258,
    "monedas_perdidas": 0,
-   "segundos": 27.0
+   "segundos": 26.7
   },
   {
    "semilla": 1188,
@@ -3464,7 +3464,7 @@
    "sharpe_btc_eth": 0.616,
    "operaciones": 1221,
    "monedas_perdidas": 2,
-   "segundos": 27.7
+   "segundos": 27.5
   },
   {
    "semilla": 1189,
@@ -3482,7 +3482,7 @@
    "sharpe_btc_eth": -0.5088,
    "operaciones": 1196,
    "monedas_perdidas": 3,
-   "segundos": 27.7
+   "segundos": 27.1
   },
   {
    "semilla": 1190,
@@ -3498,7 +3498,7 @@
    "sharpe_btc_eth": 0.0006,
    "operaciones": 1287,
    "monedas_perdidas": 3,
-   "segundos": 28.8
+   "segundos": 26.3
   },
   {
    "semilla": 1191,
@@ -3516,7 +3516,7 @@
    "sharpe_btc_eth": -0.6447,
    "operaciones": 1249,
    "monedas_perdidas": 2,
-   "segundos": 32.9
+   "segundos": 26.6
   },
   {
    "semilla": 1192,
@@ -3534,7 +3534,7 @@
    "sharpe_btc_eth": -0.2876,
    "operaciones": 1282,
    "monedas_perdidas": 3,
-   "segundos": 31.3
+   "segundos": 26.8
   },
   {
    "semilla": 1193,
@@ -3550,7 +3550,7 @@
    "sharpe_btc_eth": -0.2084,
    "operaciones": 1246,
    "monedas_perdidas": 1,
-   "segundos": 28.6
+   "segundos": 26.9
   },
   {
    "semilla": 1194,
@@ -3566,7 +3566,7 @@
    "sharpe_btc_eth": -0.9879,
    "operaciones": 1026,
    "monedas_perdidas": 2,
-   "segundos": 34.3
+   "segundos": 25.6
   },
   {
    "semilla": 1195,
@@ -3584,7 +3584,7 @@
    "sharpe_btc_eth": 0.2552,
    "operaciones": 1292,
    "monedas_perdidas": 1,
-   "segundos": 32.7
+   "segundos": 27.0
   },
   {
    "semilla": 1196,
@@ -3603,7 +3603,7 @@
    "sharpe_btc_eth": 0.0036,
    "operaciones": 1211,
    "monedas_perdidas": 2,
-   "segundos": 32.0
+   "segundos": 27.1
   },
   {
    "semilla": 1197,
@@ -3623,7 +3623,7 @@
    "sharpe_btc_eth": 0.1339,
    "operaciones": 1317,
    "monedas_perdidas": 4,
-   "segundos": 28.9
+   "segundos": 27.0
   },
   {
    "semilla": 1198,
@@ -3639,7 +3639,7 @@
    "sharpe_btc_eth": -0.0622,
    "operaciones": 1226,
    "monedas_perdidas": 3,
-   "segundos": 31.6
+   "segundos": 26.2
   },
   {
    "semilla": 1199,
@@ -3655,7 +3655,7 @@
    "sharpe_btc_eth": -0.7435,
    "operaciones": 1100,
    "monedas_perdidas": 0,
-   "segundos": 31.7
+   "segundos": 26.2
   }
  ]
 }

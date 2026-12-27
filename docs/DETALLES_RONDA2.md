@@ -1,6 +1,6 @@
 # Cómo se programó la ronda 2
 
-Las reglas aprobadas están en `HIPOTESIS_RONDA2.md`. Este archivo dice dónde está programada cada una y qué hace el programa en los casos que las reglas no describen. Se escribió el 25 de diciembre de 2026 y se corrigió el 26, tras la auditoría de ChatGPT. En ninguno de los dos días se había visto un resultado con datos reales.
+Las reglas aprobadas están en `HIPOTESIS_RONDA2.md`. Este archivo dice dónde está programada cada una y qué hace el programa en los casos que las reglas no describen. Se escribió el 25 de diciembre de 2026 y se corrigió el 26, tras las dos auditorías de ChatGPT. En ninguno de los dos días se había visto un resultado con datos reales.
 
 ## Dónde está cada cosa
 
@@ -11,13 +11,13 @@ Las reglas aprobadas están en `HIPOTESIS_RONDA2.md`. Este archivo dice dónde e
 | `cartera.py` | El motor de una sola cuenta, y su puerta al registro: `correr_experimento_cartera` |
 | `validacion_ronda2.py` | Las ocho pruebas y la decisión frente a BTC y ETH |
 | `ensayo_ronda2.py` | Las ocho pruebas en 200 mercados inventados, y la prueba 3 sola en otros 1.000 |
-| `tests_ronda2.py` | 87 pruebas de todo lo anterior |
+| `tests_ronda2.py` | 94 pruebas de todo lo anterior |
 
 La señal es la misma función de la ronda 1, `estrategias.tendencia`, sin cambios. Los módulos de la ronda 1 tampoco cambiaron.
 
 ## Casos que las reglas no describen
 
-Ninguno cambia una regla. Cuando había que escoger, se buscó lo que hacía la ronda 1 o lo que perjudica a la estrategia. La auditoría encontró dos casos que podían favorecerla, el del rival sin mercado y el de las velas imposibles, y se corrigieron.
+Ninguno cambia una regla. Cuando había que escoger, se buscó lo que hacía la ronda 1 o lo que perjudica a la estrategia. Las auditorías encontraron dos casos que podían favorecerla, el del rival sin mercado y el de las velas que se contradicen, y se corrigieron.
 
 | Caso | Qué hace el programa |
 | --- | --- |
@@ -32,36 +32,51 @@ Ninguno cambia una regla. Cuando había que escoger, se buscó lo que hacía la 
 | Un mes en que ninguna moneda cumple | El programa se detiene: habría que decidir qué hacer antes de seguir |
 | Mezclas al azar de la prueba 1 | La suerte se fija por señal. Con la misma semilla, una señal tiene siempre el mismo destino |
 | Prueba 3: señal de una moneda que murió | Dura hasta la muerte de esa moneda |
-| Prueba 3: una señal corrida cruza el final | Se vende en la apertura de la última hora, con comisión y deslizamiento |
+| Prueba 3: una señal corrida cruza el final | Se vende en la apertura de la última hora, con comisión y deslizamiento. Si en esa hora la moneda no opera, queda abierta a su último precio, y la validación informa cuántas son. Con los datos descargados son cero |
 | Prueba 3: un mes con menos monedas que el puesto de la señal | El programa se detiene. Con los datos descargados no pasa: todos los meses tienen 36 |
-| Prueba 4: una moneda no opera en la primera hora del mes | El rival hace su ajuste en la primera hora en que operan todas las que debe comprar o vender. Una moneda de la lista que no opere en todo el mes no se compra. Una que ya tenía y dejó de operar pasa a efectivo a su último precio, y eso lo favorece |
+| Prueba 4: una moneda no opera en la primera hora del mes | El rival ajusta las demás, y repite el ajuste en la primera hora en que esa moneda vuelva a operar. No mira si va a volver |
+| Prueba 4: el rival tiene una moneda que dejó de operar | La conserva a su último precio hasta el final, como dicen las reglas. Ese dinero queda inmovilizado: las compras usan solo el efectivo que hay, y si no alcanza se recortan todas por igual |
 | Prueba 8: una moneda que dejó de operar durante el mes | Cuenta con su último precio |
-| Velas imposibles en los archivos de Binance | Una sola detiene la descarga, y no queda nada que se pueda validar. Solo se quitan las copias idénticas en todo |
+| Velas que se contradicen en los archivos de Binance | Una sola detiene la descarga, y no queda nada que se pueda validar. Solo se quitan las copias idénticas en todo |
+| Una cifra de las pruebas queda indefinida | La validación se detiene: no aprueba ni descarta nada |
+
+### Qué es una vela que se contradice
+
+- Un precio vacío, infinito, cero o negativo; o un máximo o un mínimo que no encajan con los demás precios.
+- Dos versiones distintas de la misma hora, una hora que no es exacta, o velas en desorden.
+- Un volumen negativo o infinito, o un volumen comprador mayor que el total.
+- Un número de operaciones que no es un entero desde cero.
+- Operaciones sin volumen.
+- Cero operaciones, pero con volumen o con un precio distinto del cierre anterior. Estas son las más importantes, porque el programa las reemplaza por una hora plana y podrían esconder un stop.
+
+Todo se revisa en cada corrida de la descarga, también lo que ya estaba guardado.
 
 ## Cómo se comprobó
 
 - **Segunda versión.** El motor se escribió dos veces, la segunda siguiendo solo las reglas. Las dos coinciden, señal por señal, en 400 mercados al azar.
 - **Contra la ronda 1.** Con una sola moneda y todo el riesgo para ella, el motor nuevo repite al anterior. También repite los dos resultados ya conocidos de la ronda 1, y se volvió a comprobar tras las correcciones: BTC termina en 14.121,33 USDT, con la parada del 27 de octubre de 2022, y ETH en 19.606,57.
-- **Sin futuro.** Cambiar los precios desde una hora cualquiera no cambia nada de lo anterior. Tampoco cambian la lista, la señal ni el ATR al borrar lo que viene después.
+- **Sin futuro.** Cambiar los precios desde una hora cualquiera no cambia nada de lo anterior, ni en la cuenta ni en el rival de la prueba 4. Tampoco cambian la lista, la señal ni el ATR al borrar lo que viene después.
 - **Tres cálculos de la ganancia.** La cuenta, el portafolio del Mes 1 y la suma hora a hora dan lo mismo.
 - **Cifras repetidas.** Un test recalcula por otro camino las cifras de las ocho pruebas.
-- **Errores plantados.** Se introdujeron 131 errores en el código, de a uno, y las pruebas detectan los 131. Los últimos deshacen cada corrección de la auditoría. En los primeros intentos dejaron pasar ocho, entre ellos uno que miraba un día del futuro al elegir la lista, y por eso se agregaron pruebas.
-- **Ensayo general.** El programa que hará las ocho pruebas se corrió completo con la descarga de Kaiser y precios inventados: las mismas monedas, fechas, volúmenes, listas y horas sin operaciones. Terminó bien las cuatro veces. No dice nada del resultado real.
+- **Errores plantados.** Se introdujeron 157 errores en el código, de a uno, y las pruebas los detectan todos. Los últimos deshacen cada corrección de las auditorías. En los primeros intentos dejaron pasar ocho, entre ellos uno que miraba un día del futuro al elegir la lista, y por eso se agregaron pruebas.
+- **Ensayo general.** El programa que hará las ocho pruebas se corrió completo con la descarga de Kaiser y precios inventados: las mismas monedas, fechas, volúmenes, listas y horas sin operaciones. Terminó bien todas las veces. No dice nada del resultado real.
 
 ## Los datos descargados
 
-Kaiser corrió la descarga el 26 de diciembre de 2026, y la repitió el mismo día con el programa corregido. Los datos salieron idénticos. Claude los revisó sin correr la estrategia.
+Kaiser corrió la descarga el 26 de diciembre de 2026, y la repitió dos veces el mismo día, después de cada auditoría. Los datos salieron siempre idénticos. Claude los revisó sin correr la estrategia.
 
 - 711 pares, con 573 monedas distintas. 149 dejaron de operar antes de diciembre de 2025.
 - 227 monedas entraron alguna vez en una lista. Todos los meses tienen 36.
 - BTC y ETH son idénticas a las de la ronda 1.
-- Ninguna vela imposible. Los archivos de JUV de marzo de 2022 repiten cada vela cuatro veces; se quitaron las 2.232 copias. JUV nunca entró en una lista.
+- Las 181 monedas que siguen vivas operan en la última hora de noviembre de 2025.
+- Ocho monedas dejaron de operar mientras estaban en la lista de 30 o justo después: ERD, LEND, LUNA, RNDR, FTM, BNX, MATIC y EOS. Son las que el rival de la prueba 4 conserva hasta el final.
+- Ninguna vela se contradice, en ninguno de los 711 pares. Los archivos de JUV de marzo de 2022 repiten cada vela cuatro veces; se quitaron las 2.232 copias. JUV nunca entró en una lista.
 - Faltan 13 meses en medio de CVC y FTT. Son pausas y no errores: esos pares dejaron de operar y después volvieron.
 - Hay mínimos muy bajos que sí ocurrieron, como los del 12 de marzo de 2020 y el 10 de octubre de 2025. Pesarán en la parte de la prueba 1 que vende todos los stops al mínimo.
 
 ## El ensayo
 
-El 26 de diciembre de 2026 se corrieron las ocho pruebas completas en 200 mercados inventados, con el código corregido, que es el que usará los datos reales. Son mercados nuevos: no se usaron para escoger ningún límite. Cada uno tiene 74 monedas durante seis años. Se mueven juntas, con una correlación media de entre 0,6 y 0,7, pasan por épocas tranquilas y violentas, nacen y mueren. Nada anterior ayuda a saber si el precio va a subir o a bajar, así que ninguna regla tiene ventaja. Puede ganar por suerte, pero no en promedio.
+El 26 de diciembre de 2026 se corrieron las ocho pruebas completas en 200 mercados inventados, con el código corregido, que es el que usará los datos reales. Se repitieron tras la segunda auditoría, y todas las cifras guardadas salieron iguales. Son mercados nuevos: no se usaron para escoger ningún límite. Cada uno tiene 74 monedas durante seis años. Se mueven juntas, con una correlación media de entre 0,6 y 0,7, pasan por épocas tranquilas y violentas, nacen y mueren. Nada anterior ayuda a saber si el precio va a subir o a bajar, así que ninguna regla tiene ventaja. Puede ganar por suerte, pero no en promedio.
 
 | Prueba | Mercados que la aprueban, de 200 |
 | --- | --- |
@@ -98,7 +113,7 @@ Por eso ahora exige 995. Kaiser aprobó el cambio el 26 de diciembre. Cómo se e
 
 Comparar el Sharpe en lugar de la ganancia, con 950, dejaría pasar 14 de 800 (1,8 %) sin ventaja y reconocería 150 de 200 (75 %) con ventaja.
 
-La validación con datos reales mostrará también la agitación, y hay que leerla junto con la prueba 3. En 9 de cada 10 mercados inventados sin ventaja estuvo entre 1,7 y 3,0. En los 40 de 800 donde fue de 3 o más, la suerte aprobó 8 veces; en los demás, 15. En parte es natural, porque una racha de tendencias largas hace ganar a la estrategia y también sube la agitación. Pero si con datos reales es alta, aprobar la prueba 3 dice menos.
+La validación con datos reales mostrará también la agitación, y hay que leerla junto con la prueba 3. En 9 de cada 10 mercados inventados sin ventaja estuvo entre 1,7 y 3,0. En los 50 de 1.000 donde fue de 3 o más, la suerte aprobó 12 veces, el 24 %; en los otros 950, 17 veces, el 2 %. En parte es natural, porque una racha de tendencias largas hace ganar a la estrategia y también sube la agitación. Pero si con datos reales es alta, aprobar la prueba 3 dice menos. Las reglas no se cambian después de ver esa cifra.
 
 ## Lo que no se puede comprobar
 

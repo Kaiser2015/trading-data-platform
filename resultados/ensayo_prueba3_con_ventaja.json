@@ -1,8 +1,10 @@
 {
- "version": "5ee46dd661bc",
+ "version": "cb57279a44ca",
  "resumen": {
   "mercados": 200,
   "aprueban": 164,
+  "muy_agitados": 75,
+  "muy_agitados_que_aprueban": 72,
   "aprobaban_con_950": 188,
   "aprobarian_por_sharpe_con_950": 150,
   "sharpe_medio": 0.865,

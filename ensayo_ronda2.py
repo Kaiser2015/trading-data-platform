@@ -43,7 +43,7 @@ from cartera import CAPITAL_CARTERA, armar_mercado, simular, tabla_de_puestos
 from descarga import lista_meses
 from descarga_ronda2 import PRIMER_MES, PRIMERA_LISTA, PUESTOS_GUARDADOS, ULTIMO_MES
 from estrategias import tendencia
-from monedas import GRANDES, HORA, Moneda, listas_mensuales, resumir_por_dia, separar_monedas
+from monedas import GRANDES, HORA, PRECIOS, Moneda, listas_mensuales, resumir_por_dia, separar_monedas, supera
 from registro import _huella_archivos
 from validacion import CARPETA_RESULTADOS
 from validacion_ronda2 import (EXIGIDO_AZAR, FIN, INICIO, PRINCIPAL, REPETICIONES, Datos, agitacion, calendarios_al_azar,
@@ -56,7 +56,8 @@ SOLO_PRUEBA_3 = range(1200, 2000)
 CON_VENTAJA, VENTAJA = range(3000, 3200), 0.035
 MAXIMO_APROBADOS = 10                       # las ocho pruebas, de los 200 de OCHO_PRUEBAS
 MAXIMO_PRUEBA_3 = 52                        # de los 800 de SOLO_PRUEBA_3: 5 de cada 100, más el margen del azar
-CODIGO = ['cartera.py', 'ensayo_ronda2.py', 'estrategias.py', 'monedas.py', 'riesgo.py', 'validacion_ronda2.py']
+CODIGO = ['cartera.py', 'ensayo_ronda2.py', 'estrategias.py', 'monedas.py', 'riesgo.py', 'validacion.py', 'validacion_ronda2.py']
+AGITACION_ALTA = 3                          # solo para informar: ahí la prueba 3 deja pasar más
 DESDE_EL_INICIO, NACEN = 48, 26             # monedas que ya existían en octubre de 2019 y monedas nuevas
 MUEREN, SALTAN, PAUSAN = 12, 2, 2
 VOLATILIDAD_HORA = 0.0064                   # del mercado en general: cerca de 60 % anual
@@ -88,7 +89,8 @@ def mercado_inventado(semilla: int, ventaja: float = 0.0) -> dict[str, pd.DataFr
     sale de la distribución exacta de un camino con esa apertura, ese cierre y
     esa volatilidad, para que vender en un stop tampoco dé ventaja. El máximo
     también, pero cada uno por su lado: no sirven para probar una regla que
-    dependa de cuál se tocó primero.
+    dependa de cuál se tocó primero. Una vela sin operaciones es plana, al último
+    precio y sin volumen, como las de Binance.
 
     Args:
         ventaja: fuerza de las tendencias. Con 0 no hay. Con más, los precios
@@ -151,9 +153,14 @@ def mercado_inventado(semilla: int, ventaja: float = 0.0) -> dict[str, pd.DataFr
             salta = k in especiales[MUEREN:MUEREN + SALTAN]
             existe[corte:corte + (g.integers(1, 60) if salta else g.integers(72, 400))] = False
             factor[corte:] = 1000.0 if salta else 1.0               # mil fichas viejas por una nueva
-        velas[nombre] = pd.DataFrame({
+        v = pd.DataFrame({
             'open': abre[k] * factor, 'high': maximo[k] * factor, 'low': minimo[k] * factor, 'close': cierra[k] * factor,
             'volumen_usdt': volumen[k], 'compra_usdt': volumen[k] / 2, 'n_trades': operaciones[k]}, index=horas)[existe]
+        quieta = v['n_trades'] == 0
+        ultimo = v['close'].mask(quieta).ffill()
+        v[PRECIOS] = v[PRECIOS].mask(quieta, ultimo, axis=0)
+        v[['volumen_usdt', 'compra_usdt']] = v[['volumen_usdt', 'compra_usdt']].mask(quieta, 0.0)
+        velas[nombre] = v[ultimo.notna()]                       # la historia empieza con la primera operación
     return velas
 
 
@@ -209,10 +216,10 @@ def medir_prueba_3(semilla: int, ventaja: float = 0.0) -> dict:
     """
     datos = armar_datos(mercado_inventado(semilla, ventaja), completos=False)
     capital = simular(datos.mercado, datos.senales(PRINCIPAL), riesgo=PRINCIPAL.riesgo)[0]
-    azar = calendarios_al_azar(datos, lambda x: (ganancia_final(x), sharpe_rapido(x)))
+    azar, _ = calendarios_al_azar(datos, lambda x: (ganancia_final(x), sharpe_rapido(x)))
     ganancia, sharpe = ganancia_final(capital), sharpe_rapido(capital)
     return {'semilla': semilla, 'ganancia': round(ganancia, 2), 'sharpe_anual': round(sharpe * 365 ** 0.5, 4),
-            'azar_superado': int((ganancia > azar[:, 0]).sum()), 'azar_superado_en_sharpe': int((sharpe > azar[:, 1]).sum()),
+            'azar_superado': int(supera(ganancia, azar[:, 0]).sum()), 'azar_superado_en_sharpe': int(supera(sharpe, azar[:, 1]).sum()),
             'agitacion': round(agitacion(datos), 2)}
 
 
@@ -227,8 +234,11 @@ def resumir(filas: list[dict]) -> dict:
 
 def resumir_prueba_3(filas: list[dict]) -> dict:
     """Cuántos mercados aprueban la prueba 3 con el límite nuevo, con el anterior y comparando el Sharpe."""
-    ganancia, sharpe = (np.array([f[c] for f in filas]) for c in ('azar_superado', 'azar_superado_en_sharpe'))
-    return {'mercados': len(filas), 'aprueban': int((ganancia >= EXIGIDO_AZAR * REPETICIONES).sum()),
+    ganancia, sharpe, agitados = (np.array([f[c] for f in filas])
+                                  for c in ('azar_superado', 'azar_superado_en_sharpe', 'agitacion'))
+    aprueban, agitados = ganancia >= EXIGIDO_AZAR * REPETICIONES, agitados >= AGITACION_ALTA
+    return {'mercados': len(filas), 'aprueban': int(aprueban.sum()),
+            'muy_agitados': int(agitados.sum()), 'muy_agitados_que_aprueban': int((aprueban & agitados).sum()),
             'aprobaban_con_950': int((ganancia >= 0.95 * REPETICIONES).sum()),
             'aprobarian_por_sharpe_con_950': int((sharpe >= 0.95 * REPETICIONES).sum()),
             'sharpe_medio': round(float(np.mean([f['sharpe_anual'] for f in filas])), 3),

@@ -129,6 +129,8 @@ def test_el_redondeo_no_convierte_una_igualdad_en_salto():
             assert len(ms) == cuantas, f"de {antes} a {precio}: {len(ms)} monedas"
     assert not supera(2.85, 0.57 * 5) and al_menos(0.57 * 5, 2.85) and supera(2.8501, 0.57 * 5)
     assert not supera(-0.05, 95 / 100 - 1) and not al_menos(0.0019999, 0.002) and al_menos(0.002, 0.002)
+    # Una cifra indefinida ni supera ni alcanza un límite (segunda auditoría, B03)
+    assert not any(f(a, b) for f in (supera, al_menos) for a, b in [(np.nan, 0.002), (0.002, np.nan), (np.nan, np.nan)])
 
 
 def test_pausa_al_final_de_los_datos():
@@ -444,26 +446,60 @@ def test_respuesta_cortada_se_reintenta():
         assert len(descarga2.bajar_mes('AUSDT', '2025-11', url)) == 720 and not _Binance.cortar
 
 
-def test_velas_imposibles_se_senalan_y_no_se_borran():
-    v = _crudas([10.0] * 10)
+def test_velas_que_se_contradicen_se_senalan_y_no_se_borran():
+    v = _crudas([10.0] * 11).astype({'n_trades': float})
     v.loc[v.index[1], 'high'] = 9.0
     v.loc[v.index[2], ['high', 'low', 'close']] = [12.0, 11.0, 12.0]
     v.loc[v.index[3], 'compra_usdt'] = 101.0
     v.loc[v.index[4], 'close'] = np.nan
     v.loc[v.index[5], ['low']] = 0.0
+    v.loc[v.index[9], 'volumen_usdt'] = np.inf
+    v.loc[v.index[10], ['volumen_usdt', 'compra_usdt']] = 0.0
     otra = v.iloc[[6]].assign(low=8.0)                                           # dos versiones de la misma hora
     copia, corrida = v.iloc[[7, 7]], v.iloc[[8]].rename(index=lambda t: t + pd.Timedelta(minutes=5))
     todas = pd.concat([v, otra, copia, corrida]).sort_index(kind='stable')
     quedan, encontradas = descarga2.revisar_velas(todas)
     motivos = encontradas['motivo'].value_counts().to_dict()
-    assert motivos == {'copia idéntica': 2, 'máximo menor': 1, 'mínimo mayor': 1, 'volumen imposible': 1, 'celda vacía': 1,
-                       'precio no positivo': 1, 'dos versiones de la misma hora': 2, 'fuera de hora': 1}
+    assert motivos == {'copia idéntica': 2, 'máximo menor': 1, 'mínimo mayor': 1, 'volumen imposible': 1,
+                       'valor vacío o infinito': 2, 'precio no positivo': 1, 'dos versiones de la misma hora': 2,
+                       'fuera de hora': 1, 'operaciones sin volumen': 1}
     # Lo único que se quita son las dos copias: las velas con problemas siguen ahí
     assert len(quedan) == len(todas) - 2 and list(quedan.columns) == list(v.columns)
+    assert 'desordenada' in set(descarga2.revisar_velas(_crudas([10.0] * 3).iloc[[0, 2, 1]])[1]['motivo'])
 
 
-def test_una_vela_imposible_detiene_la_descarga():
-    # Convertirla en una hora sin operaciones podía esconder un stop (auditoría, H02)
+def test_una_vela_sin_operaciones_debe_ser_plana_de_verdad():
+    # El motor la reemplaza por una hora plana, así que con volumen o con otro precio escondía un stop (R2-01)
+    def motivos(**cambio) -> list[str]:
+        v = _crudas([0.57] * 6).astype({'n_trades': float})
+        v.loc[v.index[3], ['n_trades', 'volumen_usdt', 'compra_usdt']] = 0.0
+        v.loc[v.index[3], list(cambio)] = list(cambio.values())
+        return descarga2.revisar_velas(v)[1]['motivo'].tolist()
+    assert motivos() == []
+    assert motivos(low=0.50, volumen_usdt=100.0, compra_usdt=50.0) == ['volumen sin operaciones']
+    assert motivos(volumen_usdt=1e-8) == ['volumen sin operaciones']
+    assert motivos(low=0.50) == motivos(high=0.60) == ['precio que cambia sin operaciones']
+    assert motivos(open=0.56, high=0.56, low=0.56, close=0.56) == ['precio que cambia sin operaciones']
+    # La primera vela de un par no tiene un cierre anterior con el cual compararla
+    v = _crudas([0.57] * 3)
+    v.iloc[0, 4:] = 0
+    assert descarga2.revisar_velas(v)[1].empty
+
+
+def test_numero_de_operaciones_imposible():
+    # Pasarlo a entero convertía 0,5 operaciones en cero (R2-01)
+    def leer(operaciones: str) -> pd.DataFrame:
+        memoria = io.BytesIO()
+        with zipfile.ZipFile(memoria, 'w') as z:
+            z.writestr('x.csv', f'1761955200000000,1,1,1,1,7.0,1761955200000001,5,{operaciones},3.0,1,0')
+        return descarga2.leer_velas(memoria.getvalue())
+    assert leer('5')['n_trades'].tolist() == [5] and leer('0')['n_trades'].tolist() == [0]
+    for malo in ['0.5', '-1', 'inf', '']:
+        assert 'operaciones imposible' in _debe_fallar(DatosInvalidosError, leer, malo), malo
+
+
+def test_una_vela_que_se_contradice_detiene_la_descarga():
+    # Convertirla en una hora sin operaciones podía esconder un stop (auditorías, H02 y R2-01)
     with _binance() as url, _periodo_corto(), tempfile.TemporaryDirectory() as t:
         for k, par in enumerate(['BTCUSDT', 'ETHUSDT', 'AUSDT']):
             for mes in [f'2025-{x:02d}' for x in range(7, 12)]:
@@ -473,19 +509,32 @@ def test_una_vela_imposible_detiene_la_descarga():
         def construir() -> dict:
             with contextlib.redirect_stdout(silencio):
                 return descarga2.construir(destino, temporal, url, url)
+
+        def se_detiene(motivo: str) -> None:
+            mensaje = _debe_fallar(DatosInvalidosError, construir)
+            assert motivo in mensaje and 'AUSDT' in mensaje, mensaje
+            assert not list((destino / 'ronda2').iterdir()), "dejó datos que se podrían validar"
         construir()
         assert (destino / 'ronda2' / 'origen.json').exists()
         filas = zipfile.ZipFile(io.BytesIO(_Binance.archivos[f'{descarga2.PREFIJO}AUSDT/1h/AUSDT-1h-2025-09.zip'])).read(
             'AUSDT-1h-2025-09.csv').decode().split('\n')
         campos = filas[5].split(',')
-        for nombre, cambio in [('dos versiones', {3: str(float(campos[3]) / 2)}), ('volumen imposible', {10: '99999'})]:
+        for motivo, cambio in [('dos versiones de la misma hora', {3: str(float(campos[3]) / 2)}),
+                               ('volumen imposible', {10: '99999'}), ('volumen sin operaciones', {8: '0'})]:
             mala = ','.join(cambio.get(k, x) for k, x in enumerate(campos))
-            _publicar('AUSDT', '2025-09', filas=[*filas[:5], *([filas[5]] if nombre == 'dos versiones' else []), mala, *filas[6:]])
+            _publicar('AUSDT', '2025-09', filas=[*filas[:5], *([filas[5]] if 'versiones' in motivo else []), mala, *filas[6:]])
             (temporal / 'AUSDT.parquet').unlink()
-            mensaje = _debe_fallar(DatosInvalidosError, construir)
-            assert 'velas imposibles' in mensaje and nombre in mensaje and 'AUSDT 2025-09-01 05:00:00' in mensaje, mensaje
-            assert not list((destino / 'ronda2').iterdir()), "dejó datos que se podrían validar"
-        # Una copia idéntica no es un problema: se quita, y se informa
+            se_detiene(f'AUSDT 2025-09-01 05:00:00: {motivo}')
+            # Sin el informe de la descarga, la vela guardada se vuelve a revisar igual (R2-03)
+            (temporal / 'AUSDT.revision.csv').unlink()
+            se_detiene(f'AUSDT 2025-09-01 05:00:00: {motivo}')
+        # Un archivo guardado que no se puede leer, o al que se le coló una copia, tampoco pasa
+        (temporal / 'AUSDT.parquet').write_bytes(b'roto')
+        se_detiene('dañado')
+        v = pd.read_parquet(temporal / 'ETHUSDT.parquet')
+        pd.concat([v, v.tail(1)]).to_parquet(temporal / 'AUSDT.parquet')
+        se_detiene('copia idéntica')
+        # Una copia idéntica en el archivo de Binance no es un problema: se quita, y se informa
         _publicar('AUSDT', '2025-09', filas=[*filas, *filas[:7]])
         (temporal / 'AUSDT.parquet').unlink()
         r = construir()
@@ -532,6 +581,10 @@ def test_descarga_de_punta_a_punta():
         assert [m.nombre for m in guardadas] == ['A', 'BTC', 'ETH']
         assert all(m.velas.index[-1] == INICIO_EXAMEN - HORA and m.muere is None for m in guardadas)
         assert _archivos_pedidos() and not [p for p in _archivos_pedidos() if '2025-12' in p], "pidió un mes del examen"
+        # Junto a los datos queda la huella de cada archivo, para notar si alguno cambia después
+        origen = json.loads((destino / 'ronda2' / 'origen.json').read_text(encoding='utf-8'))
+        assert origen['archivos'] == descarga2.huellas_de_archivos(destino / 'ronda2')
+        assert {'listas.csv', 'monedas.parquet', 'velas_01.parquet'} <= set(origen['archivos'])
         # Repetirla no baja nada, y retoma lo que falte
         assert descarga2.construir(destino, temporal, url, url)['nuevos'] == 0
         (temporal / 'AUSDT.parquet').unlink()
@@ -551,7 +604,7 @@ def test_compara_con_la_ronda_1():
         assert descarga2.comparar_con_ronda1(carpeta, carpeta) == 'iguales'
         v.iloc[-1, 0] += 1e-9
         v.to_parquet(carpeta / 'ETHUSDT.parquet')
-        assert 'DISTINTAS en ETH' in descarga2.comparar_con_ronda1(carpeta, carpeta)
+        assert 'ETH' in _debe_fallar(DatosInvalidosError, descarga2.comparar_con_ronda1, carpeta, carpeta)
 
 
 def test_meses_que_faltan_en_medio():
@@ -1160,6 +1213,12 @@ def test_lo_que_cruza_el_final_se_vende_con_costos():
     x = r.senales.iloc[0]
     assert (x['compra'], x['venta'], x['final']) == (m.horas[5], m.horas[7], SENAL)
     assert round(r.curva['capital'].iloc[-1], 4) == 19_999.7406
+    # Si en la última hora no hay mercado no se puede vender: queda abierta, y la validación las cuenta (B02)
+    m.opera[0, -1] = False
+    r = backtest_cartera(m, v2.mover_calendario(s, np.array([[0]]), np.zeros(8, int), 4))
+    assert r.senales['final'].tolist() == [ABIERTA] and round(r.curva['capital'].iloc[-1], 4) == 19_999.8702
+    assert v2.quedan_abiertas(simular(m, v2.mover_calendario(s, np.array([[0]]), np.zeros(8, int), 4))[4]) == 1
+    m.opera[0, -1] = True
     # Si se enciende cuando ya no queda tiempo para vender, no compra
     for salto in (6, 7):
         assert backtest_cartera(m, v2.mover_calendario(s, np.array([[0]]), np.zeros(8, int), salto)).curva['invertido'].sum() == 0
@@ -1179,56 +1238,98 @@ def test_mover_el_calendario_conserva_duracion_y_simultaneidad():
         assert (a['moneda'] == lista)[lista >= 0].all()
 
 
-def _rival_simple(m: Mercado, listas: np.ndarray, c: CostosCartera, p: float) -> tuple[float, float]:
-    """El rival de la prueba 4 escrito aparte: una proporción, hora por hora."""
+def _rival_simple(m: Mercado, listas: np.ndarray, c: CostosCartera, p: float) -> list[float]:
+    """El rival de la prueba 4 escrito aparte: una proporción, hora por hora. Devuelve su capital en cada cierre.
+
+    En la hora i solo mira la columna i: qué opera y a qué precio abre.
+    """
     des = dict(enumerate(c.deslizamiento(m.monedas)))
-    efectivo, tiene, pico, caida, pendiente = 20_000.0, {}, 20_000.0, 0.0, None
+    efectivo, tiene, curva, lista, faltan = 20_000.0, {}, [], [], set()
     for i, hora in enumerate(m.horas):
         if hora.day == 1 and hora.hour == 0:
-            pendiente = [k for k in listas[(hora.year - m.horas[0].year) * 12 + hora.month - m.horas[0].month] if k >= 0]
-            del_mes = (m.horas.year == hora.year) & (m.horas.month == hora.month)
-            quietas = {k for k in {*tiene, *pendiente} if not m.opera[k, del_mes].any()}
-        if pendiente and all(m.opera[k, i] for k in {*tiene, *pendiente} - quietas):
-            cuantas, lista = len(pendiente), [k for k in pendiente if k not in quietas]
-            pendiente = None
-            total = efectivo + sum(u * m.abre[k, i] for k, u in tiene.items())
+            lista = [k for k in listas[(hora.year - m.horas[0].year) * 12 + hora.month - m.horas[0].month] if k >= 0]
+            faltan = {*tiene, *lista}
+        abiertas = {k for k in {*tiene, *lista} if m.opera[k, i]}
+        if faltan & abiertas:
+            faltan -= abiertas
+            precio = {k: m.abre[k, i] for k in {*tiene, *lista}}
+            total = efectivo + sum(u * precio[k] for k, u in tiene.items())
             bajo, alto = 0.0, total                         # busca el capital que queda después de costos
             for _ in range(200):
                 queda = (bajo + alto) / 2
                 gasto = 0.0
-                for k in {*tiene, *lista}:
-                    cambio = (queda * p / cuantas if k in lista else 0) - tiene.get(k, 0) * m.abre[k, i]
+                for k in abiertas:
+                    cambio = (queda * p / len(lista) if k in lista else 0) - tiene.get(k, 0) * precio[k]
                     gasto += (cambio * ((1 + des[k]) * (1 + c.comision) - 1) if cambio > 0
                               else -cambio * (1 - (1 - des[k]) * (1 - c.comision)))
                 bajo, alto = (queda, alto) if queda + gasto < total else (bajo, queda)
-            tiene = {k: queda * p / cuantas / m.abre[k, i] for k in lista}
-            efectivo = queda - queda * p / cuantas * len(lista)
-        valor = efectivo + sum(u * m.cierra[k, i] for k, u in tiene.items())
-        pico = max(pico, valor)
-        caida = max(caida, 1 - valor / pico)
-    return valor, caida
+            compras = {}
+            for k in abiertas:
+                sobra = tiene.get(k, 0) * precio[k] - (queda * p / len(lista) if k in lista else 0)
+                if sobra >= 0:
+                    efectivo += sobra * (1 - des[k]) * (1 - c.comision)
+                    tiene[k] = queda * p / len(lista) / precio[k] if k in lista else 0
+                else:
+                    compras[k] = -sobra
+            pide = sum(x * (1 + des[k]) * (1 + c.comision) for k, x in compras.items())
+            for k, x in compras.items():                    # paga con el efectivo que hay, y si no alcanza recorta
+                tiene[k] = tiene.get(k, 0) + x * min(1, efectivo / pide) / precio[k]
+            efectivo -= min(efectivo, pide)
+            tiene = {k: u for k, u in tiene.items() if u}
+        curva.append(efectivo + sum(u * m.cierra[k, i] for k, u in tiene.items()))
+    return curva
+
+
+def _con_cierres(d: v2.Datos, semilla: int) -> Mercado:
+    """El mismo mercado con pausas al empezar los meses. Algunas monedas no vuelven en todo el mes, o nunca."""
+    opera, g = d.mercado.opera.copy(), np.random.default_rng(semilla)
+    for mes in pd.date_range(d.mercado.horas[0], d.mercado.horas[-1], freq='MS'):
+        a = d.mercado.hora(mes)
+        for k in range(len(opera)):
+            opera[k, a:a + g.choice([0, 0, 0, 1, 5, 40, 800])] = False
+    opera[g.integers(2, len(opera)), g.integers(3_000, 7_000):] = False
+    # Como en un mercado de verdad, el precio de una hora sin operaciones es el último
+    ultimo = np.maximum.accumulate(np.where(opera, np.arange(opera.shape[1]), 0), axis=1)
+    cierra = np.take_along_axis(d.mercado.cierra, ultimo, axis=1)
+    abre = np.where(opera, d.mercado.abre, cierra)
+    return Mercado(**{**vars(d.mercado), 'opera': opera, 'abre': abre, 'cierra': cierra})
 
 
 def test_rival_segunda_version_coincide():
-    d = _pequeno()
-    c = CostosCartera().por(5)                              # costos altos, para que se note un error
-    # El mismo mercado con cierres al empezar varios meses, y con una moneda de la lista que no opera en todo un mes
-    opera, g = d.mercado.opera.copy(), np.random.default_rng(0)
-    for mes in pd.date_range(d.mercado.horas[0], d.mercado.horas[-1], freq='MS')[::2]:
-        a = d.mercado.hora(mes)
-        for k in range(len(opera)):
-            opera[k, a:a + g.integers(0, 9)] = False
-    quieta = d.puestos[3, 2]
-    opera[quieta, d.mercado.hora(pd.Timestamp('2022-09-01')):d.mercado.hora(pd.Timestamp('2022-10-01'))] = False
-    for m in [d.mercado, Mercado(**{**vars(d.mercado), 'opera': opera})]:
+    d, c, distintas = _pequeno(), CostosCartera().por(5), 0        # costos altos, para que se note un error
+    for m in [d.mercado, _con_cierres(d, 0), _con_cierres(d, 1), _con_cierres(d, 2)]:
         for listas in [d.puestos, d.puestos_de(v2.COMPARACION)]:
-            for p in [0.0, 0.3, 1.0]:
-                final, caida = v2.rival(m, listas, c, np.array([p]))
-                otro_final, otra_caida = _rival_simple(m, listas, c, p)
-                assert math.isclose(final[0], otro_final, rel_tol=1e-9) and math.isclose(caida[0], otra_caida, abs_tol=1e-9), p
+            proporciones = np.array([0.0, 0.3, 0.97, 1.0])
+            curvas = np.concatenate(list(v2.curva_del_rival(m, listas, c, proporciones)), axis=1)
+            final, caida = v2.rival(m, listas, c, proporciones)
+            for k, p in enumerate(proporciones):
+                otra = np.array(_rival_simple(m, listas, c, p))
+                assert np.allclose(curvas[k], otra, rtol=1e-9), p
+                assert math.isclose(final[k], otra[-1], rel_tol=1e-9)
+                con_inicio = np.r_[20_000, otra]
+                assert math.isclose(caida[k], (1 - con_inicio / np.maximum.accumulate(con_inicio)).max(), abs_tol=1e-9)
+            distintas += len(np.unique(final.round(2)))
+    assert distintas >= 24
 
 
-def test_el_rival_espera_a_que_haya_mercado():
+def test_el_rival_no_usa_el_futuro():
+    # Dos mercados iguales hasta la hora h. Después cambian los precios y qué monedas operan. Hasta h, el rival hace
+    # lo mismo (segunda auditoría, R2-02)
+    d, g = _pequeno(3), np.random.default_rng(0)
+    uno = _con_cierres(d, 3)
+    for h in [0, 1, 2, 6, 30, 744, 745, 750, 790, 2_900, *g.integers(0, uno.abre.shape[1] - 1, 25)]:
+        otro = {n: getattr(uno, n).copy() for n in ('abre', 'cierra', 'opera')}
+        otro['opera'][:, h + 1:] = g.random(otro['opera'][:, h + 1:].shape) < 0.5
+        for n in ('abre', 'cierra'):
+            otro[n][:, h + 1:] *= g.uniform(0.3, 3, (len(uno.abre), 1))
+        dos = Mercado(**{**vars(uno), **otro})
+        a, b = (np.concatenate(list(v2.curva_del_rival(m, d.puestos, CostosCartera(), np.array([0.2, 1.0]))), axis=1)
+                for m in (uno, dos))
+        assert np.array_equal(a[:, :h + 1], b[:, :h + 1]), h
+        assert h > 9_000 or not np.allclose(a, b)
+
+
+def test_el_rival_solo_opera_con_mercado():
     # La primera hora no opera y su último precio es 100. La segunda abre en 50 y el mes termina en 75. Comprar al
     # precio viejo dejaba al rival en cero, y a la estrategia con un rival más débil (auditoría, H07)
     horas = pd.date_range('2020-01-01', '2020-01-31 23:00', freq='h')
@@ -1236,21 +1337,53 @@ def test_el_rival_espera_a_que_haya_mercado():
     m = Mercado(horas, ['A'], abre, abre, abre, np.arange(len(horas))[None, :] > 0, abre, np.array([10 ** 9]), {}, ('', ''))
     ganancia, p = v2.mejor_rival(m, np.array([[0]]), CostosCartera(), 0.10)
     assert p == 1 and math.isclose(ganancia, 20_000 / (1.001 * 1.001) * 1.5 - 20_000)
-    # Mientras espera, lo que ya tenía sigue valiendo lo del mercado, y esa caída también cuenta
-    horas_2 = pd.date_range('2020-01-01', '2020-02-29 23:00', freq='h')
-    febrero = int((horas_2.month == 1).sum())
-    precio = np.full((2, len(horas_2)), 100.0)
-    precio[0, febrero + 1:febrero + 4] = 40
-    opera = np.ones(precio.shape, dtype=bool)
-    opera[1, febrero:febrero + 5] = False
-    m = Mercado(horas_2, ['A', 'B'], precio, precio, precio, opera, precio, np.array([10 ** 9] * 2), {}, ('', ''))
-    _, caida = v2.rival(m, np.array([[0, -1], [0, 1]]), CostosCartera(), np.array([1.0]))
-    assert math.isclose(caida[0], 1 - 0.4 / (1.001 * 1.001))
-    # Dos monedas que nunca operan a la misma hora: no se adivina, se detiene
-    alternas = np.vstack([np.arange(len(horas)) % 2 == 0, np.arange(len(horas)) % 2 == 1])
-    dos = np.vstack([abre, abre])
-    m = Mercado(horas, ['A', 'B'], dos, dos, dos, alternas, dos, np.array([10 ** 9] * 2), {}, ('', ''))
-    assert 'operen todas' in _debe_fallar(ValueError, v2.rival, m, np.array([[0, 1]]), CostosCartera(), np.array([1.0]))
+
+
+def _cambio_de_moneda(vuelve: int | None) -> Mercado:
+    """En enero hay que tener B y en febrero A. B no opera desde el 1 de febrero, y vuelve tras `vuelve` horas o nunca."""
+    horas = pd.date_range('2020-01-01', '2020-02-29 23:00', freq='h')
+    f, precio, opera = 31 * 24, np.full((2, len(horas)), 100.0), np.ones((2, len(horas)), dtype=bool)
+    abre, cierra = precio.copy(), precio.copy()
+    abre[0, f + 1:f + 3] = cierra[0, f:f + 2] = 90
+    abre[0, f + 3:] = cierra[0, f + 2:] = 110
+    opera[1, f:None if vuelve is None else f + vuelve] = False
+    return Mercado(horas, ['A', 'B'], abre, np.minimum(abre, cierra), cierra, opera, precio, np.array([10 ** 9] * 2), {}, ('', ''))
+
+
+def test_lo_que_no_se_puede_vender_queda_inmovilizado():
+    # El ejemplo de la segunda auditoría (R2-02). Antes, si B no volvía nunca, el rival la cambiaba por efectivo a un
+    # precio que ya no existía, y si volvía a las dos horas esperaba. Al decidir no se sabe cuál de las dos cosas pasará
+    listas, c, costo = np.array([[1], [0]]), CostosCartera(), 1.001 * 1.001
+    f = 31 * 24
+    nunca, pronto = (np.concatenate(list(v2.curva_del_rival(_cambio_de_moneda(x), listas, c, np.array([0.5, 1.0]))), axis=1)
+                     for x in (None, 2))
+    assert np.array_equal(nunca[:, :f + 2], pronto[:, :f + 2])
+    # Todo invertido en B: no hay efectivo para comprar A. Si B no vuelve, se queda así hasta el final
+    assert np.allclose(nunca[1], 20_000 / costo)
+    # Si vuelve, la vende a 100 y compra A a 90
+    cobra = 20_000 / costo * 0.999 * 0.999
+    assert math.isclose(pronto[1, -1], cobra / costo / 90 * 110)
+    # Con la mitad en B, el efectivo libre compra A a 100 el mismo día 1, y nada más
+    b, libre = 10_000 / (1 + 0.5 * (costo - 1)), 20_000 - 10_000 / (1 + 0.5 * (costo - 1)) * costo
+    assert math.isclose(nunca[0, f - 1], b + libre)
+    meta = (b + libre) / (1 + 0.5 * (costo - 1)) * 0.5                          # la mitad de lo que queda tras el costo
+    comprado = min(meta, libre / costo)
+    assert math.isclose(nunca[0, -1], b + libre - comprado * costo + comprado * 1.1)
+    # Mientras B no opera, la caída de A cuenta: el rival no deja de valorarse
+    assert v2.rival(_cambio_de_moneda(None), listas, c, np.array([0.5]))[1][0] > 0.04
+
+
+def test_el_rival_ajusta_lo_que_opera_y_lo_demas_despues():
+    # B no opera al empezar. A se compra de inmediato, sin esperarla, y vuelva B o no la compra es la misma (R2-02)
+    def curva(b_opera: list[bool]) -> np.ndarray:
+        abre = np.array([[100, 110, 110, 110], [50, 50, 50, 50]], dtype=float)
+        cierra = np.array([[110, 110, 110, 110], [50, 50, 50, 55]], dtype=float)
+        opera = np.array([[True] * 4, b_opera])
+        m = Mercado(pd.date_range('2020-01-01', periods=4, freq='h'), ['A', 'B'], abre, abre, cierra, opera, abre,
+                    np.array([10 ** 9] * 2), {}, ('', ''))
+        return np.concatenate(list(v2.curva_del_rival(m, np.array([[0, 1]]), GRATIS, np.array([1.0]))), axis=1)[0]
+    assert curva([False] * 4).tolist() == [21_000, 21_000, 21_000, 21_000]      # la parte de B se queda en efectivo
+    assert curva([False, False, True, True]).tolist() == [21_000, 21_000, 21_000, 22_050]
 
 
 def test_mejor_rival_respeta_la_caida():
@@ -1259,7 +1392,7 @@ def test_mejor_rival_respeta_la_caida():
     for limite in [0.0, 0.02, 0.1, 1.0]:
         ganancia, p = v2.mejor_rival(d.mercado, d.puestos, CostosCartera(), limite)
         k = round(p * 1000)
-        assert caida[k] <= limite and math.isclose(ganancia, final[k] - 20_000)
+        assert caida[k] <= limite + 1e-9 and math.isclose(ganancia, final[k] - 20_000)
         assert not ((final > final[k]) & (caida <= limite)).any()
     assert v2.mejor_rival(d.mercado, d.puestos, CostosCartera(), 0.0) == (0.0, 0.0)
 
@@ -1451,10 +1584,13 @@ def test_las_cifras_se_pueden_repetir_por_fuera():
     assert iguales(r['sharpe_hasta_2022'], sharpe(simular(m, s, hasta=corte)[0]))
     assert iguales(r['sharpe_desde_2023'], sharpe(simular(m, s, desde=corte)[0])) and iguales(r['sharpe_anual'], sharpe(capital))
     # Prueba 3
-    n, meses, azar = len(m.horas), mes_de_cada_hora(m.horas), []
+    n, meses, azar, abiertas = len(m.horas), mes_de_cada_hora(m.horas), [], 0
     for k in range(40):
         salto = int(np.random.default_rng(k).integers(2160, n - 2160 + 1))
-        azar.append(simular(m, v2.mover_calendario(s, d.puestos, meses, salto))[0])
+        x = backtest_cartera(m, v2.mover_calendario(s, d.puestos, meses, salto))
+        azar.append(x.curva['capital'].to_numpy())
+        abiertas += int(x.metricas.loc['CUENTA', 'posiciones_abiertas'])
+    assert r['azar_posiciones_sin_cerrar'] == abiertas
     assert r['azar_superado'] == sum(capital.iloc[-1] > x[-1] for x in azar)
     assert iguales(r['azar_percentiles']['50'], np.median([x[-1] - 20_000 for x in azar])) and r['agitacion'] == v2.agitacion(d)
     assert all(iguales(ensayo_ronda2.sharpe_rapido(x) * math.sqrt(365), sharpe(x)) for x in azar[:5])
@@ -1463,10 +1599,14 @@ def test_las_cifras_se_pueden_repetir_por_fuera():
     listas = {'la lista': d.puestos, 'BTC y ETH': np.tile(grandes, (len(d.puestos), 1))}
     for nombre, lista in listas.items():
         x = r['rivales'][nombre]
-        final, cayo = _rival_simple(m, lista, CostosCartera(), x['invertido'])
+
+        def caer(p: float) -> tuple[float, float]:
+            y = np.r_[20_000, _rival_simple(m, lista, CostosCartera(), p)]
+            return y[-1], float((1 - y / np.maximum.accumulate(y)).max())
+        final, cayo = caer(x['invertido'])
         assert iguales(x['ganancia'], final - 20_000) and cayo <= caida + 1e-9
         if x['ganancia'] > 0:                                   # con un paso más, caería más que la estrategia
-            assert _rival_simple(m, lista, CostosCartera(), x['invertido'] + 0.001)[1] > caida
+            assert caer(x['invertido'] + 0.001)[1] > caida
     # Prueba 5
     fin = capital[(capital.index + HORA).is_month_start & (capital.index.hour == 23)].to_numpy()
     mensual = np.diff(np.r_[20_000, fin]) / np.r_[20_000, fin[:-1]] * 100
@@ -1504,6 +1644,21 @@ def test_las_cifras_se_pueden_repetir_por_fuera():
 
 def test_validar_exige_contar_todas_las_variantes():
     assert '28 variantes' in _debe_fallar(RuntimeError, _validar, _moneda_al_aire, 0, True)
+
+
+def test_validar_no_decide_con_cifras_indefinidas():
+    # Una cifra indefinida no es una prueba aprobada ni una fallada: algo está mal, y se detiene (B03)
+    assert v2.cifras_indefinidas({'a': 1.0, 'b': {'c': math.nan, 'd': {'e': math.inf}}, 'f': 'x', 'g': 3}) == ['b, c', 'b, d, e']
+    original, v2.agitacion = v2.agitacion, lambda datos: math.nan
+    try:
+        assert 'agitacion' in _debe_fallar(RuntimeError, _validar, _moneda_al_aire)
+    finally:
+        v2.agitacion = original
+    original, v2.intervalo_diferencia = v2.intervalo_diferencia, lambda *a: (math.nan, 1.0)
+    try:
+        assert 'diferencia de Sharpe' in _debe_fallar(RuntimeError, _validar, _moneda_al_aire)
+    finally:
+        v2.intervalo_diferencia = original
 
 
 def test_registro_de_la_cartera():
@@ -1576,18 +1731,35 @@ def test_cargar_lo_que_deja_la_descarga():
             Path(t) / 'velas_1h_diseno.parquet')
         # Solo acepta datos armados con esta misma versión del código
         _debe_fallar(FileNotFoundError, v2.cargar_datos, Path(t))
-        (carpeta / 'origen.json').write_text(json.dumps({'codigo': 'otra'}), encoding='utf-8')
+        def sellar(codigo: str) -> None:
+            origen = {'codigo': codigo, 'archivos': descarga2.huellas_de_archivos(carpeta)}
+            (carpeta / 'origen.json').write_text(json.dumps(origen), encoding='utf-8')
+        sellar('otra')
         assert 'otra versión' in _debe_fallar(ValueError, v2.cargar_datos, Path(t))
-        (carpeta / 'origen.json').write_text(json.dumps({'codigo': descarga2.version_datos()}), encoding='utf-8')
+        sellar(descarga2.version_datos())
+        # Ni archivos que cambiaron o desaparecieron después de la descarga
+        original = (carpeta / 'listas.csv').read_bytes()
+        (carpeta / 'listas.csv').write_bytes(original.replace(b'BTC', b'ETH', 1))
+        assert 'listas.csv' in _debe_fallar(ValueError, v2.cargar_datos, Path(t))
+        (carpeta / 'listas.csv').unlink()
+        assert 'listas.csv' in _debe_fallar(ValueError, v2.cargar_datos, Path(t))
+        (carpeta / 'listas.csv').write_bytes(original)
         d = v2.cargar_datos(Path(t))
         assert d.mercado.monedas == ['A', 'BTC', 'ETH'] and d.mercado.abre.shape == (3, 2161 * 24)
         assert d.puestos.shape == (71, 3) and sorted(d.puestos[0]) == [0, 1, 2] and len(d.mercado.senales) == 5
         assert all(len(d.senales(v)) > 50 for v in [v2.PRINCIPAL, v2.COMPARACION, *v2.variantes_de_la_prueba_7()])
         # La historia de 2019 cuenta: en enero de 2020 ya hay señales y ATR
         assert np.isfinite(d.mercado.atr[:, 0]).all() and len(d.velas_ronda1) == 2 * 2161 * 24
+        # Las 17 variantes de la ronda 1 y las 10 de esta deben usar los mismos precios de BTC y ETH
+        ronda1 = pd.read_parquet(Path(t) / 'velas_1h_diseno.parquet')
+        ronda1.assign(close=np.where(ronda1['ticker'] == 'ETH', ronda1['close'] * 1.0001, ronda1['close'])).to_parquet(
+            Path(t) / 'velas_1h_diseno.parquet')
+        assert 'ETH' in _debe_fallar(ValueError, v2.cargar_datos, Path(t))
+        ronda1.to_parquet(Path(t) / 'velas_1h_diseno.parquet')
         # Una sola vela del examen final basta para detenerse
         larga = _crudas([1.0] * 24, '2025-12-01')
         guardar_monedas([*ms, Moneda('B', larga, None)], carpeta)
+        sellar(descarga2.version_datos())
         assert 'examen' in _debe_fallar(ValueError, v2.cargar_datos, Path(t))
 
 
@@ -1621,6 +1793,27 @@ def test_agitacion_a_mano():
     assert math.isclose(v2.agitacion(datos), 1)
 
 
+def test_cuenta_las_posiciones_al_azar_que_no_se_pudieron_vender():
+    # Si nadie opera en la última hora, todo lo que cruza el final queda abierto (segunda auditoría, B02)
+    d, original = _pequeno(1), v2.REPETICIONES
+    try:
+        v2.REPETICIONES = 25
+        assert v2.calendarios_al_azar(d)[1] == 0
+        opera = d.mercado.opera.copy()
+        opera[:, -1] = False
+        d = replace(d, mercado=Mercado(**{**vars(d.mercado), 'opera': opera}))
+        medidas, abiertas = v2.calendarios_al_azar(d)
+    finally:
+        v2.REPETICIONES = original
+    esperadas, meses = 0, mes_de_cada_hora(d.mercado.horas)
+    for k in range(25):
+        salto = int(np.random.default_rng(k).integers(2160, len(meses) - 2160 + 1))
+        r = backtest_cartera(d.mercado, v2.mover_calendario(d.senales(v2.PRINCIPAL), d.puestos, meses, salto))
+        esperadas += (r.senales['final'] == ABIERTA).sum()
+        assert math.isclose(medidas[k], r.curva['capital'].iloc[-1] - 20_000)
+    assert abiertas == esperadas > 25
+
+
 def test_el_ensayo_de_la_prueba_3_mide_lo_mismo_que_la_validacion():
     # En pequeño: el conteo del ensayo debe ser el que hace validar() con los mismos datos
     d, originales = _pequeno(1), (ensayo_ronda2.armar_datos, ensayo_ronda2.mercado_inventado, v2.REPETICIONES)
@@ -1629,14 +1822,22 @@ def test_el_ensayo_de_la_prueba_3_mide_lo_mismo_que_la_validacion():
         ensayo_ronda2.armar_datos, ensayo_ronda2.mercado_inventado = lambda velas, completos: d, lambda *a: None
         r = ensayo_ronda2.medir_prueba_3(1)
         ganancia = simular(d.mercado, d.senales(v2.PRINCIPAL))[0][-1] - 20_000
-        assert r['azar_superado'] == (ganancia > v2.calendarios_al_azar(d)).sum() and math.isclose(r['ganancia'], ganancia, abs_tol=0.01)
+        assert r['azar_superado'] == (ganancia > v2.calendarios_al_azar(d)[0]).sum() and math.isclose(r['ganancia'], ganancia, abs_tol=0.01)
         assert 0 <= r['azar_superado_en_sharpe'] <= 30 and r['agitacion'] > 0
+        # Un empate que rompe el redondeo no cuenta como superado, igual que en la validación (B01)
+        fijas, v2.calendarios_al_azar = v2.calendarios_al_azar, None
+        try:
+            ensayo_ronda2.calendarios_al_azar = lambda datos, medir: (np.array([[ganancia - x, 0.0] for x in (1, 1e-12, 0, -1)]), 0)
+            assert ensayo_ronda2.medir_prueba_3(1)['azar_superado'] == 1
+        finally:
+            ensayo_ronda2.calendarios_al_azar = v2.calendarios_al_azar = fijas
     finally:
         ensayo_ronda2.armar_datos, ensayo_ronda2.mercado_inventado, v2.REPETICIONES = originales
-    filas = [{'azar_superado': g, 'azar_superado_en_sharpe': s, 'sharpe_anual': 0.5, 'agitacion': 2.0}
-             for g, s in [(994, 950), (995, 949), (950, 0), (949, 1000)]]
-    assert ensayo_ronda2.resumir_prueba_3(filas) == {'mercados': 4, 'aprueban': 1, 'aprobaban_con_950': 3,
-                                                     'aprobarian_por_sharpe_con_950': 2, 'sharpe_medio': 0.5, 'agitacion_media': 2.0}
+    filas = [{'azar_superado': g, 'azar_superado_en_sharpe': s, 'sharpe_anual': 0.5, 'agitacion': a}
+             for g, s, a in [(994, 950, 3.0), (995, 949, 3.0), (950, 0, 2.99), (949, 1000, 1.01), (1000, 0, 2.5)]]
+    assert ensayo_ronda2.resumir_prueba_3(filas) == {
+        'mercados': 5, 'aprueban': 2, 'muy_agitados': 2, 'muy_agitados_que_aprueban': 1, 'aprobaban_con_950': 4,
+        'aprobarian_por_sharpe_con_950': 2, 'sharpe_medio': 0.5, 'agitacion_media': 2.5}
     # Las semillas del ensayo no se repiten entre grupos ni con las que se usaron para escoger el límite
     grupos = [*ensayo_ronda2.OCHO_PRUEBAS, *ensayo_ronda2.SOLO_PRUEBA_3, *ensayo_ronda2.CON_VENTAJA]
     assert len(set(grupos)) == 1_200 and not set(grupos) & {*range(200), *range(2500, 2740)}
@@ -1670,6 +1871,9 @@ def test_mercado_inventado_no_tiene_ventaja():
     assert abs(cambios.mean() / cambios.std() * math.sqrt(len(cambios))) < 3
     tras_subida = cambios[cambios.shift(1) > 0]
     assert abs(tras_subida.mean() / tras_subida.std() * math.sqrt(len(tras_subida))) < 3
+    # Ninguna vela se contradice, y las que no tienen operaciones son planas, como las de Binance (R2-01)
+    assert all(descarga2.revisar_velas(v)[1].empty for v in velas.values())
+    assert sum((v['n_trades'] == 0).sum() for v in velas.values()) > 500
     # Vender en un stop tampoco: después de tocar el nivel, el cierre esperado es ese nivel
     v = velas['BTC']
     nivel = v['open'] * 0.99

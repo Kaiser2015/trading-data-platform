@@ -90,7 +90,8 @@ Ronda 2, una sola cuenta para unas 30 monedas (el detalle está en `docs/DETALLE
 - **Toda estrategia se prueba con `correr_experimento` o `correr_experimento_cartera`,** nunca con el motor suelto. La hipótesis se escribe antes de ver el resultado. `registro.db` no se borra ni se edita.
 - **Los límites de las ocho pruebas de la etapa 3 no se ajustan** después de ver un resultado.
 - **Las comparaciones contra un límite usan `riesgo.alcanza`, `monedas.supera` o `monedas.al_menos`,** no `<=` ni `>` directo: el redondeo puede saltarse un stop o convertir una igualdad en una superación.
-- **Una vela imposible detiene el programa.** No se descarta ni se convierte en una hora sin operaciones, porque podría esconder un stop.
+- **Una vela que se contradice detiene el programa.** No se descarta ni se convierte en una hora sin operaciones, porque podría esconder un stop.
+- **Toda decisión simulada usa solo lo que se sabe en esa hora, también la de los rivales con que se compara.** Se prueba cambiando el futuro y comprobando que lo anterior queda igual. La segunda versión que se escribe para las pruebas no debe repetir las suposiciones de la primera.
 - **Las señales nuevas comparan `close > close` de hace 20 velas** en lugar de la SMA20 contra la anterior: es lo mismo, sin error de redondeo.
 - **Todo hallazgo de una auditoría** se reproduce primero, se corrige con una prueba que falle sin la corrección, y se responde en `auditorias/`.
 - **Cada entrega** actualiza `docs/BITACORA.md`, y `docs/DECISIONES.md` si se decidió algo.

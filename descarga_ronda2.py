@@ -18,9 +18,9 @@ Mientras trabaja, guarda lo descargado en la carpeta temporal de Windows, para
 que OneDrive no intente subirlo. Al final deja en datos/ronda2/ solo las
 monedas que entraron alguna vez en la lista.
 
-Si una sola vela trae precios o volúmenes imposibles, no deja nada en
-datos/ronda2/: descartarla podría esconder un stop. Primero hay que decidir, por
-escrito, qué hacer con ella.
+Si los números de una sola vela se contradicen, no deja nada en datos/ronda2/:
+descartarla podría esconder un stop. Primero hay que decidir, por escrito, qué
+hacer con ella. Todo lo guardado se revisa otra vez en cada corrida.
 """
 from __future__ import annotations
 
@@ -119,14 +119,23 @@ def meses_publicados(par: str, url: str = URL_LISTADO) -> list[str]:
 # =============================================================================
 
 def leer_velas(contenido: bytes) -> pd.DataFrame:
-    """Convierte un .zip mensual ya verificado en velas con su volumen en USDT."""
+    """Convierte un .zip mensual ya verificado en velas con su volumen en USDT.
+
+    Raises:
+        DatosInvalidosError: si un número de operaciones no es un entero desde
+            cero. Convertirlo a entero escondería el problema.
+    """
     with zipfile.ZipFile(io.BytesIO(contenido)) as z, z.open(z.namelist()[0]) as f:
         crudo = pd.read_csv(f, header=None, names=COLUMNAS_BINANCE, dtype=str)
     if not crudo['open_time'].iloc[0].isdigit():            # algunos archivos traen encabezado
         crudo = crudo.iloc[1:]
+    operaciones = pd.to_numeric(crudo['n_trades'])
+    imposibles = ~((operaciones >= 0) & (operaciones % 1 == 0))
+    if imposibles.any():
+        raise DatosInvalidosError(f"número de operaciones imposible: {crudo['n_trades'][imposibles].iloc[0]}")
     v = pd.DataFrame({c: pd.to_numeric(crudo[c]) for c in PRECIOS}).assign(
         volumen_usdt=pd.to_numeric(crudo['quote_volume']), compra_usdt=pd.to_numeric(crudo['taker_buy_quote']),
-        n_trades=pd.to_numeric(crudo['n_trades']).astype('int64'))
+        n_trades=operaciones.astype('int64'))
     return v.set_index(pd.DatetimeIndex(_a_fecha(crudo['open_time']), name='timestamp').as_unit('ns'))
 
 
@@ -155,27 +164,38 @@ REPETIDA = 'copia idéntica'
 
 
 def revisar_velas(v: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Quita las copias idénticas de una vela y señala las velas imposibles.
+    """Quita las copias idénticas de una vela y señala las que se contradicen.
 
     Lo único que se quita es una copia igual en todo, que no agrega ni borra
-    información. Una vela imposible no se toca: con una sola, construir() se
-    detiene.
+    información. Una vela que se contradice no se toca: con una sola,
+    construir() se detiene.
+
+    Una vela sin operaciones se reemplaza después por una hora plana (ver
+    monedas.separar_monedas). Por eso debe ser plana de verdad: sin volumen, y al
+    mismo precio del cierre anterior.
+
+    Args:
+        v: velas de un par, en orden.
 
     Returns:
         (velas sin copias, lo encontrado con su motivo: copias y problemas).
     """
     copias = v.reset_index().duplicated().to_numpy()
     encontradas, v = v[copias].assign(motivo=REPETIDA), v[~copias]
-    ohlc = v[PRECIOS]
+    ohlc, quieta, anterior = v[PRECIOS], v['n_trades'] == 0, v['close'].shift()
     motivos = {
         'dos versiones de la misma hora': v.index.duplicated(keep=False),
         'fuera de hora': v.index != v.index.floor('h'),
-        'celda vacía': v.isna().any(axis=1),
+        'desordenada': np.diff(v.index.to_numpy('datetime64[ns]'), prepend=np.datetime64('1970-01-01')) < np.timedelta64(0),
+        'valor vacío o infinito': ~np.isfinite(v.to_numpy(float)).all(axis=1),
         'precio no positivo': (ohlc <= 0).any(axis=1),
         'máximo menor': v['high'] < ohlc.max(axis=1),
         'mínimo mayor': v['low'] > ohlc.min(axis=1),
         # Tolerancia relativa: Binance redondea por separado los dos volúmenes
         'volumen imposible': (v[ACTIVIDAD] < 0).any(axis=1) | (v['compra_usdt'] > v['volumen_usdt'] * (1 + 1e-6) + 1e-6),
+        'volumen sin operaciones': quieta & (v[['volumen_usdt', 'compra_usdt']] > 0).any(axis=1),
+        'operaciones sin volumen': ~quieta & (v['volumen_usdt'] <= 0),
+        'precio que cambia sin operaciones': quieta & ((v['high'] != v['low']) | (anterior.notna() & (v['open'] != anterior))),
     }
     motivo = np.select([np.asarray(m) for m in motivos.values()], list(motivos), default='')
     return v, pd.concat([encontradas, v.assign(motivo=motivo)[motivo != '']])
@@ -268,8 +288,36 @@ def version_datos() -> str:
     return _huella_archivos([Path(__file__).with_name(n) for n in CODIGO_DATOS])
 
 
+def revisar_lo_guardado(pares: list[str], temporal: Path) -> None:
+    """Revisa otra vez todas las velas guardadas, sin fiarse de los informes que dejó la descarga.
+
+    Raises:
+        DatosInvalidosError: si un archivo no se puede leer, o si alguna vela se
+            contradice. También si quedó una copia: ya debía estar quitada.
+    """
+    problemas = []
+    for par in pares:
+        ruta = temporal / f'{par}.parquet'
+        try:
+            encontradas = revisar_velas(pd.read_parquet(ruta, columns=PRECIOS + ACTIVIDAD))[1]
+        except (OSError, ValueError, KeyError) as e:
+            raise DatosInvalidosError(f"{par}: el archivo guardado está dañado. Bórralo y vuelve a correr: {ruta}") from e
+        problemas += [f"{par} {f.Index}: {f.motivo}" for f in encontradas.itertuples()]
+    if problemas:
+        raise DatosInvalidosError(f"hay {len(problemas)} velas que se contradicen:\n  " + "\n  ".join(problemas[:20]))
+
+
+def huellas_de_archivos(carpeta: Path) -> dict[str, str]:
+    """Huella de cada archivo que deja la descarga. Con ella, validacion_ronda2 nota si alguno cambió después."""
+    return {r.name: hashlib.sha256(r.read_bytes()).hexdigest()[:12] for r in sorted(carpeta.iterdir()) if r.name != 'origen.json'}
+
+
 def comparar_con_ronda1(destino: Path, temporal: Path) -> str:
-    """Las velas de BTC y ETH deben ser idénticas a las que ya se usaron en la ronda 1."""
+    """Las velas de BTC y ETH deben ser idénticas a las que ya se usaron en la ronda 1.
+
+    Raises:
+        DatosInvalidosError: si no lo son.
+    """
     ruta, columnas = destino / 'velas_1h_diseno.parquet', [*PRECIOS, 'n_trades']
     if not ruta.exists():
         return "no se pudo comparar: falta velas_1h_diseno.parquet"
@@ -280,7 +328,7 @@ def comparar_con_ronda1(destino: Path, temporal: Path) -> str:
         nuevas = nuevas[nuevas.index >= pd.Timestamp(PRIMERA_LISTA)]
         horas = [x.index.to_numpy('datetime64[ns]') for x in (viejas, nuevas)]
         if not (np.array_equal(*horas) and np.array_equal(viejas.to_numpy(float), nuevas.to_numpy(float))):
-            return f"DISTINTAS en {t}: avísale a Claude antes de seguir"
+            raise DatosInvalidosError(f"las velas de {t} no son las de la ronda 1")
     return "iguales"
 
 
@@ -299,8 +347,9 @@ def construir(destino: Path = CARPETA_DATOS, temporal: Path = CARPETA_TEMPORAL,
     """Baja todo, elige las monedas de cada mes y guarda. Es lo que ejecuta el programa.
 
     Raises:
-        DatosInvalidosError: si falta algún par o si hay velas imposibles. En
-            ese caso no queda nada en datos/ronda2/ que se pueda validar.
+        DatosInvalidosError: si falta algún par, si alguna vela se contradice o
+            si BTC y ETH no son las de la ronda 1. En esos casos no queda nada
+            en datos/ronda2/ que se pueda validar.
     """
     print("1/3  Buscando qué pares hay publicados")
     pares = pares_candidatos(url_listado)
@@ -313,14 +362,12 @@ def construir(destino: Path = CARPETA_DATOS, temporal: Path = CARPETA_TEMPORAL,
     carpeta.mkdir(parents=True, exist_ok=True)
     for vieja in [*carpeta.glob('*.parquet'), *carpeta.glob('*.csv'), *carpeta.glob('*.json')]:
         vieja.unlink()                                      # nada de una corrida anterior debe quedar mezclado
+    print("3/3  Revisando todas las velas y eligiendo las monedas de cada mes (unos minutos)")
+    revisar_lo_guardado(pares, temporal)
+    ronda1 = comparar_con_ronda1(destino, temporal)
     tablas = [pd.read_csv(r).assign(par=r.name.split('.')[0]) for r in sorted(temporal.glob('*.revision.csv'))]
-    revision = pd.concat([t for t in tablas if len(t)] or [pd.DataFrame(columns=['par', 'timestamp', 'motivo'])])
-    problemas = revision[revision['motivo'] != REPETIDA]
-    if len(problemas):
-        ejemplos = [f"{f.par} {f.timestamp}: {f.motivo}" for f in problemas.head(20).itertuples()]
-        raise DatosInvalidosError(f"hay {len(problemas)} velas imposibles:\n  " + "\n  ".join(ejemplos))
-
-    print("3/3  Eligiendo las monedas de cada mes (unos minutos)")
+    copias = pd.concat([t for t in tablas if len(t)] or [pd.DataFrame(columns=['par', 'timestamp', 'motivo'])])
+    copias = copias[copias['motivo'] == REPETIDA]
     diario = resumir_por_dia(_monedas_de(pares, temporal))
     meses = [pd.Timestamp(m) for m in lista_meses(PRIMERA_LISTA, ULTIMO_MES)]
     listas = listas_mensuales(diario, meses, PUESTOS_GUARDADOS)
@@ -328,12 +375,13 @@ def construir(destino: Path = CARPETA_DATOS, temporal: Path = CARPETA_TEMPORAL,
     guardar_monedas(_monedas_de(pares, temporal, usadas), carpeta)
     guardar_diario(diario, carpeta)
     listas.to_csv(carpeta / 'listas.csv', index=False)
-    revision.to_csv(carpeta / 'copias_quitadas.csv', index=False)
-    (carpeta / 'origen.json').write_text(json.dumps({'codigo': version_datos(), 'pares': len(pares)}), encoding='utf-8')
+    copias.to_csv(carpeta / 'copias_quitadas.csv', index=False)
+    origen = {'codigo': version_datos(), 'pares': len(pares), 'archivos': huellas_de_archivos(carpeta)}
+    (carpeta / 'origen.json').write_text(json.dumps(origen, indent=1), encoding='utf-8')
     return {'pares': len(pares), 'nuevos': nuevos, 'monedas': diario.volumen.shape[1], 'usadas': len(usadas),
             'muertas': int(diario.muere.notna().sum()), 'por_mes': listas.groupby('mes').size(),
-            'copias': revision.groupby('par').size(), 'sin_archivo': meses_sin_archivo(pares, temporal),
-            'ronda1': comparar_con_ronda1(destino, temporal), 'ultima': INICIO_EXAMEN - HORA,
+            'copias': copias.groupby('par').size(), 'sin_archivo': meses_sin_archivo(pares, temporal),
+            'ronda1': ronda1, 'ultima': INICIO_EXAMEN - HORA,
             'bytes': sum(r.stat().st_size for r in carpeta.iterdir())}
 
 
@@ -357,7 +405,7 @@ def main() -> int:
     print(f"listas mensuales:            {len(r['por_mes'])}, con {r['por_mes'].min()} a {r['por_mes'].max()} monedas")
     print(f"última hora permitida:       {r['ultima']}")
     print(f"BTC y ETH contra la ronda 1: {r['ronda1']}")
-    print("velas imposibles:            0")
+    print("velas que se contradicen:    0")
     print(f"copias idénticas quitadas:   {r['copias'].sum()} {', '.join(r['copias'].index[:12])}")
     print(f"meses que faltan en medio:   {len(r['sin_archivo'])} {', '.join(r['sin_archivo'][:12])}")
     print(f"tamaño en datos/ronda2:      {r['bytes'] / 1e6:.0f} MB")

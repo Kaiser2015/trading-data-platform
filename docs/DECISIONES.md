@@ -4,6 +4,10 @@ La más reciente va arriba. Una decisión no se borra: si cambia, se agrega otra
 
 | Fecha | Decisión | Razón |
 | --- | --- | --- |
+| 2026-12-26 | El rival de la prueba 4 decide cada hora con lo que se sabe en esa hora, y conserva hasta el final lo que no puede vender. Reemplaza la decisión del mismo día sobre el rival | La primera corrección miraba si una moneda volvería a operar en el mes (hallazgo R2-02 de ChatGPT). Conservarla a su último precio es lo que ya decían las reglas |
+| 2026-12-26 | Una vela sin operaciones debe ser plana, sin volumen y al precio del cierre anterior. Si no, la descarga se detiene | El programa la reemplaza por una hora plana, y podría esconder un stop (hallazgo R2-01) |
+| 2026-12-26 | La descarga revisa todas las velas en cada corrida, también las ya guardadas, y la validación comprueba que los archivos no hayan cambiado | Un informe perdido no debe convertir en buenos unos datos rechazados (hallazgo R2-03) |
+| 2026-12-26 | Una cifra indefinida detiene la validación | No es una prueba aprobada ni una fallada (observación B03) |
 | 2026-12-26 | Kaiser aprueba que la prueba 3 exija superar a 995 de 1.000 calendarios al azar, y no a 950. Reemplaza la decisión del 25 de diciembre | Con 950 la suerte pasaba 9 de cada 100 veces, y con 995 pasa 3. Se decidió antes de ver un resultado con datos reales. Con 996 daría casi lo mismo, y 995 se había fijado antes de comprobarlo |
 | 2026-12-26 | Una vela imposible detiene la descarga. Reemplaza lo que decía `DETALLES_RONDA2.md`, que la dejaba como una hora sin operaciones | Descartarla puede esconder un stop (hallazgo H02 de ChatGPT). Es la misma razón de la decisión del 24 de diciembre sobre datos incompletos |
 | 2026-12-26 | El rival de la prueba 4 solo compra y vende cuando hay mercado | Con un precio que no existe podía perder lo que en realidad habría ganado, y eso favorecía a la estrategia (hallazgo H07) |
