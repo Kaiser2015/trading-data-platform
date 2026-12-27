@@ -1,6 +1,6 @@
 # Cómo se programó la ronda 2
 
-Las reglas aprobadas están en `HIPOTESIS_RONDA2.md`. Este archivo dice dónde está programada cada una y qué hace el programa en los casos que las reglas no describen. Se escribió el 25 de diciembre de 2026 y se corrigió el 26, tras las tres auditorías de ChatGPT. En ninguno de los dos días se había visto un resultado con datos reales.
+Las reglas aprobadas están en `HIPOTESIS_RONDA2.md`. Este archivo dice dónde está programada cada una y qué hace el programa en los casos que las reglas no describen. Se escribió el 25 de diciembre de 2026 y se corrigió el 26 y el 27, tras las cuatro auditorías de ChatGPT. En ninguno de esos días se había visto un resultado con datos reales.
 
 ## Dónde está cada cosa
 
@@ -11,7 +11,7 @@ Las reglas aprobadas están en `HIPOTESIS_RONDA2.md`. Este archivo dice dónde e
 | `cartera.py` | El motor de una sola cuenta, y su puerta al registro: `correr_experimento_cartera` |
 | `validacion_ronda2.py` | Las ocho pruebas y la decisión frente a BTC y ETH |
 | `ensayo_ronda2.py` | Las ocho pruebas en 200 mercados inventados, y la prueba 3 sola en otros 1.000 |
-| `tests_ronda2.py` | 102 pruebas de todo lo anterior |
+| `tests_ronda2.py` | 111 pruebas de todo lo anterior |
 
 La señal es la misma función de la ronda 1, `estrategias.tendencia`, sin cambios. Los módulos de la ronda 1 tampoco cambiaron.
 
@@ -34,12 +34,16 @@ Ninguno cambia una regla. Cuando había que escoger, se buscó lo que hacía la 
 | Prueba 3: señal de una moneda que murió | Dura hasta la muerte de esa moneda |
 | Prueba 3: una señal corrida cruza el final | Se vende en la apertura de la última hora, con comisión y deslizamiento. Si en esa hora la moneda no opera, queda abierta a su último precio, y la validación informa cuántas son. Con los datos descargados son cero |
 | Prueba 3: un mes con menos monedas que el puesto de la señal | El programa se detiene. Con los datos descargados no pasa: todos los meses tienen 36 |
-| Prueba 4: una moneda no opera en la primera hora del mes | El rival ajusta las demás, y repite el ajuste en la primera hora en que esa moneda vuelva a operar. No mira si va a volver. Con los datos descargados no pasa: todas las de la lista operan en la primera hora de cada mes |
+| Prueba 4: una moneda no opera en la primera hora del mes | El rival ajusta las demás, y repite el ajuste en la primera hora en que esa moneda vuelva a operar. No mira si va a volver. Con los datos descargados no pasa: todas las de la lista de 30 operan en la primera hora de cada mes |
 | Prueba 4: el rival tiene una moneda que dejó de operar | La conserva a su último precio hasta el final, como dicen las reglas. Sigue contando como dinero invertido: ocupa parte de la proporción fija, y las demás se reparten lo que queda |
 | Prueba 8: una moneda que dejó de operar durante el mes | Cuenta con su último precio |
 | Velas que se contradicen en los archivos de Binance | Una sola detiene la descarga, y no queda nada que se pueda validar. Solo se quitan las copias idénticas en todo |
 | Una cifra de las pruebas queda indefinida | La validación se detiene: no aprueba ni descarta nada |
-| Ya existe `resultados/ronda2.json` | El programa se niega a correr las ocho pruebas otra vez |
+| Una cuenta no se movió en todo un período | Su Sharpe vale 0, y en la comparación con BTC y ETH decide el cálculo más exigente. Es una regla aprobada: está al final de `HIPOTESIS_RONDA2.md` |
+| Una ganancia que solo es redondeo, como 0,000000000004 USDT | No es ganar. Una ganancia cuenta si pasa de 0,00002 USDT, y un Sharpe o un porcentaje, si pasa de 0,000000001 |
+| Prueba 3: semillas que dan el mismo corrimiento | Cuentan las dos. Las 1.000 semillas dan 990 corrimientos distintos, y las reglas fijan las semillas |
+| Prueba 6: se cambia algo después de una corrida | Cada versión distinta de las listas o del código suma una variante a las 27 en la 6a, aunque el cambio sea técnico. Así nadie tiene que decidir, después de ver un resultado, si un cambio era de reglas. El código son los 15 archivos del proyecto que usa la validación, también los de la ronda 1 |
+| Prueba 6: el cambio altera lo que se compra | El registro ve más de 27 variantes, y la validación se detiene. Habría que incluir también las anteriores en la 6b antes de seguir |
 
 ### Qué es una vela que se contradice
 
@@ -53,6 +57,16 @@ Ninguno cambia una regla. Cuando había que escoger, se buscó lo que hacía la 
 Todo se revisa en cada corrida de la descarga, también lo que ya estaba guardado.
 
 El orden en que vienen las filas de un archivo de Binance no importa: cada una trae su hora, y el programa las ordena. En cambio, una vela en desorden en lo ya guardado sí detiene todo, porque se guardó ordenado.
+
+### Una sola corrida con los datos reales
+
+Antes de calcular nada, el programa crea `resultados/ronda2.txt`. El sistema no deja crear dos veces el mismo archivo, así que dos corridas no pueden empezar a la vez. Ahí queda escrita cada línea del resultado, antes de mostrarla. Si la corrida se corta, el archivo dice qué se alcanzó a ver, y le falta la línea final.
+
+Desde entonces el programa se niega a correr otra vez, también si la corrida se cortó. Repetirla es una decisión de Kaiser y queda escrita, con su motivo. Cada decisión autoriza una sola corrida, que guarda sus archivos con otro nombre (`ronda2_2`) y no borra los anteriores. Si alguien borra los archivos, la corrida todavía aparece en `registro.db`. Y si el registro no tiene las 17 variantes de la ronda 1, el programa no empieza.
+
+Antes de repetir una corrida que no terminó hay que comprobar que no siga en marcha: el programa no puede saberlo.
+
+La protección vale para una carpeta. En otra copia del proyecto, el programa no sabe que ya se corrió. Por eso Claude la corre en un solo lugar, y entrega juntos los resultados y `registro.db`.
 
 ### Cómo ajusta el rival de la prueba 4
 
@@ -74,25 +88,26 @@ Las 1.001 proporciones se calculan juntas, pero cada una es una cuenta aparte: d
 - **Tres cálculos de la ganancia.** La cuenta, el portafolio del Mes 1 y la suma hora a hora dan lo mismo.
 - **El rival, por tres caminos.** Está escrito dos veces, y la segunda no usa fórmulas: prueba cantidades, hace las cuentas de cada compra y venta, y se queda con la mayor que cumple la regla. Aparte, una prueba comprueba la regla misma en 40.000 ajustes al azar, sin usar ninguna de las dos versiones.
 - **Cifras repetidas.** Un test recalcula por otro camino las cifras de las ocho pruebas.
-- **Errores plantados.** Se introdujeron 181 errores en el código, de a uno, y las pruebas los detectan todos. Los últimos deshacen cada corrección de las auditorías. En los primeros intentos dejaron pasar nueve, entre ellos uno que miraba un día del futuro al elegir la lista, y por eso se agregaron pruebas.
+- **Errores plantados.** Se introdujeron 253 errores en el código, de a uno, y las pruebas los detectan todos. Los últimos deshacen cada corrección de las auditorías. En los primeros intentos dejaron pasar trece, entre ellos uno que miraba un día del futuro al elegir la lista, y por eso se agregaron pruebas.
 - **Ensayo general.** El programa que hará las ocho pruebas se corrió completo con la descarga de Kaiser y precios inventados: las mismas monedas, fechas, volúmenes, listas y horas sin operaciones. Terminó bien todas las veces. No dice nada del resultado real.
 
 ## Los datos descargados
 
-Kaiser corrió la descarga el 26 de diciembre de 2026, y la repitió tres veces el mismo día, después de cada auditoría. Los datos salieron siempre idénticos. Claude y ChatGPT los revisaron sin correr la estrategia. Desde la tercera auditoría, la validación solo acepta esos ocho archivos: sus huellas están en `DATOS_REVISADOS`, en `validacion_ronda2.py`.
+Kaiser corrió la descarga el 26 de diciembre de 2026, y la repitió después de cada auditoría. Los datos salieron siempre idénticos. Claude y ChatGPT los revisaron sin correr la estrategia. La validación solo acepta esos ocho archivos: sus huellas están en `DATOS_REVISADOS`, en `validacion_ronda2.py`. También exige que las velas de la ronda 1 sean las mismas de entonces (`RONDA1_REVISADA`), porque la prueba 6b vuelve a correr sus 17 variantes.
 
 - 711 pares, con 573 monedas distintas. 149 dejaron de operar antes de diciembre de 2025.
 - 227 monedas entraron alguna vez en una lista. Todos los meses tienen 36.
 - BTC y ETH son idénticas a las de la ronda 1.
 - Las 181 monedas que siguen vivas operan en la última hora de noviembre de 2025.
-- Ocho monedas dejaron de operar mientras estaban en la lista de 30 o justo después: ERD, LEND, LUNA, RNDR, FTM, BNX, MATIC y EOS. Son las que el rival de la prueba 4 conserva hasta el final.
+- Ocho monedas dejaron de operar mientras estaban en la lista de 30 o justo después: ERD, LEND, LUNA, RNDR, FTM, BNX (guardada como `BNX.2`), MATIC y EOS. Son las que el rival de la prueba 4 conserva hasta el final.
+- Entre los 36 puestos guardados hay una moneda que ya no opera al empezar su mes: ERD, puesto 35 en septiembre de 2020. Operó el día anterior, como piden las reglas. Solo entra en la variante de 36 monedas, que no la puede comprar porque no vuelve a operar.
 - Ninguna vela se contradice, en ninguno de los 711 pares. Los archivos de JUV de marzo de 2022 repiten cada vela cuatro veces; se quitaron las 2.232 copias. JUV nunca entró en una lista.
 - Faltan 13 meses en medio de CVC y FTT. Son pausas y no errores: esos pares dejaron de operar y después volvieron.
 - Hay mínimos muy bajos que sí ocurrieron, como los del 12 de marzo de 2020 y el 10 de octubre de 2025. Pesarán en la parte de la prueba 1 que vende todos los stops al mínimo.
 
 ## El ensayo
 
-El 26 de diciembre de 2026 se corrieron las ocho pruebas completas en 200 mercados inventados, con el código corregido, que es el que usará los datos reales. Se repitieron después de cada auditoría. Tras la tercera solo cambió un resultado: un mercado que aprobaba la prueba 4 ya no la aprueba, porque su rival ahora gana más. Son mercados nuevos: no se usaron para escoger ningún límite. Cada uno tiene 74 monedas durante seis años. Se mueven juntas, con una correlación media de entre 0,6 y 0,7, pasan por épocas tranquilas y violentas, nacen y mueren. Nada anterior ayuda a saber si el precio va a subir o a bajar, así que ninguna regla tiene ventaja. Puede ganar por suerte, pero no en promedio.
+El 27 de diciembre de 2026 se corrieron las ocho pruebas completas en 200 mercados inventados, con el código corregido, que es el que usará los datos reales. Se repiten después de cada auditoría. Tras la cuarta no cambió ninguna cifra. Son mercados nuevos: no se usaron para escoger ningún límite. Cada uno tiene 74 monedas durante seis años. Se mueven juntas, con una correlación media de entre 0,6 y 0,7, pasan por épocas tranquilas y violentas, nacen y mueren. Nada anterior ayuda a saber si el precio va a subir o a bajar, así que ninguna regla tiene ventaja. Puede ganar por suerte, pero no en promedio.
 
 | Prueba | Mercados que la aprueban, de 200 |
 | --- | --- |
@@ -114,10 +129,10 @@ Que ninguno de 200 apruebe no quiere decir que sea imposible: la frecuencia real
 
 ### La prueba 3
 
-Con el límite de 950, la prueba 3 dejaba pasar demasiadas reglas sin ventaja, porque el azar con el que se compara queda demasiado tranquilo. Durante las señales reales, la varianza del precio frente al ATR de la compra es en promedio 2,2 veces la del calendario corrido. El programa llama `agitacion` a esa medida. Tiene dos causas:
+Con el límite de 950, la prueba 3 dejaba pasar demasiadas reglas sin ventaja, porque el azar con el que se compara queda demasiado tranquilo. Durante las señales reales, el cambio de cada hora al cuadrado, frente al ATR de la compra, es en promedio 2,2 veces el del calendario corrido. El programa llama `agitacion` a esa medida. No es exactamente una varianza, porque no se le quita el cambio medio: una subida constante también cuenta. Tiene dos causas:
 
 - Las señales que más duran son las de monedas que subieron mucho, y a un precio más alto la misma posición mueve más dinero cada hora.
-- La tendencia suele comprar cuando el precio empieza a moverse más que en los días anteriores, que son los que mide el ATR. Si se mira el cambio en porcentaje, para quitar la primera causa, la varianza todavía es unas 1,5 veces la del calendario corrido (se midió aparte, en ocho mercados).
+- La tendencia suele comprar cuando el precio empieza a moverse más que en los días anteriores, que son los que mide el ATR. Si se mira el cambio en porcentaje, para quitar la primera causa, la medida todavía es unas 1,5 veces la del calendario corrido (se midió aparte, en ocho mercados).
 
 Por eso ahora exige 995. Kaiser aprobó el cambio el 26 de diciembre. Cómo se escogió está al final de `HIPOTESIS_RONDA2.md`. Así queda en mercados nuevos:
 

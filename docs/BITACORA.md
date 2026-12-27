@@ -2,6 +2,18 @@
 
 Lo más reciente va arriba. Una entrada por entrega.
 
+## 2026-12-27: ronda 2, cuarta auditoría
+
+- ChatGPT confirma las seis correcciones anteriores, y no encontró ningún error grave. Comparó todas las reglas con el código y reconstruyó las listas y los datos por su cuenta: coinciden. Aun así no aprueba, por cuatro problemas medianos. También hizo nueve observaciones menores. Los trece puntos se repitieron y están corregidos.
+- La corrida única se podía saltar. Ahora se reserva antes de calcular, y todo lo que se ve queda escrito en `resultados/ronda2.txt`.
+- Las velas de la ronda 1 no tenían su huella fijada, y la prueba 6b las usa. Ya la tienen.
+- Una cuenta quieta tenía Sharpe 0 sin que ninguna regla lo dijera. Kaiser aprobó la regla, y decide el cálculo más exigente.
+- Cambiar una regla después de un resultado no sumaba otra variante. Ahora suma.
+- Al revisar esas correcciones, Claude encontró dos huecos parecidos. Un cambio en el código de la ronda 1 tampoco se contaba, y con un `registro.db` vacío la validación corría igual. También están cerrados.
+- `tests_ronda2.py` pasa de 102 a 111 pruebas. Los 1.200 mercados inventados se corrieron otra vez, y no cambió ninguna cifra.
+- Los límites, el motor de la cuenta y `registro.db` no cambiaron.
+- Kaiser repitió la descarga con esta versión, y dio los mismos ocho archivos. Falta que ChatGPT revise. El detalle está en `auditorias/2026-12-27-chatgpt-motor-ronda-2-cuarta.md`.
+
 ## 2026-12-26: ronda 2, tercera auditoría
 
 - ChatGPT confirma las seis correcciones anteriores, los datos y el límite de 995, pero no aprueba. Encontró tres problemas más y tres observaciones menores. Los seis se repitieron y están corregidos.

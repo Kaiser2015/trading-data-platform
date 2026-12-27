@@ -2,7 +2,9 @@
 
 **Estado:** aprobada por Kaiser el 25 de diciembre de 2026, antes de probar nada. Es la segunda versión, corregida tras la crítica de ChatGPT (`auditorias/2026-12-25-chatgpt-reglas-ronda-2.md`).
 
-**Cambio aprobado por Kaiser el 26 de diciembre de 2026, también antes de probar nada:** el límite de la prueba 3 pasa de 950 a 995. Está al final de este archivo. El resto del texto es el del 25 de diciembre.
+**Cambio aprobado por Kaiser el 26 de diciembre de 2026, también antes de probar nada:** el límite de la prueba 3 pasa de 950 a 995. Está al final de este archivo.
+
+**Aclaración aprobada por Kaiser el 27 de diciembre de 2026, también antes de probar nada:** cuánto vale el Sharpe de una cuenta que no se mueve. Está al final de este archivo. El resto del texto es el del 25 de diciembre.
 
 Si algo de este archivo cambia después de ver un resultado, cuenta como una variante nueva. Cuando una regla obliga a suponer algo, se supone en contra de la estrategia.
 
@@ -181,3 +183,19 @@ Cumple el criterio: 23 aprobados de 800, con un máximo de 52. El cambio tiene u
 **Por qué no 996.** En los mismos mercados nuevos da casi lo mismo: aprueban 27 de 1.000 sin ventaja en lugar de 29, y 161 de 200 con ventaja en lugar de 164. Se dejó 995 porque se fijó antes de correrlos.
 
 **Qué no garantiza.** Superar a 995 de 1.000 no significa que la suerte lo consiga 5 de cada 1.000 veces: en los mercados inventados lo consigue unas 3 de cada 100. Eso depende de cuánto más se mueve el precio durante las señales que con el calendario corrido. Si en el mercado real la diferencia es mayor que en los inventados, la suerte pasará más veces. La validación mostrará esa diferencia junto al resultado de la prueba 3, solo como información.
+
+## Aclaración del 27 de diciembre de 2026: una cuenta que no se mueve
+
+**Estado:** aprobada por Kaiser el 27 de diciembre de 2026. Nadie había corrido la estrategia con las 30 monedas reales, así que no responde a ningún resultado.
+
+**El caso.** El Sharpe es la ganancia media dividida entre la desviación. Si una cuenta pasa todo un período en efectivo, las dos son cero y esa división no existe. Puede ocurrir en el intervalo de la diferencia con BTC y ETH (en «Cómo se decide»): si una cuenta activa su parada, desde ahí no se mueve más, y en algunos remuestreos solo tocan meses quietos. Las reglas no decían qué hacer. El programa ponía cero sin avisar, y ChatGPT lo señaló en su cuarta auditoría (R4-03).
+
+**La regla.**
+
+1. Una cuenta que no se movió en todo el período tiene Sharpe 0: ni ganó ni arriesgó.
+2. El intervalo de la diferencia se calcula dos veces: con todos los remuestreos, y sin los que tengan alguna cuenta quieta. Vale el límite inferior más bajo.
+3. Si la cuenta sí se movió y su desviación es cero, su Sharpe no existe, y la validación se detiene.
+
+**Por qué el más bajo.** Contar 0 ayuda a la estrategia cuando la otra cuenta ganó, y la perjudica cuando la otra perdió. Con el más bajo de los dos, este caso nunca la ayuda. Por lo mismo, si todos los remuestreos tienen una cuenta quieta, la mejora no se da por demostrada.
+
+**Qué cambia.** Ningún límite. Solo puede hacer más difícil una *mejora demostrada*.

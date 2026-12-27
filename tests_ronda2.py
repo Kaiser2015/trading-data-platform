@@ -19,6 +19,8 @@ import json
 import math
 import os
 import re
+import sqlite3
+import subprocess
 import sys
 import tempfile
 import threading
@@ -37,12 +39,15 @@ import cartera
 import descarga_ronda2 as descarga2
 import ensayo_ronda2
 import monedas
+import registro
+import validacion
 import validacion_ronda2 as v2
+from analytics import agregar_indicadores
 from cartera import (ABIERTA, ANTERIOR, DETENIDA, INVALIDA, PARADA, PERDIDA, SENAL, SIN_ESPACIO, SIN_OPERAR, STOP,
                      CostosCartera, Mercado, RiesgoCartera, armar_mercado, backtest_cartera, conciliar_cartera,
                      correr_experimento_cartera, mes_de_cada_hora, senales_en_lista, simular, tabla_de_puestos)
 from costos import Costos
-from descarga import INICIO_EXAMEN, ArchivoCorruptoError, DatosInvalidosError
+from descarga import INICIO_EXAMEN, ArchivoCorruptoError, DatosInvalidosError, cargar_velas_diseno
 from estrategia import backtest_realista
 from estrategias import _atr_diario, tendencia
 from monedas import (EXCLUIDAS, HORA, Moneda, al_menos, elegir_monedas, guardar_diario, guardar_monedas, leer_diario,
@@ -129,6 +134,9 @@ def test_el_redondeo_no_convierte_una_igualdad_en_salto():
             assert len(ms) == cuantas, f"de {antes} a {precio}: {len(ms)} monedas"
     assert not supera(2.85, 0.57 * 5) and al_menos(0.57 * 5, 2.85) and supera(2.8501, 0.57 * 5)
     assert not supera(-0.05, 95 / 100 - 1) and not al_menos(0.0019999, 0.002) and al_menos(0.002, 0.002)
+    # Si el límite es cero, el margen sale del tamaño de las cifras que se restaron (cuarta auditoría, B11)
+    assert supera(1e-12, 0) and not supera(1e-12, 0, escala=20_000) and supera(0.001, 0, escala=20_000)
+    assert not supera(100 + 1e-9, 100, escala=20_000) and supera(-1, -2, escala=20_000)
     # Una cifra indefinida ni supera ni alcanza un límite (segunda auditoría, B03)
     assert not any(f(a, b) for f in (supera, al_menos) for a, b in [(np.nan, 0.002), (0.002, np.nan), (np.nan, np.nan)])
 
@@ -490,20 +498,34 @@ def test_una_vela_sin_operaciones_debe_ser_plana_de_verdad():
 
 def test_numero_de_operaciones_imposible():
     # Pasarlo a entero convertía 0,5 operaciones en cero (R2-01)
-    def leer(operaciones: str) -> pd.DataFrame:
+    def leer(operaciones: str = '5', hora: str = '1761955200000000', antes: str = '') -> pd.DataFrame:
         memoria = io.BytesIO()
         with zipfile.ZipFile(memoria, 'w') as z:
-            z.writestr('x.csv', f'1761955200000000,1,1,1,1,7.0,1761955200000001,5,{operaciones},3.0,1,0')
+            z.writestr('x.csv', f'{antes}{hora},1,1,1,1,7.0,1761955200000001,5,{operaciones},3.0,1,0\n'
+                                '1761958800000000,1,1,1,1,7.0,1761958800000001,5,9,3.0,1,0')
         return descarga2.leer_velas(memoria.getvalue())
-    assert leer('5')['n_trades'].tolist() == [5] and leer('0')['n_trades'].tolist() == [0]
-    for malo in ['0.5', '-1', 'inf', '']:
+    assert leer('5')['n_trades'].tolist() == [5, 9] and leer('0')['n_trades'].tolist() == [0, 9]
+    # Los dos últimos ya son 1 al convertirlos a número: hay que mirar el texto (cuarta auditoría, B08)
+    for malo in ['0.5', '-1', 'inf', '', ' 5', '1.0000000000000001', '0.99999999999999999']:
         assert 'operaciones imposible' in _debe_fallar(DatosInvalidosError, leer, malo), malo
+    # Un encabezado se salta. Una primera fila con la hora mal escrita no es un encabezado: antes se perdía (B07)
+    encabezado = 'open_time,open,high,low,close,volume,close_time,quote_volume,count,taker_buy_volume,taker_buy_quote_volume,ignore\n'
+    assert leer(antes=encabezado)['n_trades'].tolist() == [5, 9]
+    for hora in [' 1761955200000000', '1761955200000000.0', '', 'x']:
+        assert 'hora imposible' in _debe_fallar(DatosInvalidosError, leer, hora=hora), hora
     # Tampoco al armar las monedas, venga de donde venga la vela (R3-03)
     v = _crudas([1.0] * 4).astype({'n_trades': float})
     assert separar_monedas('A', v, v.index[-1])[0].velas['n_trades'].tolist() == [5] * 4
-    for malo in [0.5, 5.5, math.nan]:
+    for malo in [0.5, 5.5, -1.0, math.nan, math.inf]:
         v.iloc[2, v.columns.get_loc('n_trades')] = malo
-        assert 'entero' in _debe_fallar(ValueError, separar_monedas, 'A', v, v.index[-1])
+        assert 'entero' in _debe_fallar(ValueError, separar_monedas, 'A', v, v.index[-1]), malo
+    # Tampoco un hueco en el tipo de enteros que admite huecos: contaba como una hora sin operaciones (B09)
+    for n in [pd.array([5, -1, 5, 5]), pd.array([5, None, 5, 5], dtype='Int64')]:
+        assert 'entero' in _debe_fallar(ValueError, separar_monedas, 'A', v.assign(n_trades=n), v.index[-1])
+    # Ni otro valor vacío, ni horas repetidas o en desorden: se rellenaban o se perdían sin avisar
+    v = _crudas([1.0] * 4)
+    for malas in [v.assign(low=[1, math.nan, 1, 1]), v.assign(volumen_usdt=[1, 1, math.inf, 1]), v.iloc[[0, 1, 1, 2]], v[::-1]]:
+        assert 'repetidas, en desorden' in _debe_fallar(ValueError, separar_monedas, 'A', malas, v.index[-1])
 
 
 def test_una_vela_que_se_contradice_detiene_la_descarga():
@@ -579,6 +601,13 @@ def test_una_descarga_que_falla_no_deja_autorizada_la_anterior():
         finally:
             descarga2.listar = original
         assert not autoriza.exists()
+        # O un fallo en lo último, al preparar el informe, con todos los datos ya guardados (cuarta auditoría, B10)
+        original, descarga2.meses_sin_archivo = descarga2.meses_sin_archivo, lambda *a: (_ for _ in ()).throw(OSError('disco'))
+        try:
+            _debe_fallar(OSError, descarga2.construir, destino, temporal, url, url)
+        finally:
+            descarga2.meses_sin_archivo = original
+        assert (destino / 'ronda2' / 'listas.csv').exists() and not autoriza.exists()
 
 
 def test_el_orden_de_las_filas_de_un_archivo_no_importa():
@@ -1439,6 +1468,19 @@ def test_mientras_espera_el_rival_se_sigue_valorando():
     _debe_fallar(ValueError, _capital_del_rival, m, listas[:1], GRATIS, 1.0)
 
 
+def test_invertir_mas_no_siempre_gana_mas():
+    # Una prueba suponía que el mejor rival siempre está pegado a la caída permitida (cuarta auditoría, B14). Aquí A sube
+    # 50 % en enero y baja 40 % en febrero: 20.000 (1 + 0,5p) (1 - 0,4p) es máximo con p = 25 %
+    horas = pd.date_range('2020-01-01', '2020-02-29 23:00', freq='h')
+    f, abre = 31 * 24, np.full((1, len(horas)), 100.0)
+    abre[0, f:], abre[0, f + 1:] = 150, 90
+    m = Mercado(horas, ['A'], abre, abre, np.c_[abre[:, 1:], abre[:, -1]], abre > 0, abre, np.array([10 ** 9]), {}, ('', ''))
+    ganancia, p = v2.mejor_rival(m, np.zeros((2, 1), dtype=int), GRATIS, 0.15)
+    assert math.isclose(ganancia, 250) and p == 0.25
+    ganancias = v2.rival(m, np.zeros((2, 1), dtype=int), GRATIS, np.array([0.249, 0.251]))[0] - 20_000
+    assert (ganancias < 250).all()
+
+
 def test_lo_inmovilizado_cuenta_dentro_de_la_proporcion():
     # El ejemplo de la tercera auditoría (R3-01). Con el 50 %, 10.000 de los 20.000 están en B, que deja de operar.
     # El rival compraba 10.000 más en A, que sube 10 %: quedaba con el 100 % invertido y ganaba 1.000
@@ -1595,19 +1637,63 @@ def test_remuestrear_por_sumas_es_igual_que_dia_por_dia():
     maximos = [(centradas[s].mean(axis=0) / x.std(axis=0, ddof=1)).max() for s in series]
     assert math.isclose(v2.suerte_maxima(x, dias, sorteos), np.percentile(maximos, 95), rel_tol=1e-9)
     diferencias = [(x[s, 0].mean() / x[s, 0].std(ddof=1) - x[s, 1].mean() / x[s, 1].std(ddof=1)) * math.sqrt(365) for s in series]
-    assert np.allclose(v2.intervalo_diferencia(x[:, 0], x[:, 1], dias, sorteos), np.percentile(diferencias, [2.5, 97.5]), rtol=1e-9)
+    r = v2.intervalo_diferencia(x[:, 0], x[:, 1], dias, sorteos)
+    assert np.allclose(r['intervalo'], np.percentile(diferencias, [2.5, 97.5]), rtol=1e-9)
+    assert (r['sorteos_quietos'], r['sin_quietos'], r['limite_inferior']) == (0, None, r['intervalo'][0])
 
 
 def test_intervalo_de_la_diferencia():
     dias = pd.date_range('2020-01-01', '2025-11-30', freq='D')
     g, sorteos = np.random.default_rng(1), v2.sortear_meses(71)
     a = g.normal(0, 0.01, len(dias))
-    assert v2.intervalo_diferencia(a, a, dias, sorteos) == (0, 0)
-    abajo, arriba = v2.intervalo_diferencia(a + 0.002, a, dias, sorteos)
+    assert v2.intervalo_diferencia(a, a, dias, sorteos)['intervalo'] == (0, 0)
+    abajo, arriba = v2.intervalo_diferencia(a + 0.002, a, dias, sorteos)['intervalo']
     real = ((a + 0.002).mean() / a.std(ddof=1) - a.mean() / a.std(ddof=1)) * math.sqrt(365)
     assert 0 < abajo < real < arriba
-    abajo, arriba = v2.intervalo_diferencia(a, g.normal(0, 0.01, len(dias)), dias, sorteos)
-    assert abajo < 0 < arriba and v2.intervalo_diferencia(np.zeros(len(dias)), a, dias, sorteos)[0] < 0
+    abajo, arriba = v2.intervalo_diferencia(a, g.normal(0, 0.01, len(dias)), dias, sorteos)['intervalo']
+    assert abajo < 0 < arriba
+
+
+def test_una_cuenta_quieta_vale_cero_y_decide_lo_mas_exigente():
+    # Regla aprobada por Kaiser el 27 de diciembre de 2026 (cuarta auditoría, R4-03). Antes una división entre cero valía 0
+    # sin decirlo, y no se distinguía de una cuenta cuyo Sharpe no existe
+    horas = pd.date_range('2020-01-01', periods=24 * 10, freq='h')
+    assert v2.sharpe_de(pd.Series(20_000.0, index=horas))[0] == 0
+    # Una que gana 0,1 % exacto cada día se mueve sin desviación. El redondeo dejaba dividir, y daba un número enorme
+    siempre_igual = pd.Series(20_000 * 1.001 ** (np.arange(240) // 24 + 1), index=horas)
+    assert math.isnan(v2.sharpe_de(siempre_igual)[0])
+    x = pd.Series(20_000 + 50 * np.random.default_rng(0).normal(size=240).cumsum(), index=horas)
+    assert v2.sharpe_de(x)[0] == validacion.sharpe_diario(x, 20_000)[0]
+
+    # El ejemplo de ChatGPT: B pierde 15 % el primer día y no vuelve a operar. En 3.494 sorteos no toca ese día
+    dias = pd.date_range('2020-01-01', '2025-11-30', freq='D')
+    a, b, sorteos = np.where(np.arange(len(dias)) % 2, 0.011, -0.01), np.zeros(len(dias)), v2.sortear_meses(71)
+    b[0] = -0.15
+    r = v2.intervalo_diferencia(a, b, dias, sorteos)
+    assert r['sorteos_quietos'] == (sorteos != 0).all(axis=1).sum() == 3_494
+    assert np.allclose(r['intervalo'], [0.87434, 1.61352], atol=1e-5)
+    # Contra una cuenta que perdió, contar 0 es lo más exigente. Contra una que ganó, lo es quitar esos sorteos
+    assert r['limite_inferior'] == r['intervalo'][0] < r['sin_quietos'][0]
+    b[:31] = np.where(np.arange(31) % 2, 0.02, -0.01)
+    r = v2.intervalo_diferencia(a, b, dias, sorteos)
+    assert r['sorteos_quietos'] == 3_494 and r['limite_inferior'] == r['sin_quietos'][0] < r['intervalo'][0]
+    quietos = (sorteos != 0).all(axis=1)
+    assert r['sin_quietos'] == v2.intervalo_diferencia(a, b, dias, sorteos[~quietos])['intervalo']
+    # También cuenta si la quieta es la estrategia. Si lo son todos los sorteos, no se demuestra nada
+    assert v2.intervalo_diferencia(b, a, dias, sorteos)['sorteos_quietos'] == 3_494
+    r = v2.intervalo_diferencia(a, np.zeros(len(dias)), dias, sorteos)
+    assert (r['sorteos_quietos'], r['sin_quietos'], r['limite_inferior']) == (10_000, None, 0) and r['intervalo'][0] > 0
+    assert v2.decidir(set(range(1, 9)), 0.1, 0.0, r['limite_inferior']) == 'mejora sin demostrar'
+    # Si en un solo sorteo el Sharpe no existe, el intervalo queda indefinido y la validación se detiene
+    b[:] = 0.001
+    b[-30:] = np.linspace(-0.01, 0.01, 30)
+    r = v2.intervalo_diferencia(a, b, dias, sorteos)
+    assert v2.cifras_indefinidas(r) == ['intervalo, 1', 'intervalo, 2', 'limite_inferior']
+    # En la prueba 6b pasa lo mismo: una variante que nunca operó vale 0, y una sin desviación la deja indefinida
+    normal = np.random.default_rng(4).normal(0, 0.01, len(dias))
+    sola, con_quieta, con_rara = (v2.suerte_maxima(np.column_stack(x), dias, sorteos)
+                                  for x in ([normal], [normal, np.zeros(len(dias))], [normal, np.full(len(dias), 0.001)]))
+    assert sola > 0.03 and math.isclose(sola, con_quieta, rel_tol=1e-12) and math.isnan(con_rara)
 
 
 def test_tipo_de_mes_a_mano():
@@ -1687,8 +1773,9 @@ def _moneda_al_aire(v: pd.DataFrame, entrada: int, salida: int) -> pd.DataFrame:
 def _validar(senal, semilla: int = 0, escondida: bool = False, avisar=lambda _: None,
              **k) -> tuple[dict, pd.DataFrame, pd.DataFrame]:
     """Las ocho pruebas en pequeño, con un registro temporal que también se devuelve."""
-    originales = v2.REPETICIONES, v2.REMUESTREOS
+    originales, recibe = (v2.REPETICIONES, v2.REMUESTREOS, v2.decidir), []
     v2.REPETICIONES, v2.REMUESTREOS = 40, 500
+    v2.decidir = lambda *cifras: recibe.append(cifras) or originales[2](*cifras)
     try:
         with tempfile.TemporaryDirectory() as t:
             ruta, d = Path(t) / 'r.db', _pequeno(semilla, senal, **k)
@@ -1696,9 +1783,14 @@ def _validar(senal, semilla: int = 0, escondida: bool = False, avisar=lambda _: 
                 correr_experimento_cartera(d.mercado, d.senales(v2.PRINCIPAL), 'otra', 'nadie la mencionó', {}, ruta=ruta)
             r, curva = v2.validar(d, avisar, senal, ruta=ruta)
             assert contar_intentos(ruta) == r['variantes'] == 27
+            # Decide con las mismas cifras que informa
+            aprobadas, *sharpes, limite = recibe[0]
+            assert aprobadas == {p['numero'] for p in r['pruebas'] if p['aprobada']}
+            assert [x * math.sqrt(365) for x in sharpes] == [r['sharpe_anual'], r['comparacion']['sharpe_anual']]
+            assert limite == r['comparacion']['diferencia_sharpe_95']['limite_inferior']
             return r, curva, leer_registro(ruta)
     finally:
-        v2.REPETICIONES, v2.REMUESTREOS = originales
+        v2.REPETICIONES, v2.REMUESTREOS, v2.decidir = originales
 
 
 def test_una_regla_tramposa_aprueba():
@@ -1771,8 +1863,9 @@ def test_las_cifras_se_pueden_repetir_por_fuera():
             return y[-1], float((1 - y / np.maximum.accumulate(y)).max())
         final, cayo = caer(x['invertido'])
         assert iguales(x['ganancia'], final - 20_000) and cayo <= caida + 1e-9
-        if x['ganancia'] > 0:                                   # con un paso más, caería más que la estrategia
-            assert caer(x['invertido'] + 0.001)[1] > caida
+        for p in (x['invertido'] - 0.001, x['invertido'] + 0.001):      # un paso menos o uno más no gana más, o cae demasiado
+            if 0 <= p <= 1:
+                assert caer(p)[0] <= final + 1e-6 or caer(p)[1] > caida
     # Prueba 5
     fin = capital[(capital.index + HORA).is_month_start & (capital.index.hour == 23)].to_numpy()
     mensual = np.diff(np.r_[20_000, fin]) / np.r_[20_000, fin[:-1]] * 100
@@ -1826,33 +1919,201 @@ def test_validar_no_decide_con_cifras_indefinidas():
     # Los dos extremos del intervalo, aunque solo el de abajo decida (B05)
     original = v2.intervalo_diferencia
     for intervalo in [(math.nan, 1.0), (0.1, math.nan)]:
-        v2.intervalo_diferencia = lambda *a: intervalo
+        v2.intervalo_diferencia = lambda *a: {'intervalo': intervalo, 'limite_inferior': 0.1}
         try:
             assert 'diferencia_sharpe_95' in _debe_fallar(RuntimeError, _validar, _moneda_al_aire)
         finally:
             v2.intervalo_diferencia = original
 
 
-def test_las_ocho_pruebas_se_corren_una_sola_vez():
-    # Sin la opción no hace nada, y si ya hay un resultado tampoco: ni siquiera lee los datos
-    opciones, carpeta, cargar = sys.argv, v2.CARPETA_RESULTADOS, v2.cargar_datos
-    leidos = []
+def test_ganar_por_un_redondeo_no_es_ganar():
+    # Una cuenta que queda exactamente igual puede dar 0,000000000004 de ganancia (cuarta auditoría, B11)
+    casi, gana, pierde = 3.638e-12, 0.01, -0.01
+    for x, bien in [(casi, False), (gana, True), (pierde, False)]:
+        c = {'costos_por_1_5': x, 'stops_al_minimo': 100.0, 'mezclas_que_ganan': 1_000, 'ganancia': x,
+             'rivales': {'a': {'ganancia': 0.0}, 'b': {'ganancia': -5.0}}, 'sensibilidad': {'a': 100.0, 'b': x}}
+        assert [bool(v2.APRUEBA_SI[k](c)) for k in (1, 4, 7)] == [bien] * 3, x
+        assert v2.APRUEBA_SI[1]({**c, 'costos_por_1_5': 100.0, 'stops_al_minimo': x}) == bien
+        assert v2.gana_mas(np.array([x, x]), np.array([0.0, -5.0])).tolist() == [bien, True]
+    # Lo mismo con un Sharpe o un porcentaje que solo es redondeo
+    for x, bien in [(1e-17, False), (0.001, True), (-0.001, False), (math.nan, False)]:
+        assert v2.APRUEBA_SI[2]({'sharpe_hasta_2022': x, 'sharpe_desde_2023': 1.0}) == bien
+        assert v2.APRUEBA_SI[2]({'sharpe_hasta_2022': 0.0001, 'sharpe_desde_2023': x}) == bien
+        assert v2.APRUEBA_SI[5]({'mensual_limite_inferior': x}) == bien
+        assert v2.APRUEBA_SI[6]({'sharpe_corregido': 0.99, 'sharpe_anual': 1 + x, 'sharpe_de_la_suerte': 1.0}) == (x == 0.001)
+        assert v2.decidir({1, 2, 3, 8}, 0.5, 0.4, x) == ('mejora demostrada' if bien else 'mejora sin demostrar')
+        assert v2.decidir({1, 2, 3, 8}, x, -0.5, 1.0) == ('mejora demostrada' if bien else 'no mejora')
+    assert not v2.APRUEBA_SI[6]({'sharpe_corregido': 0.99, 'sharpe_anual': 1 + 1e-12, 'sharpe_de_la_suerte': 1.0})
+    assert not v2.APRUEBA_SI[2]({'sharpe_hasta_2022': 1.1e-9, 'sharpe_desde_2023': 0.9e-9})
 
-    def cargar_falso() -> None:
-        leidos.append(1)
-        raise FileNotFoundError('no hay datos')
-    with tempfile.TemporaryDirectory() as t, contextlib.redirect_stdout(io.StringIO()):
+
+def test_cambiar_una_regla_despues_de_un_resultado_cuenta_como_otra_variante():
+    # El registro no lo notaba, porque la señal y sus números siguen iguales (cuarta auditoría, R4-04)
+    d, originales = _pequeno(0, _moneda_al_aire), (v2.REPETICIONES, v2.REMUESTREOS, v2.huellas_de_la_validacion)
+    v2.REPETICIONES, v2.REMUESTREOS = 20, 200
+    with tempfile.TemporaryDirectory() as t:
+        def validar(**cambios) -> dict:
+            v2.huellas_de_la_validacion = lambda datos: {**originales[2](datos), **cambios}
+            return v2.validar(d, lambda _: None, _moneda_al_aire, ruta=Path(t) / 'r.db')[0]
         try:
-            v2.CARPETA_RESULTADOS, v2.cargar_datos = Path(t), cargar_falso
-            sys.argv = ['validacion_ronda2.py']
-            assert v2.main() == 1 and not leidos
-            sys.argv = ['validacion_ronda2.py', '--con-datos-reales']
-            _debe_fallar(FileNotFoundError, v2.main)
-            assert leidos == [1]
-            (Path(t) / 'ronda2.json').write_text('{}', encoding='utf-8')
-            assert v2.main() == 1 and leidos == [1]
+            assert v2.versiones_corridas(ruta=Path(t) / 'r.db') == 0
+            primera = validar()
+            assert (primera['variantes'], primera['versiones_de_las_pruebas']) == (27, 1)
+            assert validar() == primera                             # repetir lo mismo no agrega nada
+            segunda = validar(pruebas='otras reglas')
+            assert (segunda['variantes'], segunda['versiones_de_las_pruebas']) == (28, 2)
+            assert segunda['sharpe_corregido'] < primera['sharpe_corregido']
+            assert validar(listas='otras listas')['variantes'] == 29
+            assert validar()['variantes'] == 29                     # y volver a las primeras no borra las demás
+            # Otro código del motor o de la señal también cuenta, aunque la señal salga igual
+            with contextlib.closing(sqlite3.connect(Path(t) / 'r.db')) as con, con:
+                con.execute("UPDATE experimentos SET version_codigo = 'motor:otro ' || version_codigo WHERE id = "
+                            "(SELECT max(id) FROM experimentos WHERE estrategia = ?)", (v2.ESTRATEGIA,))
+            assert v2.versiones_corridas(ruta=Path(t) / 'r.db') == 4
         finally:
-            sys.argv, v2.CARPETA_RESULTADOS, v2.cargar_datos = opciones, carpeta, cargar
+            v2.REPETICIONES, v2.REMUESTREOS, v2.huellas_de_la_validacion = originales
+
+
+def _validacion_de_mentira(datos, avisar) -> tuple[dict, pd.DataFrame]:
+    avisar('  1. Costos  APRUEBA')
+    return ({'aprobada': False, 'pruebas': [{'aprobada': True}], 'decision': 'no mejora'},
+            pd.DataFrame({'principal': [1.0]}, index=pd.DatetimeIndex(['2020-01-01'])))
+
+
+@contextlib.contextmanager
+def _corrida(validar=_validacion_de_mentira, cargar=lambda: None):
+    """El programa, con datos y pruebas de mentira. Da la carpeta de resultados, cómo correrlo y lo que muestra."""
+    antes = sys.argv, v2.CARPETA_RESULTADOS, v2.cargar_datos, v2.validar, v2.versiones_corridas, v2.contar_intentos
+    with tempfile.TemporaryDirectory() as t, contextlib.redirect_stdout(io.StringIO()) as pantalla:
+        def correr(*opciones: str) -> int:
+            sys.argv = ['validacion_ronda2.py', *opciones]
+            return v2.main()
+        try:
+            v2.CARPETA_RESULTADOS, v2.cargar_datos, v2.validar = Path(t), cargar, validar
+            v2.versiones_corridas, v2.contar_intentos = lambda: 0, lambda: 17
+            yield Path(t), correr, pantalla
+        finally:
+            sys.argv, v2.CARPETA_RESULTADOS, v2.cargar_datos, v2.validar, v2.versiones_corridas, v2.contar_intentos = antes
+
+
+def test_las_ocho_pruebas_se_corren_una_sola_vez():
+    cargas = []
+    with _corrida(cargar=lambda: cargas.append(1)) as (carpeta, correr, pantalla):
+        assert correr() == 1 and correr('--repetir', 'ronda2', 'motivo') == 1
+        assert correr('--con-datos-reales', '--repetir', 'ronda2', 'motivo') == 1 and 'ninguna corrida que repetir' in pantalla.getvalue()
+        assert not cargas and not list(carpeta.iterdir())
+        assert correr('--con-datos-reales') == 0
+        assert sorted(r.name for r in carpeta.iterdir()) == ['ronda2.json', 'ronda2.txt', 'ronda2_curva.csv']
+        acta = (carpeta / 'ronda2.txt').read_text(encoding='utf-8')
+        assert '1. Costos' in acta and 'NO APRUEBA' in acta and acta.endswith(v2.TERMINO + '\n') and acta in pantalla.getvalue()
+        # La segunda vez ni siquiera carga los datos, tampoco con el motivo en blanco o con otra corrida
+        for opciones in [(), ('--repetir', 'ronda2', ' '), ('--repetir', 'ronda2_2', 'motivo')]:
+            assert correr('--con-datos-reales', *opciones) == 1 and cargas == [1], opciones
+        assert ', y terminó' in pantalla.getvalue() and (carpeta / 'ronda2.txt').read_text(encoding='utf-8') == acta
+        # Borrar solo uno de los dos archivos no la habilita
+        for nombre in ['ronda2.txt', 'ronda2.json']:
+            guardado = (carpeta / nombre).read_bytes()
+            (carpeta / nombre).unlink()
+            assert correr('--con-datos-reales') == 1 and cargas == [1], nombre
+            (carpeta / nombre).write_bytes(guardado)
+        # Ni que quede solo una corrida posterior
+        guardados = {r: r.read_bytes() for r in carpeta.iterdir()}
+        for r in guardados:
+            r.rename(r.with_name(r.name.replace('ronda2', 'ronda2_7')))
+        assert correr('--con-datos-reales') == 1 and 'repetir ronda2_7' in pantalla.getvalue()
+        for r in guardados:
+            r.with_name(r.name.replace('ronda2', 'ronda2_7')).rename(r)
+        # Borrar los dos tampoco: el registro guarda los experimentos de esta ronda
+        (carpeta / 'ronda2.txt').unlink()
+        (carpeta / 'ronda2.json').unlink()
+        v2.versiones_corridas = lambda: 1
+        assert correr('--con-datos-reales') == 1 and cargas == [1] and 'no tiene su archivo .txt' in pantalla.getvalue()
+        assert correr('--con-datos-reales', '--repetir', 'ronda2', 'se borraron') == 0 and (carpeta / 'ronda2_2.json').exists()
+
+
+def test_sin_el_registro_del_proyecto_no_se_corren():
+    # Con un registro nuevo también salían 27 variantes: no se notaba otra idea ya probada, ni una corrida anterior
+    cargas = []
+    with _corrida(cargar=lambda: cargas.append(1)) as (carpeta, correr, pantalla):
+        for cuantas in (0, 16):
+            v2.contar_intentos = lambda: cuantas
+            assert correr('--con-datos-reales') == 1 and f'tiene {cuantas} variantes' in pantalla.getvalue()
+            assert not cargas and not list(carpeta.iterdir())
+        v2.contar_intentos = lambda: 17
+        assert correr('--con-datos-reales') == 0 and cargas == [1]
+
+
+def test_dos_corridas_a_la_vez_no_pueden_empezar():
+    # El ejemplo de la cuarta auditoría (R4-01): las dos veían que no había resultado, y las dos calculaban
+    juntas, calculos = threading.Barrier(2), []
+
+    def validar(datos, avisar) -> tuple[dict, pd.DataFrame]:
+        calculos.append(1)
+        time.sleep(0.2)
+        return _validacion_de_mentira(datos, avisar)
+    for opciones in [(), ('--repetir', 'ronda2', 'motivo')]:            # cada decisión de repetir autoriza una sola corrida
+        calculos.clear()
+        with _corrida(validar, lambda: juntas.wait(10)) as (carpeta, correr, pantalla):
+            salidas = []
+            hilos = [threading.Thread(target=lambda: salidas.append(correr('--con-datos-reales', *opciones))) for _ in range(2)]
+            if opciones:
+                (carpeta / 'ronda2.txt').write_text('cortada', encoding='utf-8')
+            for h in hilos:
+                h.start()
+            for h in hilos:
+                h.join()
+            assert sorted(salidas) == [0, 1] and calculos == [1] and len(list(carpeta.glob('*.json'))) == 1
+    # Aunque la otra empiece justo después de comprobar que no había ninguna
+    original = v2.nombre_de_la_corrida
+    with _corrida() as (carpeta, _, _):
+        def justo_despues(carpeta: Path, *decision: str) -> str:
+            nombre = original(carpeta, *decision)
+            (carpeta / f'{nombre}.txt').write_text('la otra', encoding='utf-8')
+            return nombre
+        try:
+            v2.nombre_de_la_corrida = justo_despues
+            assert 'al mismo tiempo' in _debe_fallar(v2.CorridaRepetidaError, v2.reservar_corrida(carpeta).__enter__)
+        finally:
+            v2.nombre_de_la_corrida = original
+        assert (carpeta / 'ronda2.txt').read_text(encoding='utf-8') == 'la otra'
+
+
+def test_una_corrida_que_se_corta_no_se_repite_en_silencio():
+    # Falla al guardar, cuando ya se vio el resultado (R4-01). Antes, la segunda vez calculaba de nuevo como si nada
+    def no_se_puede_guardar(datos, avisar) -> tuple[dict, None]:
+        return {**_validacion_de_mentira(datos, avisar)[0], 'raro': object()}, None
+
+    def interrumpida(datos, avisar) -> None:
+        avisar('  1. Costos  APRUEBA')
+        raise KeyboardInterrupt
+    for validar, error in [(no_se_puede_guardar, TypeError), (interrumpida, KeyboardInterrupt)]:
+        with _corrida(validar) as (carpeta, correr, pantalla):
+            _debe_fallar(error, correr, '--con-datos-reales')
+            acta = (carpeta / 'ronda2.txt').read_text(encoding='utf-8')
+            assert '1. Costos' in acta and f'SE DETUVO: {error.__name__}' in acta and v2.TERMINO not in acta
+            assert 'APRUEBA LAS OCHO' not in acta                       # el veredicto se guarda antes de mostrarlo
+            assert correr('--con-datos-reales') == 1 and 'no terminó' in pantalla.getvalue()
+            # Con una decisión escrita sí se repite. Queda con otro nombre, y no borra nada de lo anterior
+            v2.validar = _validacion_de_mentira
+            assert correr('--con-datos-reales', '--repetir', 'ronda2', 'falló al guardar') == 0
+            segunda = (carpeta / 'ronda2_2.txt').read_text(encoding='utf-8')
+            assert 'Repite la corrida ronda2, por decisión de Kaiser: falló al guardar' in segunda and segunda.endswith(v2.TERMINO + '\n')
+            assert (carpeta / 'ronda2.txt').read_text(encoding='utf-8') == acta and (carpeta / 'ronda2_2.json').exists()
+            assert correr('--con-datos-reales') == correr('--con-datos-reales', '--repetir', 'ronda2', 'falló al guardar') == 1
+            assert correr('--con-datos-reales', '--repetir', 'ronda2_2', 'otra vez') == 0 and (carpeta / 'ronda2_3.json').exists()
+    # Lo que se ve ya está escrito: aquí falla la pantalla justo al mostrar una línea
+    class PantallaRota(io.StringIO):
+        def write(self, texto: str) -> int:
+            if 'Costos' in texto:
+                raise OSError('pantalla')
+            return len(texto)
+    with _corrida() as (carpeta, correr, _), contextlib.redirect_stdout(PantallaRota()):
+        _debe_fallar(OSError, correr, '--con-datos-reales')
+        assert '1. Costos' in (carpeta / 'ronda2.txt').read_text(encoding='utf-8')
+    # Si los datos no cargan, no se vio nada: la corrida no se gasta
+    with _corrida(cargar=lambda: (_ for _ in ()).throw(ValueError('otros datos'))) as (carpeta, correr, _):
+        _debe_fallar(ValueError, correr, '--con-datos-reales')
+        assert not list(carpeta.iterdir())
 
 
 def test_registro_de_la_cartera():
@@ -1873,16 +2134,15 @@ def test_registro_de_la_cartera():
         # Las pruebas 3, 4 y 8 dependen de la lista completa aunque la cuenta no cambie, y todas dependen de sus
         # límites. Las dos cosas quedan registradas, y ninguna es otra idea (auditoría, H08)
         with tempfile.TemporaryDirectory() as t2:
-            otra_lista, numeros, codigo = replace(d, puestos=np.roll(d.puestos, 1, axis=1)), [], v2.CODIGO_PRUEBAS
-            for datos, archivos in [(d, codigo), (otra_lista, codigo), (d, codigo), (d, ['validacion.py'])]:
+            otra_lista, numeros, version = replace(d, puestos=np.roll(d.puestos, 1, axis=1)), [], v2.version_completa
+            for datos, cambio in [(d, ''), (otra_lista, ''), (d, ''), (d, ', con otro límite')]:
                 try:
-                    v2.CODIGO_PRUEBAS = archivos
+                    v2.version_completa = lambda funcion: version(funcion) + cambio
                     huellas = v2.huellas_de_la_validacion(datos)
                 finally:
-                    v2.CODIGO_PRUEBAS = codigo
+                    v2.version_completa = version
                 numeros.append(correr_experimento_cartera(m, s, 'x', 'prueba', {}, ruta=Path(t2) / 'r.db', huellas=huellas)[1])
             assert numeros == [1, 2, 1, 3] and contar_intentos(Path(t2) / 'r.db') == 1
-            assert codigo == ['validacion.py', 'validacion_ronda2.py']
         # Si algo de los precios cambia, es otro experimento aunque dé lo mismo, pero no otra idea.
         # La huella redondeada solo cambia si la diferencia es mayor que el redondeo
         otro = Mercado(**{**vars(m), 'huellas': ('0' * 12, m.huellas[1])})
@@ -1890,6 +2150,27 @@ def test_registro_de_la_cartera():
         assert contar_intentos(ruta) == 10
         a, b = (json.loads(leer_registro(ruta)['datos'].iloc[k]) for k in (0, 13))
         assert a['entrada'] != b['entrada'] and a['entrada_redondeada'] == b['entrada_redondeada'] != a['entrada']
+
+
+def test_la_version_cubre_todo_el_codigo_que_se_usa():
+    # Cambiar la comisión en costos.py mueve el límite de la prueba 6b, porque ahí se corre de nuevo la ronda 1. Solo se
+    # miraban dos archivos, y ese cambio no contaba como otra versión
+    aqui, original = Path(v2.__file__).resolve().parent, registro._huella_archivos
+    for modulo, funcion in [('validacion_ronda2', v2.validar), ('ensayo_ronda2', ensayo_ronda2.ensayar)]:
+        # Los archivos que Python abre de verdad, sin fiarse de cómo los busca version_senal
+        orden = f"import sys, {modulo}; print(*(getattr(m, '__file__', None) or '' for m in [*sys.modules.values()]), sep='\\n')"
+        salida = subprocess.run([sys.executable, '-c', orden], cwd=aqui, capture_output=True, text=True, check=True).stdout
+        usados = {r.name for r in map(Path, salida.split('\n')) if r.name and r.resolve().parent == aqui}
+        vistos = []
+        try:
+            registro._huella_archivos = lambda rutas: vistos.extend(r.name for r in rutas) or original(rutas)
+            version = v2.version_completa(funcion)
+        finally:
+            registro._huella_archivos = original
+        assert {'costos.py', 'estrategia.py', 'registro.py', 'cartera.py', f'{modulo}.py'} <= usados == set(vistos), usados ^ set(vistos)
+        assert version == v2.version_completa(funcion)
+    # La validación y el ensayo la usan
+    assert v2.huellas_de_la_validacion(_pequeno())['pruebas'] == v2.version_completa(v2.validar)
 
 
 def test_huella_del_mercado():
@@ -1928,7 +2209,10 @@ def test_cargar_lo_que_deja_la_descarga():
         def sellar(codigo: str) -> dict[str, str]:
             (carpeta / 'origen.json').write_text(json.dumps({'codigo': codigo}), encoding='utf-8')
             return descarga2.huellas_de_archivos(carpeta)
-        revisados = sellar('otra')
+        def ronda1() -> str:
+            x = agregar_indicadores(cargar_velas_diseno(Path(t)))
+            return v2.huella_datos(x, x.assign(senal=1))['huella']
+        revisados, primera = sellar('otra'), ronda1()
         assert 'otra versión' in _debe_fallar(ValueError, v2.cargar_datos, Path(t), revisados)
         sellar(descarga2.version_datos())
         # Ni archivos distintos de los que se revisaron: cambiados, perdidos o de más
@@ -1944,22 +2228,37 @@ def test_cargar_lo_que_deja_la_descarga():
         # Si no se le dice otra cosa, solo acepta los datos reales que se revisaron: ocho archivos con su huella
         mensaje = _debe_fallar(ValueError, v2.cargar_datos, Path(t))
         assert all(n in mensaje for n in v2.DATOS_REVISADOS) and len(v2.DATOS_REVISADOS) == 8
-        d = v2.cargar_datos(Path(t), revisados)
+        d = v2.cargar_datos(Path(t), revisados, primera)
         assert d.mercado.monedas == ['A', 'BTC', 'ETH'] and d.mercado.abre.shape == (3, 2161 * 24)
         assert d.puestos.shape == (71, 3) and sorted(d.puestos[0]) == [0, 1, 2] and len(d.mercado.senales) == 5
         assert all(len(d.senales(v)) > 50 for v in [v2.PRINCIPAL, v2.COMPARACION, *v2.variantes_de_la_prueba_7()])
         # La historia de 2019 cuenta: en enero de 2020 ya hay señales y ATR
         assert np.isfinite(d.mercado.atr[:, 0]).all() and len(d.velas_ronda1) == 2 * 2161 * 24
-        # Las 17 variantes de la ronda 1 y las 10 de esta deben usar los mismos precios de BTC y ETH
-        ronda1 = pd.read_parquet(Path(t) / 'velas_1h_diseno.parquet')
-        ronda1.assign(close=np.where(ronda1['ticker'] == 'ETH', ronda1['close'] * 1.0001, ronda1['close'])).to_parquet(
+        # Las velas de la ronda 1 también deciden, en la prueba 6b. Cambiar un solo mínimo de BTC, sin tocar ningún cierre,
+        # movía el resultado de 15 de sus 17 variantes y nadie lo notaba (cuarta auditoría, R4-02)
+        buenas = pd.read_parquet(Path(t) / 'velas_1h_diseno.parquet')
+        k = np.flatnonzero((buenas['ticker'] == 'BTC') & (buenas.index == pd.Timestamp('2020-03-13 05:00')))[0]
+        for columna in ['open', 'high', 'low', 'close', 'volume', 'n_trades', 'delta']:
+            otras = buenas.copy()
+            otras.iloc[k, otras.columns.get_loc(columna)] *= 0.5 if columna != 'n_trades' else 3
+            if columna == 'delta':
+                otras.iloc[k, otras.columns.get_loc(columna)] = 0.25
+            otras.to_parquet(Path(t) / 'velas_1h_diseno.parquet')
+            assert 'ronda 1' in _debe_fallar(ValueError, v2.cargar_datos, Path(t), revisados, primera), columna
+        # Si no se le dice otra cosa, exige las que quedaron en el registro de la ronda 1
+        assert 'ronda 1' in _debe_fallar(ValueError, v2.cargar_datos, Path(t), revisados)
+        assert v2.cargar_datos.__defaults__ == (v2.CARPETA_DATOS, v2.DATOS_REVISADOS, v2.RONDA1_REVISADA)
+        guardadas = leer_registro(Path(__file__).with_name('registro.db')).query('estrategia == "fvg"')['datos'].map(json.loads)
+        assert guardadas.map(lambda x: x['huella']).mode().tolist() == [v2.RONDA1_REVISADA]
+        # Y las dos rondas deben usar los mismos precios de BTC y ETH
+        buenas.assign(close=np.where(buenas['ticker'] == 'ETH', buenas['close'] * 1.0001, buenas['close'])).to_parquet(
             Path(t) / 'velas_1h_diseno.parquet')
-        assert 'ETH' in _debe_fallar(ValueError, v2.cargar_datos, Path(t), revisados)
-        ronda1.to_parquet(Path(t) / 'velas_1h_diseno.parquet')
+        assert 'ETH' in _debe_fallar(ValueError, v2.cargar_datos, Path(t), revisados, ronda1())
+        buenas.to_parquet(Path(t) / 'velas_1h_diseno.parquet')
         # Una sola vela del examen final basta para detenerse
         larga = _crudas([1.0] * 24, '2025-12-01')
         guardar_monedas([*ms, Moneda('B', larga, None)], carpeta)
-        assert 'examen' in _debe_fallar(ValueError, v2.cargar_datos, Path(t), sellar(descarga2.version_datos()))
+        assert 'examen' in _debe_fallar(ValueError, v2.cargar_datos, Path(t), sellar(descarga2.version_datos()), primera)
 
 
 # =============================================================================
@@ -1978,7 +2277,7 @@ def test_las_dos_rondas_del_ensayo_usan_las_mismas_velas():
 
 
 def test_agitacion_a_mano():
-    # Durante la señal cada hora mueve 2, y el resto del tiempo mueve 1: la varianza es 4 veces mayor
+    # Durante la señal cada hora mueve 2, y el resto del tiempo mueve 1: al cuadrado, 4 veces más
     horas = pd.date_range('2020-01-01', periods=24 * 400, freq='h')
     senal = pd.DataFrame({'moneda': [0], 'enciende': [4_000], 'apaga': [4_500], 'puesto': [0]})
     paso = np.where((np.arange(len(horas)) > 4_000) & (np.arange(len(horas)) <= 4_500), 2.0, 1.0)
@@ -1990,6 +2289,10 @@ def test_agitacion_a_mano():
     # El movimiento se mide frente al ATR de la compra: con el doble de ATR ese día, la cuarta parte
     atr[0, 4_000] = 6.0
     assert math.isclose(v2.agitacion(datos), 1)
+    # Mide el cambio al cuadrado, no la varianza: subir 2 cada hora, sin falta, también cuenta 4 (cuarta auditoría, B12)
+    atr[0, 4_000] = 3.0
+    m.cierra[0, 4_001:4_501] = 102.0
+    assert math.isclose(v2.agitacion(datos), 4)
 
 
 def test_cuenta_las_posiciones_al_azar_que_no_se_pudieron_vender():
@@ -2040,6 +2343,64 @@ def test_el_ensayo_de_la_prueba_3_mide_lo_mismo_que_la_validacion():
     # Las semillas del ensayo no se repiten entre grupos ni con las que se usaron para escoger el límite
     grupos = [*ensayo_ronda2.OCHO_PRUEBAS, *ensayo_ronda2.SOLO_PRUEBA_3, *ensayo_ronda2.CON_VENTAJA]
     assert len(set(grupos)) == 1_200 and not set(grupos) & {*range(200), *range(2500, 2740)}
+
+
+class _DeAUno:
+    """Como ProcessPoolExecutor, pero corre todo aquí mismo."""
+    map = staticmethod(map)
+
+    def __enter__(self) -> _DeAUno:
+        return self
+
+    def __exit__(self, *_) -> None:
+        pass
+
+
+def test_el_ensayo_solo_reanuda_los_mercados_que_tocan():
+    # Un informe anterior con la semilla 1 repetida pasaba por los mercados 1 y 2 (cuarta auditoría, B13)
+    hechos, original = [], ensayo_ronda2.ProcessPoolExecutor
+
+    def medir(semilla: int) -> dict:
+        hechos.append(semilla)
+        return {'semilla': semilla, 'azar_superado': 0}
+    with tempfile.TemporaryDirectory() as t, contextlib.redirect_stdout(io.StringIO()):
+        ruta = Path(t) / 'x.json'
+
+        def correr(previas: list[int], otra_version: bool = False) -> tuple[list[int], list[int]]:
+            """(lo que tuvo que calcular, lo que quedó en el informe)"""
+            hechos.clear()
+            ruta.unlink(missing_ok=True)
+            ensayo_ronda2._correr(medir, range(1, 2), len, ruta)
+            informe = json.loads(ruta.read_text(encoding='utf-8'))
+            informe['mercados'] = [{'semilla': k, 'azar_superado': 9} for k in previas]
+            informe['version'] += '!' * otra_version
+            ruta.write_text(json.dumps(informe), encoding='utf-8')
+            hechos.clear()
+            ensayo_ronda2._correr(medir, range(1, 4), len, ruta)
+            return list(hechos), [f['semilla'] for f in json.loads(ruta.read_text(encoding='utf-8'))['mercados']]
+        try:
+            ensayo_ronda2.ProcessPoolExecutor = _DeAUno
+            assert correr([1, 2]) == ([3], [1, 2, 3])
+            for malas in [[1, 1], [2, 1], [2, 3], [1, 3]]:
+                assert correr(malas) == ([1, 2, 3], [1, 2, 3]), malas
+            assert correr([1, 2], otra_version=True) == ([1, 2, 3], [1, 2, 3])
+            assert json.loads(ruta.read_text(encoding='utf-8'))['version'] == v2.version_completa(ensayo_ronda2.ensayar)
+            # Si se corta justo al escribir, lo que ya estaba sigue entero
+            assert correr([1]) == ([2, 3], [1, 2, 3])
+            completo, hechos[:] = Path.write_text, []
+
+            def a_medias(self: Path, texto: str, **k) -> None:
+                completo(self, texto[:len(texto) // 2], **k)
+                raise KeyboardInterrupt
+            try:
+                Path.write_text = a_medias
+                _debe_fallar(KeyboardInterrupt, ensayo_ronda2._correr, medir, range(1, 5), len, ruta)
+            finally:
+                Path.write_text = completo
+            ensayo_ronda2._correr(medir, range(1, 5), len, ruta)
+            assert hechos == [4, 4] and len(json.loads(ruta.read_text(encoding='utf-8'))['mercados']) == 4
+        finally:
+            ensayo_ronda2.ProcessPoolExecutor = original
 
 
 def test_un_mercado_con_ventaja_si_se_puede_ganar():

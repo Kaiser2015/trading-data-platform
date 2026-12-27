@@ -4,6 +4,9 @@ La más reciente va arriba. Una decisión no se borra: si cambia, se agrega otra
 
 | Fecha | Decisión | Razón |
 | --- | --- | --- |
+| 2026-12-27 | Una cuenta que no se movió en todo un período tiene Sharpe 0. El intervalo de la diferencia con BTC y ETH se calcula también sin esos remuestreos, y vale el límite más bajo. Está en `HIPOTESIS_RONDA2.md` | Kaiser la aprobó antes de ver un resultado. Las reglas no lo decían, y así el caso nunca ayuda a la estrategia (hallazgo R4-03 de ChatGPT) |
+| 2026-12-27 | Repetir la corrida con datos reales exige una decisión de Kaiser, con su motivo. Cada una autoriza una sola corrida | La protección anterior se podía saltar con dos corridas a la vez, o si fallaba al guardar (hallazgo R4-01) |
+| 2026-12-27 | Cada versión del código o de las listas con que se corran las ocho pruebas suma una variante, aunque el cambio sea técnico | Es lo que piden las reglas para un cambio posterior a un resultado, sin tener que decidir de qué tipo es (hallazgo R4-04) |
 | 2026-12-26 | En la prueba 4, lo que el rival no puede vender cuenta dentro de su proporción fija. Reemplaza la parte de la decisión del mismo día que lo dejaba comprar con todo el efectivo | Es lo que ya decían las reglas: una proporción fija, y el resto en efectivo (hallazgo R3-01 de ChatGPT) |
 | 2026-12-26 | La validación solo acepta los ocho archivos de datos que ya se revisaron, y no se corre otra vez si ya hay un resultado | Así un error que quede en la descarga no puede llegar al resultado (hallazgo R3-03) |
 | 2026-12-26 | El orden de las filas en un archivo de Binance no importa: el programa las ordena | Cada una trae su hora, y ordenarlas no esconde nada (observación B06) |

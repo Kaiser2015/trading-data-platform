@@ -73,7 +73,7 @@ Ronda 2, una sola cuenta para unas 30 monedas (el detalle está en `docs/DETALLE
 
 - `monedas.py`: separa las monedas que usaron el mismo nombre (`LUNA`, `LUNA.2`) y elige la lista de cada mes.
 - `cartera.py`: el motor. Recibe una tabla con una fila por señal, no una columna `senal`. `_recorrer` solo usa números y arreglos para que numba pueda compilarlo; sin numba da lo mismo, más lento.
-- `validacion_ronda2.py`: las ocho pruebas de la ronda 2. `APRUEBA_SI` tiene los límites de las reglas. Solo acepta los ocho archivos de datos que ya se revisaron (`DATOS_REVISADOS`), armados con la misma versión de `descarga_ronda2.py`, `monedas.py` y `riesgo.py`: si uno cambia, hay que volver a correr la descarga, que aprovecha lo ya bajado.
+- `validacion_ronda2.py`: las ocho pruebas de la ronda 2. `APRUEBA_SI` tiene los límites de las reglas. Solo acepta los ocho archivos de datos que ya se revisaron (`DATOS_REVISADOS`), armados con la misma versión de `descarga_ronda2.py`, `monedas.py` y `riesgo.py`: si uno cambia, hay que volver a correr la descarga, que aprovecha lo ya bajado. También revisa la huella de las velas de la ronda 1 (`RONDA1_REVISADA`).
 
 ### Quién hace qué
 
@@ -86,10 +86,12 @@ Ronda 2, una sola cuenta para unas 30 monedas (el detalle está en `docs/DETALLE
 
 - **Examen final bajo llave:** no abras `datos/velas_1h_examen.parquet` ni los meses de `datos/crudos/` desde diciembre de 2025. Se miran una sola vez, en la tarea 15. De las monedas nuevas no se descarga ningún mes desde diciembre de 2025.
 - **Las reglas de cada ronda se aprueban y se suben a GitHub antes de probar nada.** Las de la ronda 2 están en `docs/HIPOTESIS_RONDA2.md`.
-- **`validacion_ronda2.py --con-datos-reales` se corre una sola vez,** después de que ChatGPT audite el motor. Antes de eso nadie corre la estrategia sobre `datos/ronda2/`, ni siquiera en una copia.
+- **`validacion_ronda2.py --con-datos-reales` se corre una sola vez,** después de que ChatGPT audite el motor. Antes de eso nadie corre la estrategia sobre `datos/ronda2/`, ni siquiera en una copia. La opción `--repetir` solo se usa si Kaiser lo decide, con el motivo escrito en `docs/DECISIONES.md`.
 - **Toda estrategia se prueba con `correr_experimento` o `correr_experimento_cartera`,** nunca con el motor suelto. La hipótesis se escribe antes de ver el resultado. `registro.db` no se borra ni se edita.
 - **Los límites de las ocho pruebas de la etapa 3 no se ajustan** después de ver un resultado.
-- **Las comparaciones contra un límite usan `riesgo.alcanza`, `monedas.supera` o `monedas.al_menos`,** no `<=` ni `>` directo: el redondeo puede saltarse un stop o convertir una igualdad en una superación.
+- **Las comparaciones contra un límite usan `riesgo.alcanza`, `monedas.supera` o `monedas.al_menos`,** no `<=` ni `>` directo: el redondeo puede saltarse un stop o convertir una igualdad en una superación. Si el límite es cero, `supera` necesita la `escala` (ver `gana_mas` y `es_positivo` en `validacion_ronda2.py`).
+- **Una división entre cero no se cambia por cero en silencio.** O hay una regla escrita y aprobada para ese caso, o la cifra queda indefinida y el programa se detiene.
+- **Todo archivo que pueda cambiar un veredicto tiene su huella fijada** antes de la corrida, también los de rondas anteriores. La del código es `version_completa`, en `validacion_ronda2.py`.
 - **Una vela que se contradice detiene el programa.** No se descarta ni se convierte en una hora sin operaciones, porque podría esconder un stop.
 - **Toda decisión simulada usa solo lo que se sabe en esa hora, también la de los rivales con que se compara.** Se prueba cambiando el futuro y comprobando que lo anterior queda igual. La segunda versión que se escribe para las pruebas no debe repetir las suposiciones de la primera, y otra prueba comprueba la regla misma, sin usar ninguna de las dos.
 - **Si varias cuentas se calculan juntas, cada una debe dar lo mismo sola.**

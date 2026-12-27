@@ -44,10 +44,9 @@ from descarga import lista_meses
 from descarga_ronda2 import PRIMER_MES, PRIMERA_LISTA, PUESTOS_GUARDADOS, ULTIMO_MES
 from estrategias import tendencia
 from monedas import GRANDES, HORA, PRECIOS, Moneda, listas_mensuales, resumir_por_dia, separar_monedas, supera
-from registro import _huella_archivos
 from validacion import CARPETA_RESULTADOS
 from validacion_ronda2 import (EXIGIDO_AZAR, FIN, INICIO, PRINCIPAL, REPETICIONES, Datos, agitacion, calendarios_al_azar,
-                               ganancia_final, validar, variantes_de_la_prueba_7)
+                               gana_mas, ganancia_final, validar, variantes_de_la_prueba_7, version_completa)
 
 # Las semillas 0 a 199 fueron el primer ensayo, y de la 2500 a la 2739 se usaron para escoger el límite de la
 # prueba 3. Ninguna sirve para comprobarlo: las de aquí son nuevas
@@ -56,7 +55,6 @@ SOLO_PRUEBA_3 = range(1200, 2000)
 CON_VENTAJA, VENTAJA = range(3000, 3200), 0.035
 MAXIMO_APROBADOS = 10                       # las ocho pruebas, de los 200 de OCHO_PRUEBAS
 MAXIMO_PRUEBA_3 = 52                        # de los 800 de SOLO_PRUEBA_3: 5 de cada 100, más el margen del azar
-CODIGO = ['cartera.py', 'ensayo_ronda2.py', 'estrategias.py', 'monedas.py', 'riesgo.py', 'validacion.py', 'validacion_ronda2.py']
 AGITACION_ALTA = 3                          # solo para informar: ahí la prueba 3 deja pasar más
 DESDE_EL_INICIO, NACEN = 48, 26             # monedas que ya existían en octubre de 2019 y monedas nuevas
 MUEREN, SALTAN, PAUSAN = 12, 2, 2
@@ -197,6 +195,8 @@ def ensayar(semilla: int) -> dict:
     return {'semilla': semilla, 'aprobadas': [p['numero'] for p in r['pruebas'] if p['aprobada']],
             'decision': r['decision'], **cifras, 'sharpe_btc_eth': round(r['comparacion']['sharpe_anual'], 4),
             'ganancia_rivales': [round(x['ganancia'], 4) for x in r['rivales'].values()],
+            'diferencia_limite_inferior': round(r['comparacion']['diferencia_sharpe_95']['limite_inferior'], 4),
+            'sorteos_quietos': r['comparacion']['diferencia_sharpe_95']['sorteos_quietos'],
             'operaciones': r['metricas']['num_operaciones'], 'monedas_perdidas': r['metricas']['monedas_perdidas'],
             'segundos': round(time.perf_counter() - inicio, 1)}
 
@@ -220,7 +220,8 @@ def medir_prueba_3(semilla: int, ventaja: float = 0.0) -> dict:
     azar, _ = calendarios_al_azar(datos, lambda x: (ganancia_final(x), sharpe_rapido(x)))
     ganancia, sharpe = ganancia_final(capital), sharpe_rapido(capital)
     return {'semilla': semilla, 'ganancia': round(ganancia, 2), 'sharpe_anual': round(sharpe * 365 ** 0.5, 4),
-            'azar_superado': int(supera(ganancia, azar[:, 0]).sum()), 'azar_superado_en_sharpe': int(supera(sharpe, azar[:, 1]).sum()),
+            'azar_superado': int(gana_mas(ganancia, azar[:, 0]).sum()),
+            'azar_superado_en_sharpe': int(supera(sharpe, azar[:, 1]).sum()),
             'agitacion': round(agitacion(datos), 2)}
 
 
@@ -248,16 +249,19 @@ def resumir_prueba_3(filas: list[dict]) -> dict:
 
 def _correr(funcion: Callable[[int], dict], semillas: range, resumen: Callable[[list[dict]], dict], ruta: Path) -> dict:
     """Corre los mercados que falten, guarda cada uno al terminar y devuelve el resumen."""
-    version = _huella_archivos([Path(__file__).with_name(n) for n in CODIGO])
+    version, parcial = version_completa(ensayar), ruta.with_suffix('.parcial')
     previo = json.loads(ruta.read_text(encoding='utf-8')) if ruta.exists() else {}
     filas = previo['mercados'][:len(semillas)] if previo.get('version') == version else []
+    if [f['semilla'] for f in filas] != list(semillas[:len(filas)]):
+        filas = []                                          # no son los mercados que tocan: se corren todos
     with ProcessPoolExecutor() as grupo:
         for f in grupo.map(funcion, semillas[len(filas):]):
             filas.append(f)
             print(f"  mercado {f['semilla']}: supera a {f['azar_superado']} calendarios"
                   + (f", aprueba {f['aprobadas']}, {f['decision']}" if 'aprobadas' in f else ''), flush=True)
-            ruta.write_text(json.dumps({'version': version, 'resumen': resumen(filas), 'mercados': filas},
-                                       ensure_ascii=False, indent=1), encoding='utf-8')
+            parcial.write_text(json.dumps({'version': version, 'resumen': resumen(filas), 'mercados': filas},
+                                          ensure_ascii=False, indent=1), encoding='utf-8')
+            parcial.replace(ruta)                           # si se corta justo al escribir, lo anterior sigue entero
     print(json.dumps(resumen(filas), ensure_ascii=False, indent=2))
     return resumen(filas)
 

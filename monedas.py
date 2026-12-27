@@ -52,19 +52,35 @@ COPIAS = frozenset('BETH BNSOL WBETH WBTC'.split())
 EXCLUIDAS = ATADAS | APALANCADAS | COPIAS
 
 
-def supera(valor: float | np.ndarray, limite: float | np.ndarray) -> bool | np.ndarray:
+def supera(valor: float | np.ndarray, limite: float | np.ndarray, escala: float = 0) -> bool | np.ndarray:
     """valor > limite, sin tomar por superación una igualdad que movió el redondeo.
 
     Para Python, 2.85 > 0.57 * 5 es cierto, porque 0.57 * 5 le da 2.8499999999999996.
     Los límites de las reglas se comparan con esta función, con al_menos o con
     riesgo.alcanza, nunca con > o < directo.
+
+    Args:
+        escala: tamaño de las cifras de donde sale `valor`. Hace falta cuando el
+            límite puede ser cero, porque el margen es una parte del límite. Una
+            cuenta de 20.000 que queda igual puede dar 0.000000000004 de ganancia.
     """
-    return valor > limite + MARGEN * np.abs(limite)
+    return valor > limite + MARGEN * np.maximum(np.abs(limite), escala)
 
 
 def al_menos(valor: float | np.ndarray, limite: float | np.ndarray) -> bool | np.ndarray:
     """valor >= limite, con el mismo cuidado que supera(). Una cifra indefinida no alcanza ningún límite."""
     return valor >= limite - MARGEN * np.abs(limite)
+
+
+def operaciones_invalidas(operaciones: pd.Series) -> np.ndarray:
+    """Dónde un número de operaciones falta o no es un entero desde cero.
+
+    Se mira antes de convertirlo a entero: la conversión borra la fracción, y la
+    vela quedaría como una hora sin mercado.
+    """
+    n = operaciones.to_numpy(dtype=float, na_value=np.nan)
+    with np.errstate(invalid='ignore'):                     # infinito no tiene resto: sale NaN, que tampoco es entero
+        return ~((n >= 0) & (n % 1 == 0))
 
 
 @dataclass(frozen=True)
@@ -110,14 +126,17 @@ def separar_monedas(nombre: str, velas: pd.DataFrame, fin: pd.Timestamp) -> list
             de 72 horas todavía no ha muerto.
 
     Raises:
-        ValueError: si un número de operaciones no es entero. Al convertirlo,
-            media operación quedaría en cero y la vela, en una hora sin mercado.
+        ValueError: si un número de operaciones falta o no es un entero desde
+            cero (ver operaciones_invalidas), si falta otro valor de una vela con
+            operaciones, o si las horas están repetidas o en desorden.
     """
-    if (velas['n_trades'] % 1 != 0).any():
-        raise ValueError(f"{nombre}: hay un número de operaciones que no es entero")
+    if operaciones_invalidas(velas['n_trades']).any():
+        raise ValueError(f"{nombre}: hay un número de operaciones que falta o no es un entero desde cero")
     v = velas.loc[velas['n_trades'] > 0, PRECIOS + ACTIVIDAD]
     if v.empty:
         return []
+    if not (np.isfinite(v.to_numpy(float)).all() and velas.index.is_unique and velas.index.is_monotonic_increasing):
+        raise ValueError(f"{nombre}: hay velas repetidas, en desorden o con valores vacíos")
     t = v.index
     sin_operar = np.asarray((t[1:] - t[:-1]) / HORA) - 1
     salto = supera(v['open'].to_numpy()[1:], SALTO_MAXIMO * v['close'].to_numpy()[:-1])

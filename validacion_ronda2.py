@@ -13,12 +13,18 @@ Uso, una sola vez y después de la auditoría:
 """
 from __future__ import annotations
 
+import argparse
 import hashlib
 import json
 import math
+import os
+import platform
+import re
 import sys
 from collections.abc import Callable, Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass, field
+from datetime import datetime
 from pathlib import Path
 
 import numpy as np
@@ -35,7 +41,7 @@ from estrategia import CAPITAL_INICIAL
 from estrategias import tendencia
 from laboratorio import senal_de_ejemplo
 from monedas import GRANDES, HORA, al_menos, leer_monedas, supera
-from registro import _huella_archivos, contar_intentos, correr_experimento
+from registro import contar_intentos, correr_experimento, huella_datos, leer_registro, version_motor, version_senal
 from riesgo import Riesgo
 from validacion import (CAMBIO_SENSIBILIDAD, CARPETA_RESULTADOS, CORTE_TRAMOS, EXIGIDO, PERDIDA_MAXIMA_REGIMEN,
                         RETENCION_MINIMA, UMBRAL_MES, caida_maxima, cuenta_total, deflated_sharpe, sharpe_diario,
@@ -50,13 +56,17 @@ MESES_POR_BLOQUE = 6
 HORAS_DE_BORDE = 90 * 24                    # el calendario al azar se corre al menos 90 días
 EXIGIDO_AZAR = 0.995                        # prueba 3: parte de los calendarios al azar que hay que superar
 PROPORCIONES = np.arange(1001) / 1000       # de 0 a 100 % en pasos de 0,1 puntos
-CODIGO_PRUEBAS = ['validacion.py', 'validacion_ronda2.py']                  # las ocho pruebas y todos sus límites
 
 # Huellas de los datos que se revisaron antes de la validación (están en origen.json). No se acepta ningún otro archivo
 DATOS_REVISADOS = {
     'candidatas.parquet': '71a0eb730932', 'copias_quitadas.csv': '3d3d9958e5c3', 'diario_cierre.parquet': '72bf9875d7f3',
     'diario_operaciones.parquet': 'bf448243633d', 'diario_volumen.parquet': '63b1f81fb96a', 'listas.csv': '74288cb5c6cc',
     'monedas.parquet': 'dc9745fae8a6', 'velas_01.parquet': 'd5fe50b1b172'}
+
+# Huella de las velas de la ronda 1, la misma que tienen sus experimentos en registro.db. Hace falta porque la prueba 6b
+# vuelve a correr sus 17 variantes
+RONDA1_REVISADA = '9bb021ea2bd8'
+VARIANTES_RONDA1 = 17                       # las que ya tenía registro.db antes de esta ronda
 
 ESTRATEGIA = 'tendencia_cartera'
 TEXTO = ('La misma regla de tendencia funciona mejor si el riesgo total de 1 % se reparte entre unas 30 monedas '
@@ -124,14 +134,24 @@ class Datos:
         return senales_en_lista(self.mercado, (v.entrada, v.salida), self.puestos_de(v))
 
 
+def version_completa(funcion: Callable) -> str:
+    """Huella de todo el código del proyecto que usa una función: su archivo y los que importa, directa o indirectamente.
+
+    version_senal los sigue uno por uno, pero deja fuera el motor de la ronda 1.
+    Aquí también cuenta: la prueba 6b vuelve a correr las 17 variantes de esa
+    ronda, y cambiar una comisión en costos.py mueve su límite.
+    """
+    return f'{version_senal(funcion)}+{version_motor()}'
+
+
 def huellas_de_la_validacion(datos: Datos) -> dict[str, str]:
-    """Con qué listas y con qué código de las pruebas se hizo una validación. Queda en cada fila del registro.
+    """Con qué listas y con qué código se hizo una validación. Queda en cada fila del registro.
 
     La cuenta puede salir igual con otra lista, porque solo depende de las
     monedas que compró. Las pruebas 3, 4 y 8 no: usan la lista completa.
     """
     return {'listas': hashlib.sha256(np.ascontiguousarray(datos.puestos)).hexdigest()[:12],
-            'pruebas': _huella_archivos([Path(__file__).with_name(n) for n in CODIGO_PRUEBAS])}
+            'pruebas': version_completa(validar)}
 
 
 # =============================================================================
@@ -200,7 +220,10 @@ def calendarios_al_azar(datos: Datos, medir: Callable[[np.ndarray], object] = ga
 def agitacion(datos: Datos) -> float:
     """Cuánto más se mueve el precio durante las señales de la estrategia que con el calendario corrido.
 
-    Es la varianza por hora frente al ATR de la compra. Con 1 se moverían igual.
+    Es el promedio de los cambios de cada hora al cuadrado, frente al ATR de la
+    compra. Con 1 se moverían igual. No es exactamente una varianza, porque no se
+    le quita el cambio medio: una subida constante también cuenta.
+
     Una señal de tendencia dura cuando el precio sube mucho, y entonces cada
     hora mueve más dinero. Con el calendario corrido eso se pierde, y por eso la
     prueba 3 exige superar a más del 95 % de los calendarios. Solo informa: si
@@ -337,29 +360,70 @@ def _sumas_por_mes(x: np.ndarray, dias: pd.DatetimeIndex) -> np.ndarray:
     return pd.DataFrame(x, index=dias).groupby([dias.year, dias.month]).sum().to_numpy()
 
 
+def riesgo_o_nada(media: np.ndarray, desviacion: np.ndarray, quieta: np.ndarray) -> np.ndarray:
+    """Entre qué se divide la media para sacar un Sharpe, cuando la desviación puede ser cero.
+
+    Una cuenta quieta, sin un solo cambio en todo el período, ni gana ni arriesga,
+    y su Sharpe vale 0 (regla aprobada por Kaiser el 27 de diciembre de 2026).
+    Aquí sale infinito, y 0 / infinito es 0.
+
+    Si la cuenta se movió y la desviación es cero, o tan pequeña que solo puede
+    ser redondeo, su Sharpe no existe. Sale NaN, y la validación se detiene.
+    """
+    return np.where(quieta, np.inf, np.where(desviacion > 1e-6 * np.abs(media), desviacion, np.nan))
+
+
+def sharpe_de(capital: pd.Series) -> tuple[float, np.ndarray]:
+    """Sharpe por día y rendimientos diarios de una cuenta. Ver riesgo_o_nada() si la cuenta no se movió."""
+    x = sharpe_diario(capital, CAPITAL_CARTERA)[1]
+    return float(x.mean() / riesgo_o_nada(x.mean(), x.std(ddof=1), not x.any())), x
+
+
 def suerte_maxima(retornos: np.ndarray, dias: pd.DatetimeIndex, sorteos: np.ndarray) -> float:
     """Prueba 6b: percentil 95 del mayor Sharpe diario que daría el azar entre todas las variantes.
 
     A cada variante se le quita su media, así que lo que gane en un remuestreo
     es solo suerte. Todas se remuestrean con los mismos meses.
     """
-    desviacion = retornos.std(axis=0, ddof=1)
-    centrados = retornos - retornos.mean(axis=0)
-    sumas = _sumas_por_mes(centrados, dias)[sorteos].sum(axis=1)
+    media = retornos.mean(axis=0)
+    riesgo = riesgo_o_nada(media, retornos.std(axis=0, ddof=1), ~retornos.any(axis=0))
+    sumas = _sumas_por_mes(retornos - media, dias)[sorteos].sum(axis=1)
     cuantos = _sumas_por_mes(np.ones((len(dias), 1)), dias)[sorteos].sum(axis=1)
-    sharpes = np.divide(sumas / cuantos, desviacion, out=np.zeros_like(sumas), where=desviacion > 0)
-    return float(np.percentile(sharpes.max(axis=1), 95))
+    return float(np.percentile((sumas / cuantos / riesgo).max(axis=1), 95))
 
 
-def intervalo_diferencia(a: np.ndarray, b: np.ndarray, dias: pd.DatetimeIndex, sorteos: np.ndarray) -> tuple[float, float]:
-    """Intervalo del 95 % de Sharpe(a) - Sharpe(b), anual, remuestreando las dos cuentas juntas."""
-    def sharpes(x: np.ndarray) -> np.ndarray:
+def intervalo_diferencia(a: np.ndarray, b: np.ndarray, dias: pd.DatetimeIndex, sorteos: np.ndarray) -> dict:
+    """Intervalo del 95 % de Sharpe(a) - Sharpe(b), anual, remuestreando las dos cuentas juntas.
+
+    En un sorteo puede tocar una cuenta quieta: por ejemplo, después de su parada.
+    Ahí su Sharpe vale 0. Para que eso no ayude a la estrategia, el intervalo se
+    calcula también sin esos sorteos, y decide el límite inferior más bajo de los
+    dos (regla aprobada por Kaiser el 27 de diciembre de 2026). Si son todos, no
+    hay segundo cálculo, y el límite no pasa de 0: no se demuestra nada.
+
+    Returns:
+        'intervalo', con todos los sorteos; 'sorteos_quietos', cuántos tienen
+        alguna cuenta quieta; 'sin_quietos', el intervalo sin ellos, o None si no
+        hay ninguno o si lo son todos; y 'limite_inferior', el que decide.
+    """
+    def sharpes(x: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
         n, suma, cuadrados = (_sumas_por_mes(y[:, None], dias)[:, 0][sorteos].sum(axis=1)
                               for y in (np.ones(len(x)), x, x ** 2))
-        varianza = np.maximum(cuadrados - suma ** 2 / n, 0) / (n - 1)
-        return np.divide(suma / n, np.sqrt(varianza), out=np.zeros_like(suma), where=varianza > 0)
-    diferencia = (sharpes(a) - sharpes(b)) * math.sqrt(365)
-    return float(np.percentile(diferencia, 2.5)), float(np.percentile(diferencia, 97.5))
+        quieta, desviacion = cuadrados == 0, np.sqrt(np.maximum(cuadrados - suma ** 2 / n, 0) / (n - 1))
+        return suma / n / riesgo_o_nada(suma / n, desviacion, quieta), quieta
+    (de_a, quieta_a), (de_b, quieta_b) = sharpes(a), sharpes(b)
+    diferencia, quietos = (de_a - de_b) * math.sqrt(365), quieta_a | quieta_b
+
+    def intervalo(x: np.ndarray) -> tuple[float, float]:
+        return float(np.percentile(x, 2.5)), float(np.percentile(x, 97.5))
+    todos, sin_quietos, limite = intervalo(diferencia), None, math.inf
+    if quietos.all():
+        limite = 0.0
+    elif quietos.any():
+        sin_quietos = intervalo(diferencia[~quietos])
+        limite = sin_quietos[0]
+    return {'intervalo': todos, 'sorteos_quietos': int(quietos.sum()), 'sin_quietos': sin_quietos,
+            'limite_inferior': min(todos[0], limite)}
 
 
 def tipo_de_cada_mes(m: Mercado, listas: np.ndarray) -> np.ndarray:
@@ -389,6 +453,24 @@ def retornos_ronda1(velas: pd.DataFrame, **registro) -> dict[str, np.ndarray]:
     return salida
 
 
+def versiones_corridas(**registro) -> int:
+    """Con cuántas versiones distintas se han corrido las ocho pruebas, según el registro.
+
+    Las reglas dicen que cambiarlas después de ver un resultado cuenta como una
+    variante nueva. registro.contar_intentos no lo nota si la señal y sus números
+    siguen iguales, por ejemplo al bajar el límite de una prueba. Aquí cuenta
+    toda versión de las listas o del código que usan las pruebas (ver
+    version_completa). También una corrección técnica: así nadie tiene que
+    decidir, después de ver un resultado, si un cambio era de reglas o no.
+    """
+    filas = leer_registro(**registro)
+    if filas.empty:
+        return 0
+    filas = filas[filas['estrategia'] == ESTRATEGIA]
+    return len({(d.get('listas'), d.get('pruebas'), codigo)
+                for d, codigo in zip(filas['datos'].map(json.loads), filas['version_codigo'])})
+
+
 def cifras_indefinidas(cifras: dict | list | tuple, dentro_de: str = '') -> list[str]:
     """Nombres de las cifras que no son un número finito. Con una sola no se puede aprobar ni descartar nada.
 
@@ -403,10 +485,20 @@ def cifras_indefinidas(cifras: dict | list | tuple, dentro_de: str = '') -> list
     return malas
 
 
+def gana_mas(ganancia: float | np.ndarray, que: float | np.ndarray = 0.0) -> bool | np.ndarray:
+    """Si una ganancia en USDT es mayor que otra. Un empate que movió el redondeo no es ganar."""
+    return supera(ganancia, que, escala=CAPITAL_CARTERA)
+
+
+def es_positivo(cifra: float) -> bool:
+    """Si un Sharpe o un porcentaje es mayor que cero, con el mismo cuidado."""
+    return bool(supera(cifra, 0, escala=1))
+
+
 def decidir(aprobadas: set[int], sharpe: float, sharpe_base: float, limite_diferencia: float) -> str:
     """Los tres resultados posibles de la ronda (ver 'Cómo se decide' en las reglas)."""
-    mejor = sharpe > 0 and supera(sharpe, sharpe_base)
-    if mejor and {1, 2, 3, 8} <= aprobadas and limite_diferencia > 0:
+    mejor = es_positivo(sharpe) and es_positivo(sharpe - sharpe_base)
+    if mejor and {1, 2, 3, 8} <= aprobadas and es_positivo(limite_diferencia):
         return 'mejora demostrada'
     if mejor and {1, 3, 8} <= aprobadas:
         return 'mejora sin demostrar'
@@ -422,21 +514,22 @@ NOMBRES = {1: 'Costos', 2: 'Datos nuevos', 3: 'Contra el azar', 4: 'Contra compr
 
 # La columna 'Aprueba si' de las reglas. Reciben las cifras que calcula validar()
 APRUEBA_SI: dict[int, Callable[[dict], bool]] = {
-    1: lambda c: (c['costos_por_1_5'] > 0 and c['stops_al_minimo'] > 0
+    1: lambda c: (gana_mas(c['costos_por_1_5']) and gana_mas(c['stops_al_minimo'])
                   and c['mezclas_que_ganan'] >= EXIGIDO * REPETICIONES),
-    2: lambda c: (c['sharpe_hasta_2022'] > 0 and c['sharpe_desde_2023'] > 0
+    2: lambda c: (es_positivo(c['sharpe_hasta_2022']) and es_positivo(c['sharpe_desde_2023'])
                   and al_menos(c['sharpe_desde_2023'], RETENCION_MINIMA * c['sharpe_hasta_2022'])),
     3: lambda c: c['azar_superado'] >= EXIGIDO_AZAR * REPETICIONES,
-    4: lambda c: all(supera(c['ganancia'], r['ganancia']) for r in c['rivales'].values()),
-    5: lambda c: c['mensual_limite_inferior'] > 0,
-    6: lambda c: al_menos(c['sharpe_corregido'], EXIGIDO) and supera(c['sharpe_anual'], c['sharpe_de_la_suerte']),
-    7: lambda c: all(g > 0 for g in c['sensibilidad'].values()),
+    4: lambda c: all(gana_mas(c['ganancia'], r['ganancia']) for r in c['rivales'].values()),
+    5: lambda c: es_positivo(c['mensual_limite_inferior']),
+    6: lambda c: al_menos(c['sharpe_corregido'], EXIGIDO) and es_positivo(c['sharpe_anual'] - c['sharpe_de_la_suerte']),
+    7: lambda c: all(gana_mas(g) for g in c['sensibilidad'].values()),
     8: lambda c: not c['parada'] and all(al_menos(g, -PERDIDA_MAXIMA_REGIMEN * CAPITAL_CARTERA)
                                          for g in c['por_tipo_de_mes'].values()),
 }
 
 
-def validar(datos: Datos, avisar: Callable[[str], None] = print, senal: Callable = tendencia, **registro) -> tuple[dict, pd.DataFrame]:
+def validar(datos: Datos, avisar: Callable[[str], None] = print, senal: Callable = tendencia,
+            **registro) -> tuple[dict, pd.DataFrame]:
     """Aplica las ocho pruebas y decide.
 
     Args:
@@ -468,7 +561,7 @@ def validar(datos: Datos, avisar: Callable[[str], None] = print, senal: Callable
     if not all(conciliar_cartera(m, r)['coinciden'] for r in (base, comparacion)):
         raise RuntimeError("Los tres cálculos de ganancia no coinciden: no se puede validar")
     sensibles = {v.nombre: correr(v) for v in variantes_de_la_prueba_7()}
-    diarios = {n: sharpe_diario(r.curva['capital'], CAPITAL_CARTERA)[1]
+    diarios = {n: sharpe_de(r.curva['capital'])[1]
                for n, r in {PRINCIPAL.nombre: base, COMPARACION.nombre: comparacion, **sensibles}.items()}
     diarios |= retornos_ronda1(datos.velas_ronda1, **registro)
     if contar_intentos(**registro) != len(diarios):
@@ -476,11 +569,12 @@ def validar(datos: Datos, avisar: Callable[[str], None] = print, senal: Callable
                            "Toda idea que se haya probado debe contarse, también las descartadas")
 
     capital, dias = base.curva['capital'], base.curva.resample('1D').last().index
-    sharpe, propios = sharpe_diario(capital, CAPITAL_CARTERA)
-    sharpe_base = sharpe_diario(comparacion.curva['capital'], CAPITAL_CARTERA)[0]
+    sharpe, propios = sharpe_de(capital)
+    sharpe_base = sharpe_de(comparacion.curva['capital'])[0]
+    versiones = versiones_corridas(**registro)
     caida = caida_maxima(np.r_[CAPITAL_CARTERA, capital])
     c: dict = {'ganancia': ganancia(base), 'caida_maxima_pct': caida * 100, 'sharpe_anual': sharpe * anual,
-               'variantes': len(diarios)}
+               'variantes': len(diarios) + versiones - 1, 'versiones_de_las_pruebas': versiones}
     pruebas: list[dict] = []
 
     def exigir_cifras(cifras: dict) -> None:
@@ -497,19 +591,19 @@ def validar(datos: Datos, avisar: Callable[[str], None] = print, senal: Callable
     mezclas = np.array([rapida(principal, CostosCartera(prob_stop_al_minimo=0.5, semilla=s)) for s in range(REPETICIONES)])
     c |= {'costos_por_1_5': ganancia(correr(costos=CostosCartera().por(1.5))),
           'stops_al_minimo': ganancia(correr(costos=CostosCartera(prob_stop_al_minimo=1))),
-          'mezclas_que_ganan': int((mezclas > 0).sum()),
+          'mezclas_que_ganan': int(gana_mas(mezclas).sum()),
           'mezclas_percentiles': {str(p): float(np.percentile(mezclas, p)) for p in (5, 50, 95)}}
     anotar(1, f"costos x1,5: {c['costos_por_1_5']:+,.0f} | stops al mínimo: {c['stops_al_minimo']:+,.0f} | "
               f"ganan {c['mezclas_que_ganan']} de {REPETICIONES} mezclas")
 
     # 2. Datos nuevos: cuenta nueva en cada tramo; la señal conoce la historia anterior
     for nombre, periodo in {'sharpe_hasta_2022': {'hasta': corte}, 'sharpe_desde_2023': {'desde': corte}}.items():
-        c[nombre] = sharpe_diario(correr(**periodo).curva['capital'], CAPITAL_CARTERA)[0] * anual
+        c[nombre] = sharpe_de(correr(**periodo).curva['capital'])[0] * anual
     anotar(2, f"Sharpe anual hasta 2022: {c['sharpe_hasta_2022']:.2f} | desde 2023: {c['sharpe_desde_2023']:.2f}")
 
     # 3. Contra el azar
     azar, sin_cerrar = calendarios_al_azar(datos)
-    c |= {'azar_superado': int(supera(c['ganancia'], azar).sum()), 'agitacion': agitacion(datos),
+    c |= {'azar_superado': int(gana_mas(c['ganancia'], azar).sum()), 'agitacion': agitacion(datos),
           'azar_posiciones_sin_cerrar': sin_cerrar,
           'azar_percentiles': {str(p): float(np.percentile(azar, p)) for p in (5, 50, 95, 99.5)}}
     anotar(3, f"supera a {c['azar_superado']} de {REPETICIONES} calendarios al azar "
@@ -535,15 +629,15 @@ def validar(datos: Datos, avisar: Callable[[str], None] = print, senal: Callable
     # 6. Corrección por intentos
     z = (propios - propios.mean()) / (propios.std() or 1.0)
     c |= {'sharpe_corregido': deflated_sharpe(sharpe, len(propios), float((z ** 3).mean()), float((z ** 4).mean()),
-                                              1 / (len(propios) - 1), len(diarios)),
+                                              1 / (len(propios) - 1), c['variantes']),
           'sharpe_de_la_suerte': suerte_maxima(np.column_stack(list(diarios.values())), dias, sorteos) * anual}
-    anotar(6, f"a) Sharpe corregido {c['sharpe_corregido']:.3f} con {len(diarios)} variantes | "
+    anotar(6, f"a) Sharpe corregido {c['sharpe_corregido']:.3f} con {c['variantes']} variantes | "
               f"b) Sharpe {c['sharpe_anual']:.2f} contra {c['sharpe_de_la_suerte']:.2f} de la suerte")
 
     # 7. Sensibilidad
     c['sensibilidad'] = {n: ganancia(r) for n, r in sensibles.items()}
     peor = min(c['sensibilidad'], key=c['sensibilidad'].get)
-    anotar(7, f"ganan {sum(g > 0 for g in c['sensibilidad'].values())} de {len(sensibles)} | "
+    anotar(7, f"ganan {sum(gana_mas(g) for g in c['sensibilidad'].values())} de {len(sensibles)} | "
               f"la peor: {peor}, {c['sensibilidad'][peor]:+,.0f}")
 
     # 8. Tipo de mercado
@@ -558,7 +652,7 @@ def validar(datos: Datos, avisar: Callable[[str], None] = print, senal: Callable
     fin_de_anio = capital.groupby(capital.index.year).last()
     informe = {
         'pruebas': pruebas, 'aprobada': len(aprobadas) == len(APRUEBA_SI),
-        'decision': decidir(aprobadas, sharpe, sharpe_base, diferencia[0]), **c,
+        'decision': decidir(aprobadas, sharpe, sharpe_base, diferencia['limite_inferior']), **c,
         'comparacion': {'ganancia': ganancia(comparacion), 'sharpe_anual': sharpe_base * anual,
                         'diferencia_sharpe_95': diferencia,
                         'caida_maxima_pct': caida_maxima(np.r_[CAPITAL_CARTERA, comparacion.curva['capital']]) * 100},
@@ -569,17 +663,20 @@ def validar(datos: Datos, avisar: Callable[[str], None] = print, senal: Callable
     return informe, pd.DataFrame({'principal': capital, 'comparacion': comparacion.curva['capital']})
 
 
-def cargar_datos(carpeta: Path = CARPETA_DATOS, revisados: dict[str, str] = DATOS_REVISADOS) -> Datos:
-    """Arma el mercado con lo que dejó descarga_ronda2.py.
+def cargar_datos(carpeta: Path = CARPETA_DATOS, revisados: dict[str, str] = DATOS_REVISADOS,
+                 ronda1_revisada: str = RONDA1_REVISADA) -> Datos:
+    """Arma el mercado con lo que dejó descarga_ronda2.py, y carga las velas de la ronda 1.
 
     Args:
         revisados: huella de cada archivo que se acepta (ver DATOS_REVISADOS).
+        ronda1_revisada: huella de las velas de la ronda 1 (ver RONDA1_REVISADA).
 
     Raises:
         FileNotFoundError: si falta la descarga.
         ValueError: si los datos los armó otra versión del código, si algún
-            archivo falta, sobra o no es el que se revisó, si BTC y ETH no son
-            los de la ronda 1, o si hay velas del examen.
+            archivo falta, sobra o no es el que se revisó, si las velas de la
+            ronda 1 cambiaron, si BTC y ETH no son iguales en las dos rondas, o
+            si hay velas del examen.
     """
     ronda2 = carpeta / 'ronda2'
     if not (ronda2 / 'origen.json').exists():
@@ -590,6 +687,9 @@ def cargar_datos(carpeta: Path = CARPETA_DATOS, revisados: dict[str, str] = DATO
     huellas = huellas_de_archivos(ronda2)
     if otros := sorted(n for n in huellas.keys() | revisados.keys() if huellas.get(n) != revisados.get(n)):
         raise ValueError(f"estos archivos no son los que se revisaron: {otros}. Pásale este mensaje a Claude")
+    ronda1 = agregar_indicadores(cargar_velas_diseno(carpeta))
+    if huella_datos(ronda1, ronda1.assign(senal=0))['huella'] != ronda1_revisada:
+        raise ValueError("las velas de la ronda 1 no son las que se usaron entonces. Pásale este mensaje a Claude")
 
     def revisadas():
         for x in leer_monedas(ronda2):
@@ -599,31 +699,119 @@ def cargar_datos(carpeta: Path = CARPETA_DATOS, revisados: dict[str, str] = DATO
     variantes = {(v.entrada, v.salida) for v in [PRINCIPAL, *variantes_de_la_prueba_7()]}
     mercado = armar_mercado(revisadas(), INICIO, FIN, sorted(variantes))
     puestos = tabla_de_puestos(mercado, pd.read_csv(ronda2 / 'listas.csv', parse_dates=['mes']))
-    ronda1 = agregar_indicadores(cargar_velas_diseno(carpeta))
     for g in GRANDES:
         if not np.array_equal(ronda1.loc[ronda1['ticker'] == g, 'close'], mercado.cierra[mercado.monedas.index(g)]):
             raise ValueError(f"las velas de {g} no son las mismas que en la ronda 1")
     return Datos(mercado, puestos, ronda1)
 
 
+# =============================================================================
+# UNA SOLA CORRIDA CON LOS DATOS REALES
+# =============================================================================
+
+class CorridaRepetidaError(Exception):
+    """Ya hay una corrida con los datos reales, o está empezando otra."""
+
+
+TERMINO = 'La corrida terminó.'
+
+
+def nombre_de_la_corrida(carpeta: Path, repite: str = '', motivo: str = '') -> str:
+    """'ronda2' la primera vez. Las siguientes, 'ronda2_2', 'ronda2_3'...
+
+    Repetir es una decisión de Kaiser, y cada una autoriza una sola corrida: hay
+    que decir cuál se repite, que debe ser la última, y por qué. Una corrida que
+    se cortó también cuenta, porque pudo mostrar parte del resultado. Y si alguien
+    borra sus archivos, todavía la delata el registro.
+
+    Raises:
+        CorridaRepetidaError: si ya hubo una corrida y falta esa decisión.
+    """
+    nombres = [r.stem for r in carpeta.glob('ronda2*') if r.suffix in ('.txt', '.json')]
+    numeros = [int(n[len('ronda2_'):] or 1) for n in nombres if re.fullmatch(r'ronda2(_[0-9]+)?', n)]
+    k = max([*numeros, int(versiones_corridas() > 0)])
+    ultima, nueva = ('' if n == 0 else 'ronda2' if n == 1 else f'ronda2_{n}' for n in (k, k + 1))
+    if repite != ultima or (ultima and not motivo.strip()):
+        if not ultima:
+            raise CorridaRepetidaError("No hay ninguna corrida que repetir")
+        acta = carpeta / f'{ultima}.txt'
+        estado = ("no tiene su archivo .txt" if not acta.exists()
+                  else "terminó" if TERMINO in acta.read_text(encoding='utf-8') else "no terminó")
+        raise CorridaRepetidaError(
+            f"Las ocho pruebas ya se corrieron, y no se repiten. La última corrida es {ultima}, y {estado}. "
+            f"Sus archivos van en {carpeta}.\n"
+            f'Repetirla es una decisión de Kaiser, y queda escrita: --con-datos-reales --repetir {ultima} "el motivo"')
+    return nueva
+
+
+@contextmanager
+def reservar_corrida(carpeta: Path, repite: str = '', motivo: str = '') -> Iterator[tuple[str, Callable[[str], None]]]:
+    """Reserva la corrida antes de calcular nada, y anota en un archivo todo lo que se ve en ella.
+
+    El sistema no deja crear dos veces el mismo archivo: si dos programas empiezan
+    a la vez, el segundo se detiene. Cada línea se guarda antes de mostrarse. Si la
+    corrida se corta, ahí queda lo que se alcanzó a ver, sin la línea final.
+
+    Args:
+        repite, motivo: ver nombre_de_la_corrida.
+
+    Yields:
+        (nombre de los archivos de esta corrida, función que anota y muestra una línea).
+    """
+    nombre = nombre_de_la_corrida(carpeta, repite, motivo)
+    try:
+        acta = open(carpeta / f'{nombre}.txt', 'x', encoding='utf-8', newline='\n')
+    except FileExistsError:
+        raise CorridaRepetidaError("Otra corrida empezó al mismo tiempo. Esta no calculó nada") from None
+
+    def escribir(linea: str) -> None:
+        acta.write(linea + '\n')
+        acta.flush()
+        os.fsync(acta.fileno())
+        print(linea)
+    with acta:
+        escribir(f"Corrida {nombre}, empezó el {datetime.now():%Y-%m-%d a las %H:%M:%S}. Python {platform.python_version()}, "
+                 f"numpy {np.__version__}, pandas {pd.__version__}")
+        if repite:
+            escribir(f"Repite la corrida {repite}, por decisión de Kaiser: {motivo.strip()}")
+        try:
+            yield nombre, escribir
+        except BaseException as e:
+            escribir(f"SE DETUVO: {type(e).__name__}: {e}")
+            raise
+        escribir(TERMINO)
+
+
 def main() -> int:
-    if sys.argv[1:] != ['--con-datos-reales']:
+    opciones = argparse.ArgumentParser(description="Las ocho pruebas de la ronda 2.")
+    opciones.add_argument('--con-datos-reales', action='store_true', help="las corre. Una sola vez, después de la auditoría")
+    opciones.add_argument('--repetir', nargs=2, metavar=('CORRIDA', 'MOTIVO'), default=('', ''),
+                          help="las corre de nuevo, si Kaiser lo decidió")
+    pide = opciones.parse_args()
+    if not pide.con_datos_reales:
         print("Las ocho pruebas de la ronda 2 se corren una sola vez, después de que ChatGPT audite el motor.\n"
               "Cuando Claude lo indique: python validacion_ronda2.py --con-datos-reales")
         return 1
-    salida = CARPETA_RESULTADOS / 'ronda2.json'
-    if salida.exists():
-        print(f"Las ocho pruebas ya se corrieron y no se repiten. El resultado está en {salida}")
+    if (cuantas := contar_intentos()) < VARIANTES_RONDA1:       # con otro registro no se nota qué ideas ya se probaron
+        print(f"registro.db tiene {cuantas} variantes, y en la ronda 1 se probaron {VARIANTES_RONDA1}: no es el del proyecto. "
+              "Pásale este mensaje a Claude")
         return 1
-    datos = cargar_datos()
     CARPETA_RESULTADOS.mkdir(exist_ok=True)
-    print("Cantidades en USDT, sobre una cuenta simulada de 20.000.\n\nTENDENCIA CON 30 MONEDAS")
-    r, curva = validar(datos)
-    print(f"  VEREDICTO: {'APRUEBA LAS OCHO' if r['aprobada'] else 'NO APRUEBA LAS OCHO'} "
-          f"({sum(p['aprobada'] for p in r['pruebas'])} de 8)")
-    print(f"  FRENTE A BTC Y ETH: {r['decision'].upper()}")
-    salida.write_text(json.dumps(r, ensure_ascii=False, indent=2), encoding='utf-8')
-    curva.resample('1D').last().to_csv(CARPETA_RESULTADOS / 'ronda2_curva.csv')
+    try:
+        nombre_de_la_corrida(CARPETA_RESULTADOS, *pide.repetir)             # si no se puede, ni siquiera carga los datos
+        datos = cargar_datos()
+        with reservar_corrida(CARPETA_RESULTADOS, *pide.repetir) as (nombre, escribir):
+            escribir("Cantidades en USDT, sobre una cuenta simulada de 20.000.\n\nTENDENCIA CON 30 MONEDAS")
+            r, curva = validar(datos, escribir)
+            salida = json.dumps(r, ensure_ascii=False, indent=2)
+            (CARPETA_RESULTADOS / f'{nombre}.json').write_text(salida, encoding='utf-8')
+            curva.resample('1D').last().to_csv(CARPETA_RESULTADOS / f'{nombre}_curva.csv')
+            escribir(f"  VEREDICTO: {'APRUEBA LAS OCHO' if r['aprobada'] else 'NO APRUEBA LAS OCHO'} "
+                     f"({sum(p['aprobada'] for p in r['pruebas'])} de 8)")
+            escribir(f"  FRENTE A BTC Y ETH: {r['decision'].upper()}")
+    except CorridaRepetidaError as e:
+        print(e)
+        return 1
     return 0
 
 

@@ -46,7 +46,7 @@ from data_engine import cargar_parquet
 from descarga import (CARPETA_DATOS, COLUMNAS_BINANCE, INICIO_EXAMEN, INTENTOS, ArchivoCorruptoError,
                       DatosInvalidosError, _a_fecha, _leer_url, lista_meses)
 from monedas import (ACTIVIDAD, EXCLUIDAS, GRANDES, HORA, PRECIOS, Moneda, guardar_diario, guardar_monedas,
-                     listas_mensuales, resumir_por_dia, separar_monedas)
+                     listas_mensuales, operaciones_invalidas, resumir_por_dia, separar_monedas)
 from registro import _huella_archivos
 
 URL_LISTADO = 'https://s3-ap-northeast-1.amazonaws.com/data.binance.vision'
@@ -118,28 +118,24 @@ def meses_publicados(par: str, url: str = URL_LISTADO) -> list[str]:
 # 2. DESCARGA
 # =============================================================================
 
-def _no_es_entero(operaciones: pd.Series) -> pd.Series:
-    """Dónde un número de operaciones no es un entero desde cero. Se mira antes de convertirlo, que borraría la fracción."""
-    return ~((operaciones >= 0) & (operaciones % 1 == 0))
-
-
 def leer_velas(contenido: bytes) -> pd.DataFrame:
     """Convierte un .zip mensual ya verificado en velas con su volumen en USDT.
 
     Raises:
-        DatosInvalidosError: si un número de operaciones no es un entero desde
-            cero. Convertirlo a entero escondería el problema.
+        DatosInvalidosError: si una hora o un número de operaciones no está
+            escrito solo con cifras. Se mira el texto, porque al convertirlo a
+            número 1.0000000000000001 ya es 1.
     """
     with zipfile.ZipFile(io.BytesIO(contenido)) as z, z.open(z.namelist()[0]) as f:
         crudo = pd.read_csv(f, header=None, names=COLUMNAS_BINANCE, dtype=str)
-    if not crudo['open_time'].iloc[0].isdigit():            # algunos archivos traen encabezado
+    if crudo['open_time'].iloc[0] == 'open_time':           # algunos archivos traen encabezado
         crudo = crudo.iloc[1:]
-    operaciones = pd.to_numeric(crudo['n_trades'])
-    if (imposibles := _no_es_entero(operaciones)).any():
-        raise DatosInvalidosError(f"número de operaciones imposible: {crudo['n_trades'][imposibles].iloc[0]}")
+    for columna, que in [('open_time', 'hora'), ('n_trades', 'número de operaciones')]:
+        if (malas := ~crudo[columna].str.fullmatch('[0-9]+', na=False)).any():
+            raise DatosInvalidosError(f"{que} imposible: {crudo[columna][malas].iloc[0]!r}")
     v = pd.DataFrame({c: pd.to_numeric(crudo[c]) for c in PRECIOS}).assign(
         volumen_usdt=pd.to_numeric(crudo['quote_volume']), compra_usdt=pd.to_numeric(crudo['taker_buy_quote']),
-        n_trades=operaciones.astype('int64'))
+        n_trades=pd.to_numeric(crudo['n_trades']).astype('int64'))
     return v.set_index(pd.DatetimeIndex(_a_fecha(crudo['open_time']), name='timestamp').as_unit('ns'))
 
 
@@ -192,7 +188,7 @@ def revisar_velas(v: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
         'fuera de hora': v.index != v.index.floor('h'),
         'desordenada': np.diff(v.index.to_numpy('datetime64[ns]'), prepend=np.datetime64('1970-01-01')) < np.timedelta64(0),
         'valor vacío o infinito': ~np.isfinite(v.to_numpy(float)).all(axis=1),
-        'número de operaciones imposible': _no_es_entero(v['n_trades']),
+        'número de operaciones imposible': operaciones_invalidas(v['n_trades']),
         'precio no positivo': (ohlc <= 0).any(axis=1),
         'máximo menor': v['high'] < ohlc.max(axis=1),
         'mínimo mayor': v['low'] > ohlc.min(axis=1),
@@ -383,13 +379,15 @@ def construir(destino: Path = CARPETA_DATOS, temporal: Path = CARPETA_TEMPORAL,
     guardar_diario(diario, carpeta)
     listas.to_csv(carpeta / 'listas.csv', index=False)
     copias.to_csv(carpeta / 'copias_quitadas.csv', index=False)
+    informe = {'pares': len(pares), 'nuevos': nuevos, 'monedas': diario.volumen.shape[1], 'usadas': len(usadas),
+               'muertas': int(diario.muere.notna().sum()), 'por_mes': listas.groupby('mes').size(),
+               'copias': copias.groupby('par').size(), 'sin_archivo': meses_sin_archivo(pares, temporal),
+               'ronda1': ronda1, 'ultima': INICIO_EXAMEN - HORA,
+               'bytes': sum(r.stat().st_size for r in carpeta.iterdir())}
+    # Lo último de todo: si algo de lo anterior falla, los datos quedan sin autorizar
     origen = {'codigo': version_datos(), 'pares': len(pares), 'archivos': huellas_de_archivos(carpeta)}
     (carpeta / 'origen.json').write_text(json.dumps(origen, indent=1), encoding='utf-8')
-    return {'pares': len(pares), 'nuevos': nuevos, 'monedas': diario.volumen.shape[1], 'usadas': len(usadas),
-            'muertas': int(diario.muere.notna().sum()), 'por_mes': listas.groupby('mes').size(),
-            'copias': copias.groupby('par').size(), 'sin_archivo': meses_sin_archivo(pares, temporal),
-            'ronda1': ronda1, 'ultima': INICIO_EXAMEN - HORA,
-            'bytes': sum(r.stat().st_size for r in carpeta.iterdir())}
+    return informe
 
 
 def main() -> int:

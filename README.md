@@ -56,7 +56,7 @@ flowchart LR
 | `tests_descarga.py` | 15 tests de la descarga, sin usar internet |
 | `tests_motor.py` | 52 tests de costos, riesgo, backtest realista y registro |
 | `tests_validacion.py` | 23 tests de las estrategias y de las ocho pruebas |
-| `tests_ronda2.py` | 102 tests de la ronda 2: descarga, listas, motor y pruebas |
+| `tests_ronda2.py` | 111 tests de la ronda 2: descarga, listas, motor y pruebas |
 | `main.py` | Orquesta el pipeline completo |
 
 ---
