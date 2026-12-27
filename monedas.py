@@ -108,7 +108,13 @@ def separar_monedas(nombre: str, velas: pd.DataFrame, fin: pd.Timestamp) -> list
             high, low, close, volumen_usdt, compra_usdt y n_trades.
         fin: última hora de los datos. Una moneda que dejó de operar hace menos
             de 72 horas todavía no ha muerto.
+
+    Raises:
+        ValueError: si un número de operaciones no es entero. Al convertirlo,
+            media operación quedaría en cero y la vela, en una hora sin mercado.
     """
+    if (velas['n_trades'] % 1 != 0).any():
+        raise ValueError(f"{nombre}: hay un número de operaciones que no es entero")
     v = velas.loc[velas['n_trades'] > 0, PRECIOS + ACTIVIDAD]
     if v.empty:
         return []

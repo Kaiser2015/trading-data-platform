@@ -52,6 +52,12 @@ EXIGIDO_AZAR = 0.995                        # prueba 3: parte de los calendarios
 PROPORCIONES = np.arange(1001) / 1000       # de 0 a 100 % en pasos de 0,1 puntos
 CODIGO_PRUEBAS = ['validacion.py', 'validacion_ronda2.py']                  # las ocho pruebas y todos sus límites
 
+# Huellas de los datos que se revisaron antes de la validación (están en origen.json). No se acepta ningún otro archivo
+DATOS_REVISADOS = {
+    'candidatas.parquet': '71a0eb730932', 'copias_quitadas.csv': '3d3d9958e5c3', 'diario_cierre.parquet': '72bf9875d7f3',
+    'diario_operaciones.parquet': 'bf448243633d', 'diario_volumen.parquet': '63b1f81fb96a', 'listas.csv': '74288cb5c6cc',
+    'monedas.parquet': 'dc9745fae8a6', 'velas_01.parquet': 'd5fe50b1b172'}
+
 ESTRATEGIA = 'tendencia_cartera'
 TEXTO = ('La misma regla de tendencia funciona mejor si el riesgo total de 1 % se reparte entre unas 30 monedas '
          'que entre BTC y ETH.')
@@ -215,20 +221,50 @@ def agitacion(datos: Datos) -> float:
     return float(media(principal) / np.mean(corridos))
 
 
+def repartir(valor: np.ndarray, efectivo: np.ndarray, proporciones: np.ndarray, en_lista: np.ndarray, opera: np.ndarray,
+             al_comprar: np.ndarray, al_vender: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Un ajuste del rival, con costos: cuánto queda en cada moneda y cuánto en efectivo.
+
+    Cada cuenta puede tener invertida su proporción fija del capital, y nada más.
+    Una moneda que no opera en esta hora no se toca, y su valor ocupa parte de
+    esa proporción. Las monedas de la lista que sí operan quedan todas iguales,
+    con lo más que permitan dos topes:
+      - la parte de cada una, que es la proporción entre todas las de la lista;
+      - lo que queda de la proporción al descontar lo que no se puede vender.
+    Lo demás es efectivo.
+
+    Args:
+        valor: USDT en cada moneda antes del ajuste. Una fila por cuenta y una
+            columna por moneda.
+        efectivo, proporciones: un valor por cuenta.
+        en_lista, opera, al_comprar, al_vender: un valor por moneda.
+
+    Returns:
+        (USDT en cada moneda, efectivo) después de pagar los costos.
+    """
+    inmovil = np.where(opera, 0, valor).sum(axis=1)
+    de_la_lista, abiertas = max(int(en_lista.sum()), 1), max(int((en_lista & opera).sum()), 1)
+    antes = capital = efectivo + valor.sum(axis=1)
+    for _ in range(30):                                         # el costo depende de lo que se ajusta, y al revés
+        tope = capital * proporciones
+        libre = np.where(supera(tope, inmovil), tope - inmovil, 0)
+        nuevo = np.where(opera, np.minimum(tope / de_la_lista, libre / abiertas)[:, None] * en_lista, valor)
+        cambio = nuevo - valor
+        capital = antes - np.where(cambio > 0, cambio * al_comprar, -cambio * al_vender).sum(axis=1)
+    return nuevo, capital - nuevo.sum(axis=1)
+
+
 def curva_del_rival(m: Mercado, listas: np.ndarray, costos: CostosCartera, proporciones: np.ndarray) -> Iterator[np.ndarray]:
     """Prueba 4: comprar y mantener una proporción fija del capital, con ajuste mensual y costos.
 
-    En la primera hora de cada mes reparte la proporción invertida por partes
-    iguales entre las monedas de la lista y deja el resto en efectivo. Solo
-    compra y vende lo que opera en esa hora. Si algo no opera, ajusta lo demás, y
-    repite el ajuste en la primera hora en que vuelva a operar.
+    En la primera hora de cada mes ajusta lo que opera en esa hora (ver
+    repartir). Si algo no opera, repite el ajuste en la primera hora en que
+    vuelva a operar. Una moneda que dejó de operar para siempre se queda a su
+    último precio hasta el final.
 
-    Lo que no se puede vender sigue contando a su último precio, y su dinero
-    queda inmovilizado: las compras usan solo el efectivo que hay. Una moneda que
-    dejó de operar para siempre se queda así hasta el final.
-
-    Cada decisión usa solo lo que se sabe en esa hora. No mira si una moneda va a
-    volver a operar.
+    Cada decisión usa solo lo que se sabe en esa hora: no mira si una moneda va a
+    volver a operar. Y cada proporción es una cuenta aparte: lo que espera y lo
+    que ajusta no depende de qué otras se calculen al mismo tiempo.
 
     Yields:
         Capital al cierre de cada hora, por tramos seguidos. Una fila por
@@ -242,34 +278,27 @@ def curva_del_rival(m: Mercado, listas: np.ndarray, costos: CostosCartera, propo
     tiene = np.zeros((len(proporciones), len(m.monedas)))       # unidades de cada moneda
     efectivo = np.full(len(proporciones), CAPITAL_CARTERA)
 
-    for lista, a, b in zip(listas, bordes[:-1], bordes[1:]):
+    for lista, a, b in zip(listas, bordes[:-1], bordes[1:], strict=True):
         lista = lista[lista >= 0]
-        usadas = np.union1d(np.flatnonzero(tiene.any(axis=0)), lista)
-        en_lista, compra, vende = np.isin(usadas, lista), al_comprar[usadas], al_vender[usadas]
-        faltan, desde = np.ones(len(usadas), dtype=bool), a     # lo que este mes todavía no se ha podido ajustar
+        usadas = np.union1d(np.flatnonzero(tiene.any(axis=0)), lista)       # si solo la tiene otra cuenta, vale 0 en esta
+        en_lista, desde = np.isin(usadas, lista), a
+        faltan = en_lista | (tiene[:, usadas] > 0)              # lo que cada cuenta no ha podido ajustar este mes
+        alguna = faltan.any(axis=0)
         for h in range(a, b):
             opera = m.opera[usadas, h]
-            if not (faltan & opera).any():
+            if not (alguna & opera).any():
                 continue
             if desde < h:
                 yield efectivo[:, None] + tiene[:, usadas] @ m.cierra[usadas, desde:h]
                 desde = h
-            precio = m.abre[usadas, h]
-            valor = tiene[:, usadas] * precio
-            antes = despues = efectivo + valor.sum(axis=1)
-            for _ in range(30):                                 # el costo depende de lo que se ajusta, y al revés
-                meta = np.where(opera, (despues * proporciones)[:, None] * en_lista / len(lista), valor)
-                cambio = meta - valor
-                despues = antes - np.where(cambio > 0, cambio * compra, -cambio * vende).sum(axis=1)
-            # Primero vende. Después compra, y si el efectivo no alcanza recorta todas las compras por igual
-            hay = efectivo + (np.maximum(-cambio, 0) * (1 - vende)).sum(axis=1)
-            piden = (np.maximum(cambio, 0) * (1 + compra)).sum(axis=1)
-            parte = np.minimum(1, np.divide(hay, piden, out=np.ones_like(hay), where=piden > 0))
-            efectivo = hay - piden * parte
-            nuevo = np.where(cambio > 0, valor + cambio * parte[:, None], meta)
-            tiene[:, usadas] = np.where(opera, nuevo / precio, tiene[:, usadas])
-            faltan &= ~opera
-            if not faltan.any():
+            cuentas = np.flatnonzero((faltan & opera).any(axis=1))
+            unidades, precio = tiene[np.ix_(cuentas, usadas)], m.abre[usadas, h]
+            nuevo, efectivo[cuentas] = repartir(unidades * precio, efectivo[cuentas], proporciones[cuentas], en_lista, opera,
+                                                al_comprar[usadas], al_vender[usadas])
+            tiene[np.ix_(cuentas, usadas)] = np.where(opera, nuevo / precio, unidades)
+            faltan[cuentas] &= ~opera
+            alguna = faltan.any(axis=0)
+            if not alguna.any():
                 break
         yield efectivo[:, None] + tiene[:, usadas] @ m.cierra[usadas, desde:b]
 
@@ -338,7 +367,7 @@ def tipo_de_cada_mes(m: Mercado, listas: np.ndarray) -> np.ndarray:
     meses = mes_de_cada_hora(m.horas)
     bordes = np.r_[np.flatnonzero(np.diff(meses, prepend=-1)), len(meses)]
     cambio = np.array([(m.cierra[lista[lista >= 0], b - 1] / m.abre[lista[lista >= 0], a] - 1).mean()
-                       for lista, a, b in zip(listas, bordes[:-1], bordes[1:])])
+                       for lista, a, b in zip(listas, bordes[:-1], bordes[1:], strict=True)])
     return np.where(supera(cambio, UMBRAL_MES), 'subida', np.where(supera(-UMBRAL_MES, cambio), 'caída', 'lateral'))
 
 
@@ -360,11 +389,14 @@ def retornos_ronda1(velas: pd.DataFrame, **registro) -> dict[str, np.ndarray]:
     return salida
 
 
-def cifras_indefinidas(cifras: dict, dentro_de: str = '') -> list[str]:
-    """Nombres de las cifras que no son un número finito. Con una sola no se puede aprobar ni descartar nada."""
+def cifras_indefinidas(cifras: dict | list | tuple, dentro_de: str = '') -> list[str]:
+    """Nombres de las cifras que no son un número finito. Con una sola no se puede aprobar ni descartar nada.
+
+    También busca dentro de grupos y de listas, donde el nombre es el puesto.
+    """
     malas = []
-    for nombre, x in cifras.items():
-        if isinstance(x, dict):
+    for nombre, x in cifras.items() if isinstance(cifras, dict) else enumerate(cifras, start=1):
+        if isinstance(x, (dict, list, tuple)):
             malas += cifras_indefinidas(x, f'{dentro_de}{nombre}, ')
         elif isinstance(x, float) and not math.isfinite(x):
             malas.append(f'{dentro_de}{nombre}')
@@ -522,10 +554,9 @@ def validar(datos: Datos, avisar: Callable[[str], None] = print, senal: Callable
            + (f" | parada por caída: {c['parada'][:10]}" if c['parada'] else ' | sin parada'))
 
     diferencia = intervalo_diferencia(propios, diarios[COMPARACION.nombre], dias, sorteos)
-    exigir_cifras({'Sharpe': sharpe, 'Sharpe de BTC y ETH': sharpe_base, 'diferencia de Sharpe': diferencia[0]})
     aprobadas = {p['numero'] for p in pruebas if p['aprobada']}
     fin_de_anio = capital.groupby(capital.index.year).last()
-    return {
+    informe = {
         'pruebas': pruebas, 'aprobada': len(aprobadas) == len(APRUEBA_SI),
         'decision': decidir(aprobadas, sharpe, sharpe_base, diferencia[0]), **c,
         'comparacion': {'ganancia': ganancia(comparacion), 'sharpe_anual': sharpe_base * anual,
@@ -533,18 +564,22 @@ def validar(datos: Datos, avisar: Callable[[str], None] = print, senal: Callable
                         'caida_maxima_pct': caida_maxima(np.r_[CAPITAL_CARTERA, comparacion.curva['capital']]) * 100},
         'metricas': json.loads(base.metricas.to_json(orient='index'))['CUENTA'],
         'por_anio': dict(zip(map(str, fin_de_anio.index), np.diff(np.r_[CAPITAL_CARTERA, fin_de_anio]).tolist())),
-        'huellas': {'mercado': m.huellas[0], **huellas},
-    }, pd.DataFrame({'principal': capital, 'comparacion': comparacion.curva['capital']})
+        'huellas': {'mercado': m.huellas[0], **huellas}}
+    exigir_cifras(informe)                                      # ninguna, en todo lo que se entrega
+    return informe, pd.DataFrame({'principal': capital, 'comparacion': comparacion.curva['capital']})
 
 
-def cargar_datos(carpeta: Path = CARPETA_DATOS) -> Datos:
+def cargar_datos(carpeta: Path = CARPETA_DATOS, revisados: dict[str, str] = DATOS_REVISADOS) -> Datos:
     """Arma el mercado con lo que dejó descarga_ronda2.py.
+
+    Args:
+        revisados: huella de cada archivo que se acepta (ver DATOS_REVISADOS).
 
     Raises:
         FileNotFoundError: si falta la descarga.
         ValueError: si los datos los armó otra versión del código, si algún
-            archivo cambió después de la descarga, si BTC y ETH no son los de la
-            ronda 1, o si hay velas del examen.
+            archivo falta, sobra o no es el que se revisó, si BTC y ETH no son
+            los de la ronda 1, o si hay velas del examen.
     """
     ronda2 = carpeta / 'ronda2'
     if not (ronda2 / 'origen.json').exists():
@@ -553,8 +588,8 @@ def cargar_datos(carpeta: Path = CARPETA_DATOS) -> Datos:
     if origen['codigo'] != version_datos():
         raise ValueError("los datos son de otra versión del código: vuelve a correr `python descarga_ronda2.py`")
     huellas = huellas_de_archivos(ronda2)
-    if cambiados := [n for n, h in origen['archivos'].items() if huellas.get(n) != h]:
-        raise ValueError(f"estos archivos no son los que dejó la descarga: {cambiados}. Vuelve a correrla")
+    if otros := sorted(n for n in huellas.keys() | revisados.keys() if huellas.get(n) != revisados.get(n)):
+        raise ValueError(f"estos archivos no son los que se revisaron: {otros}. Pásale este mensaje a Claude")
 
     def revisadas():
         for x in leer_monedas(ronda2):
@@ -576,6 +611,10 @@ def main() -> int:
         print("Las ocho pruebas de la ronda 2 se corren una sola vez, después de que ChatGPT audite el motor.\n"
               "Cuando Claude lo indique: python validacion_ronda2.py --con-datos-reales")
         return 1
+    salida = CARPETA_RESULTADOS / 'ronda2.json'
+    if salida.exists():
+        print(f"Las ocho pruebas ya se corrieron y no se repiten. El resultado está en {salida}")
+        return 1
     datos = cargar_datos()
     CARPETA_RESULTADOS.mkdir(exist_ok=True)
     print("Cantidades en USDT, sobre una cuenta simulada de 20.000.\n\nTENDENCIA CON 30 MONEDAS")
@@ -583,7 +622,7 @@ def main() -> int:
     print(f"  VEREDICTO: {'APRUEBA LAS OCHO' if r['aprobada'] else 'NO APRUEBA LAS OCHO'} "
           f"({sum(p['aprobada'] for p in r['pruebas'])} de 8)")
     print(f"  FRENTE A BTC Y ETH: {r['decision'].upper()}")
-    (CARPETA_RESULTADOS / 'ronda2.json').write_text(json.dumps(r, ensure_ascii=False, indent=2), encoding='utf-8')
+    salida.write_text(json.dumps(r, ensure_ascii=False, indent=2), encoding='utf-8')
     curva.resample('1D').last().to_csv(CARPETA_RESULTADOS / 'ronda2_curva.csv')
     return 0
 

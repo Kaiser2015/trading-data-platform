@@ -73,7 +73,7 @@ Ronda 2, una sola cuenta para unas 30 monedas (el detalle está en `docs/DETALLE
 
 - `monedas.py`: separa las monedas que usaron el mismo nombre (`LUNA`, `LUNA.2`) y elige la lista de cada mes.
 - `cartera.py`: el motor. Recibe una tabla con una fila por señal, no una columna `senal`. `_recorrer` solo usa números y arreglos para que numba pueda compilarlo; sin numba da lo mismo, más lento.
-- `validacion_ronda2.py`: las ocho pruebas de la ronda 2. `APRUEBA_SI` tiene los límites de las reglas. Solo acepta datos armados con la misma versión de `descarga_ronda2.py`, `monedas.py` y `riesgo.py`: si uno cambia, hay que volver a correr la descarga, que aprovecha lo ya bajado.
+- `validacion_ronda2.py`: las ocho pruebas de la ronda 2. `APRUEBA_SI` tiene los límites de las reglas. Solo acepta los ocho archivos de datos que ya se revisaron (`DATOS_REVISADOS`), armados con la misma versión de `descarga_ronda2.py`, `monedas.py` y `riesgo.py`: si uno cambia, hay que volver a correr la descarga, que aprovecha lo ya bajado.
 
 ### Quién hace qué
 
@@ -91,7 +91,8 @@ Ronda 2, una sola cuenta para unas 30 monedas (el detalle está en `docs/DETALLE
 - **Los límites de las ocho pruebas de la etapa 3 no se ajustan** después de ver un resultado.
 - **Las comparaciones contra un límite usan `riesgo.alcanza`, `monedas.supera` o `monedas.al_menos`,** no `<=` ni `>` directo: el redondeo puede saltarse un stop o convertir una igualdad en una superación.
 - **Una vela que se contradice detiene el programa.** No se descarta ni se convierte en una hora sin operaciones, porque podría esconder un stop.
-- **Toda decisión simulada usa solo lo que se sabe en esa hora, también la de los rivales con que se compara.** Se prueba cambiando el futuro y comprobando que lo anterior queda igual. La segunda versión que se escribe para las pruebas no debe repetir las suposiciones de la primera.
+- **Toda decisión simulada usa solo lo que se sabe en esa hora, también la de los rivales con que se compara.** Se prueba cambiando el futuro y comprobando que lo anterior queda igual. La segunda versión que se escribe para las pruebas no debe repetir las suposiciones de la primera, y otra prueba comprueba la regla misma, sin usar ninguna de las dos.
+- **Si varias cuentas se calculan juntas, cada una debe dar lo mismo sola.**
 - **Las señales nuevas comparan `close > close` de hace 20 velas** en lugar de la SMA20 contra la anterior: es lo mismo, sin error de redondeo.
 - **Todo hallazgo de una auditoría** se reproduce primero, se corrige con una prueba que falle sin la corrección, y se responde en `auditorias/`.
 - **Cada entrega** actualiza `docs/BITACORA.md`, y `docs/DECISIONES.md` si se decidió algo.

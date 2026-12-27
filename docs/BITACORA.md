@@ -2,6 +2,16 @@
 
 Lo más reciente va arriba. Una entrada por entrega.
 
+## 2026-12-26: ronda 2, tercera auditoría
+
+- ChatGPT confirma las seis correcciones anteriores, los datos y el límite de 995, pero no aprueba. Encontró tres problemas más y tres observaciones menores. Los seis se repitieron y están corregidos.
+- Dos eran del rival de la prueba 4. No contaba como invertido lo que no podía vender, así que podía pasarse de su proporción. Y el resultado de una proporción cambiaba según qué otras se calcularan con ella.
+- El tercero era de la descarga: aceptaba un archivo guardado con una fracción de operación. En los datos reales no hay ninguna.
+- La validación solo acepta los ocho archivos de datos que ya se revisaron, y se niega a correr si ya hay un resultado.
+- `tests_ronda2.py` pasa de 94 a 102 pruebas. Los 1.200 mercados inventados se corrieron otra vez: solo cambió uno, que ya no aprueba la prueba 4.
+- El límite de 995, las reglas, el motor de la cuenta y `registro.db` no cambiaron.
+- Kaiser repitió la descarga con esta versión, y dio los mismos ocho archivos. Falta que ChatGPT revise. El detalle está en `auditorias/2026-12-26-chatgpt-motor-ronda-2-tercera.md`.
+
 ## 2026-12-26: ronda 2, segunda auditoría
 
 - ChatGPT respalda el límite de 995 y da por cerrados ocho de los diez puntos, pero no aprueba. Encontró tres problemas más y tres observaciones menores. Los seis se repitieron y están corregidos.

@@ -4,6 +4,9 @@ La más reciente va arriba. Una decisión no se borra: si cambia, se agrega otra
 
 | Fecha | Decisión | Razón |
 | --- | --- | --- |
+| 2026-12-26 | En la prueba 4, lo que el rival no puede vender cuenta dentro de su proporción fija. Reemplaza la parte de la decisión del mismo día que lo dejaba comprar con todo el efectivo | Es lo que ya decían las reglas: una proporción fija, y el resto en efectivo (hallazgo R3-01 de ChatGPT) |
+| 2026-12-26 | La validación solo acepta los ocho archivos de datos que ya se revisaron, y no se corre otra vez si ya hay un resultado | Así un error que quede en la descarga no puede llegar al resultado (hallazgo R3-03) |
+| 2026-12-26 | El orden de las filas en un archivo de Binance no importa: el programa las ordena | Cada una trae su hora, y ordenarlas no esconde nada (observación B06) |
 | 2026-12-26 | El rival de la prueba 4 decide cada hora con lo que se sabe en esa hora, y conserva hasta el final lo que no puede vender. Reemplaza la decisión del mismo día sobre el rival | La primera corrección miraba si una moneda volvería a operar en el mes (hallazgo R2-02 de ChatGPT). Conservarla a su último precio es lo que ya decían las reglas |
 | 2026-12-26 | Una vela sin operaciones debe ser plana, sin volumen y al precio del cierre anterior. Si no, la descarga se detiene | El programa la reemplaza por una hora plana, y podría esconder un stop (hallazgo R2-01) |
 | 2026-12-26 | La descarga revisa todas las velas en cada corrida, también las ya guardadas, y la validación comprueba que los archivos no hayan cambiado | Un informe perdido no debe convertir en buenos unos datos rechazados (hallazgo R2-03) |

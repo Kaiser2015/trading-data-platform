@@ -455,6 +455,8 @@ def test_velas_que_se_contradicen_se_senalan_y_no_se_borran():
     v.loc[v.index[5], ['low']] = 0.0
     v.loc[v.index[9], 'volumen_usdt'] = np.inf
     v.loc[v.index[10], ['volumen_usdt', 'compra_usdt']] = 0.0
+    v = pd.concat([v, *(v.iloc[[0]].assign(n_trades=n).rename(index=lambda t: t + k * HORA)
+                        for k, n in [(11, 0.5), (12, -1.0), (13, 5.5)])])
     otra = v.iloc[[6]].assign(low=8.0)                                           # dos versiones de la misma hora
     copia, corrida = v.iloc[[7, 7]], v.iloc[[8]].rename(index=lambda t: t + pd.Timedelta(minutes=5))
     todas = pd.concat([v, otra, copia, corrida]).sort_index(kind='stable')
@@ -462,7 +464,7 @@ def test_velas_que_se_contradicen_se_senalan_y_no_se_borran():
     motivos = encontradas['motivo'].value_counts().to_dict()
     assert motivos == {'copia idéntica': 2, 'máximo menor': 1, 'mínimo mayor': 1, 'volumen imposible': 1,
                        'valor vacío o infinito': 2, 'precio no positivo': 1, 'dos versiones de la misma hora': 2,
-                       'fuera de hora': 1, 'operaciones sin volumen': 1}
+                       'fuera de hora': 1, 'operaciones sin volumen': 1, 'número de operaciones imposible': 3}
     # Lo único que se quita son las dos copias: las velas con problemas siguen ahí
     assert len(quedan) == len(todas) - 2 and list(quedan.columns) == list(v.columns)
     assert 'desordenada' in set(descarga2.revisar_velas(_crudas([10.0] * 3).iloc[[0, 2, 1]])[1]['motivo'])
@@ -496,6 +498,12 @@ def test_numero_de_operaciones_imposible():
     assert leer('5')['n_trades'].tolist() == [5] and leer('0')['n_trades'].tolist() == [0]
     for malo in ['0.5', '-1', 'inf', '']:
         assert 'operaciones imposible' in _debe_fallar(DatosInvalidosError, leer, malo), malo
+    # Tampoco al armar las monedas, venga de donde venga la vela (R3-03)
+    v = _crudas([1.0] * 4).astype({'n_trades': float})
+    assert separar_monedas('A', v, v.index[-1])[0].velas['n_trades'].tolist() == [5] * 4
+    for malo in [0.5, 5.5, math.nan]:
+        v.iloc[2, v.columns.get_loc('n_trades')] = malo
+        assert 'entero' in _debe_fallar(ValueError, separar_monedas, 'A', v, v.index[-1])
 
 
 def test_una_vela_que_se_contradice_detiene_la_descarga():
@@ -532,13 +540,59 @@ def test_una_vela_que_se_contradice_detiene_la_descarga():
         (temporal / 'AUSDT.parquet').write_bytes(b'roto')
         se_detiene('dañado')
         v = pd.read_parquet(temporal / 'ETHUSDT.parquet')
+        v.astype({'close': str}).to_parquet(temporal / 'AUSDT.parquet')
+        se_detiene('dañado')
         pd.concat([v, v.tail(1)]).to_parquet(temporal / 'AUSDT.parquet')
         se_detiene('copia idéntica')
+        # Ni uno al que le cambiaron el número de operaciones por una fracción (tercera auditoría, R3-03)
+        v.assign(n_trades=np.r_[v['n_trades'].to_numpy(float)[:-1], 0.5]).to_parquet(temporal / 'AUSDT.parquet')
+        se_detiene('número de operaciones imposible')
         # Una copia idéntica en el archivo de Binance no es un problema: se quita, y se informa
         _publicar('AUSDT', '2025-09', filas=[*filas, *filas[:7]])
         (temporal / 'AUSDT.parquet').unlink()
         r = construir()
         assert r['copias'].to_dict() == {'AUSDT': 7} and (destino / 'ronda2' / 'origen.json').exists()
+
+
+def test_una_descarga_que_falla_no_deja_autorizada_la_anterior():
+    # Fallaba antes de borrar origen.json, y la validación aceptaba los datos de la corrida anterior (B04)
+    with _binance() as url, _periodo_corto(), tempfile.TemporaryDirectory() as t, contextlib.redirect_stdout(io.StringIO()):
+        for k, par in enumerate(['BTCUSDT', 'ETHUSDT', 'AUSDT']):
+            for mes in [f'2025-{x:02d}' for x in range(7, 12)]:
+                _publicar(par, mes, k, 1000.0 - k)
+        destino, temporal = Path(t) / 'datos', Path(t) / 'temporal'
+        autoriza = destino / 'ronda2' / 'origen.json'
+        descarga2.construir(destino, temporal, url, url)
+        assert autoriza.exists()
+        # Un archivo dañado en Binance
+        _publicar('AUSDT', '2025-09', danado=True)
+        (temporal / 'AUSDT.parquet').unlink()
+        _debe_fallar(DatosInvalidosError, descarga2.construir, destino, temporal, url, url)
+        assert not autoriza.exists()
+        # O sin internet desde el principio
+        _publicar('AUSDT', '2025-09', 2, 998.0)
+        descarga2.construir(destino, temporal, url, url)
+        assert autoriza.exists()
+        original, descarga2.listar = descarga2.listar, lambda *a: (_ for _ in ()).throw(ConnectionError('no hay red'))
+        try:
+            _debe_fallar(ConnectionError, descarga2.construir, destino, temporal, url, url)
+        finally:
+            descarga2.listar = original
+        assert not autoriza.exists()
+
+
+def test_el_orden_de_las_filas_de_un_archivo_no_importa():
+    # Cada fila trae su hora, y al bajarlas se ordenan (B06)
+    with _binance() as url, tempfile.TemporaryDirectory() as t:
+        _publicar('AUSDT', '2025-11')
+        descarga2.bajar_par('AUSDT', Path(t), url, url)
+        nombre = f'{descarga2.PREFIJO}AUSDT/1h/AUSDT-1h-2025-11.zip'
+        filas = zipfile.ZipFile(io.BytesIO(_Binance.archivos[nombre])).read('AUSDT-1h-2025-11.csv').decode().split('\n')
+        bien = pd.read_parquet(Path(t) / 'AUSDT.parquet')
+        _publicar('AUSDT', '2025-11', filas=filas[::-1])
+        (Path(t) / 'AUSDT.parquet').unlink()
+        assert descarga2.bajar_par('AUSDT', Path(t), url, url) == 1
+        assert pd.read_parquet(Path(t) / 'AUSDT.parquet').equals(bien)
 
 
 def test_baja_otra_vez_lo_que_recorto_la_primera_version():
@@ -1239,43 +1293,43 @@ def test_mover_el_calendario_conserva_duracion_y_simultaneidad():
 
 
 def _rival_simple(m: Mercado, listas: np.ndarray, c: CostosCartera, p: float) -> list[float]:
-    """El rival de la prueba 4 escrito aparte: una proporción, hora por hora. Devuelve su capital en cada cierre.
+    """El rival de la prueba 4 escrito aparte: una sola cuenta, hora por hora. Devuelve su capital en cada cierre.
 
-    En la hora i solo mira la columna i: qué opera y a qué precio abre.
+    No usa ninguna fórmula para saber cuánto comprar. En cada ajuste prueba cantidades, hace las cuentas de las compras
+    y las ventas, y se queda con la mayor que cumple la regla. En la hora i solo mira la columna i.
     """
-    des = dict(enumerate(c.deslizamiento(m.monedas)))
+    des = c.deslizamiento(m.monedas)
     efectivo, tiene, curva, lista, faltan = 20_000.0, {}, [], [], set()
     for i, hora in enumerate(m.horas):
         if hora.day == 1 and hora.hour == 0:
             lista = [k for k in listas[(hora.year - m.horas[0].year) * 12 + hora.month - m.horas[0].month] if k >= 0]
             faltan = {*tiene, *lista}
-        abiertas = {k for k in {*tiene, *lista} if m.opera[k, i]}
-        if faltan & abiertas:
-            faltan -= abiertas
-            precio = {k: m.abre[k, i] for k in {*tiene, *lista}}
-            total = efectivo + sum(u * precio[k] for k, u in tiene.items())
-            bajo, alto = 0.0, total                         # busca el capital que queda después de costos
-            for _ in range(200):
-                queda = (bajo + alto) / 2
-                gasto = 0.0
-                for k in abiertas:
-                    cambio = (queda * p / len(lista) if k in lista else 0) - tiene.get(k, 0) * precio[k]
-                    gasto += (cambio * ((1 + des[k]) * (1 + c.comision) - 1) if cambio > 0
-                              else -cambio * (1 - (1 - des[k]) * (1 - c.comision)))
-                bajo, alto = (queda, alto) if queda + gasto < total else (bajo, queda)
-            compras = {}
+        precio = {k: m.abre[k, i] for k in {*tiene, *lista}}
+        abiertas = [k for k in precio if m.opera[k, i]]
+
+        def operar(x: float) -> tuple[float, dict]:
+            """Deja x USDT en cada moneda abierta de la lista, y vende las demás abiertas."""
+            caja, quedan = efectivo, dict(tiene)
             for k in abiertas:
-                sobra = tiene.get(k, 0) * precio[k] - (queda * p / len(lista) if k in lista else 0)
-                if sobra >= 0:
-                    efectivo += sobra * (1 - des[k]) * (1 - c.comision)
-                    tiene[k] = queda * p / len(lista) / precio[k] if k in lista else 0
-                else:
-                    compras[k] = -sobra
-            pide = sum(x * (1 + des[k]) * (1 + c.comision) for k, x in compras.items())
-            for k, x in compras.items():                    # paga con el efectivo que hay, y si no alcanza recorta
-                tiene[k] = tiene.get(k, 0) + x * min(1, efectivo / pide) / precio[k]
-            efectivo -= min(efectivo, pide)
-            tiene = {k: u for k, u in tiene.items() if u}
+                meta = x if k in lista else 0.0
+                cambio = meta - tiene.get(k, 0) * precio[k]
+                caja -= cambio * ((1 + des[k]) * (1 + c.comision) if cambio > 0 else (1 - des[k]) * (1 - c.comision))
+                quedan[k] = meta / precio[k]
+            return caja, {k: u for k, u in quedan.items() if u}
+
+        def cumple(x: float) -> bool:
+            """Ni una moneda pasa de su parte, ni la cuenta de su proporción invertida."""
+            caja, quedan = operar(x)
+            invertido = sum(u * precio[k] for k, u in quedan.items())
+            return x * len(lista) <= p * (caja + invertido) and invertido <= p * (caja + invertido)
+
+        if faltan & {*abiertas}:
+            faltan -= {*abiertas}
+            bajo, alto = 0.0, 2 * (efectivo + sum(u * precio[k] for k, u in tiene.items()))
+            for _ in range(80):
+                medio = (bajo + alto) / 2
+                bajo, alto = (medio, alto) if cumple(medio) else (bajo, medio)
+            efectivo, tiene = operar(bajo)
         curva.append(efectivo + sum(u * m.cierra[k, i] for k, u in tiene.items()))
     return curva
 
@@ -1350,27 +1404,138 @@ def _cambio_de_moneda(vuelve: int | None) -> Mercado:
     return Mercado(horas, ['A', 'B'], abre, np.minimum(abre, cierra), cierra, opera, precio, np.array([10 ** 9] * 2), {}, ('', ''))
 
 
+def _capital_del_rival(m: Mercado, listas: list, costos: CostosCartera, *proporciones: float) -> np.ndarray:
+    """Capital del rival al cierre de cada hora. Una fila por proporción."""
+    return np.concatenate(list(v2.curva_del_rival(m, np.array(listas), costos, np.array(proporciones))), axis=1)
+
+
 def test_lo_que_no_se_puede_vender_queda_inmovilizado():
     # El ejemplo de la segunda auditoría (R2-02). Antes, si B no volvía nunca, el rival la cambiaba por efectivo a un
     # precio que ya no existía, y si volvía a las dos horas esperaba. Al decidir no se sabe cuál de las dos cosas pasará
-    listas, c, costo = np.array([[1], [0]]), CostosCartera(), 1.001 * 1.001
-    f = 31 * 24
-    nunca, pronto = (np.concatenate(list(v2.curva_del_rival(_cambio_de_moneda(x), listas, c, np.array([0.5, 1.0]))), axis=1)
-                     for x in (None, 2))
+    costo, f = 1.001 * 1.001, 31 * 24
+    nunca, pronto = (_capital_del_rival(_cambio_de_moneda(x), [[1], [0]], CostosCartera(), 0.5, 1.0) for x in (None, 2))
     assert np.array_equal(nunca[:, :f + 2], pronto[:, :f + 2])
     # Todo invertido en B: no hay efectivo para comprar A. Si B no vuelve, se queda así hasta el final
     assert np.allclose(nunca[1], 20_000 / costo)
     # Si vuelve, la vende a 100 y compra A a 90
     cobra = 20_000 / costo * 0.999 * 0.999
     assert math.isclose(pronto[1, -1], cobra / costo / 90 * 110)
-    # Con la mitad en B, el efectivo libre compra A a 100 el mismo día 1, y nada más
-    b, libre = 10_000 / (1 + 0.5 * (costo - 1)), 20_000 - 10_000 / (1 + 0.5 * (costo - 1)) * costo
-    assert math.isclose(nunca[0, f - 1], b + libre)
-    meta = (b + libre) / (1 + 0.5 * (costo - 1)) * 0.5                          # la mitad de lo que queda tras el costo
-    comprado = min(meta, libre / costo)
-    assert math.isclose(nunca[0, -1], b + libre - comprado * costo + comprado * 1.1)
-    # Mientras B no opera, la caída de A cuenta: el rival no deja de valorarse
-    assert v2.rival(_cambio_de_moneda(None), listas, c, np.array([0.5]))[1][0] > 0.04
+    # Con la mitad en B, esa mitad sigue invertida: no puede comprar A con la otra (tercera auditoría, R3-01)
+    b = 10_000 / (1 + 0.5 * (costo - 1))
+    efectivo = 20_000 - b * costo
+    assert np.allclose(nunca[0], b + efectivo) and math.isclose(b / (b + efectivo), 0.5)
+    # Al vender B, compra A con la mitad de lo que tenga
+    efectivo += b * 0.999 * 0.999
+    compra = 0.5 * efectivo / (1 + 0.5 * (costo - 1))
+    assert math.isclose(pronto[0, -1], efectivo - compra * costo + compra / 90 * 110)
+
+
+def test_mientras_espera_el_rival_se_sigue_valorando():
+    # En febrero vende B y se queda con A. B está cerrada, y A cae 10 % en las dos primeras horas
+    m, listas = _cambio_de_moneda(None), np.array([[0, 1], [0, -1]])
+    assert _capital_del_rival(m, listas, GRATIS, 1.0)[0, [31 * 24 - 1, 31 * 24, -1]].tolist() == [20_000, 19_000, 21_000]
+    assert math.isclose(v2.rival(m, listas, GRATIS, np.array([1.0]))[1][0], 0.05)
+    # Si falta la lista de un mes se detiene, en vez de terminar antes
+    _debe_fallar(ValueError, _capital_del_rival, m, listas[:1], GRATIS, 1.0)
+
+
+def test_lo_inmovilizado_cuenta_dentro_de_la_proporcion():
+    # El ejemplo de la tercera auditoría (R3-01). Con el 50 %, 10.000 de los 20.000 están en B, que deja de operar.
+    # El rival compraba 10.000 más en A, que sube 10 %: quedaba con el 100 % invertido y ganaba 1.000
+    horas = pd.date_range('2020-01-01', '2020-02-29 23:00', freq='h')
+    f, abre, opera = 31 * 24, np.full((2, len(horas)), 100.0), np.ones((2, len(horas)), dtype=bool)
+    cierra = abre.copy()
+    cierra[0, f:] = abre[0, f + 1:] = 110
+    opera[1, f:] = False
+    m = Mercado(horas, ['A', 'B'], abre, abre, cierra, opera, abre, np.array([10 ** 9] * 2), {}, ('', ''))
+    assert (_capital_del_rival(m, [[1], [0]], GRATIS, 0.5) == 20_000).all()
+    assert v2.mejor_rival(m, np.array([[1], [0]]), CostosCartera(), 1.0) == (0.0, 0.0)
+
+    def reparte(p: float, valor: list, efectivo: float, en_lista: list, opera: list) -> tuple[list, float]:
+        nuevo, queda = v2.repartir(np.array([valor], dtype=float), np.array([efectivo]), np.array([p]), np.array(en_lista) == 1,
+                                   np.array(opera) == 1, np.zeros(len(valor)), np.zeros(len(valor)))
+        return nuevo[0].tolist(), queda[0]
+    # Quiere invertir el 30 % de 20.000 y ya tiene 2.000 inmovilizados: le quedan 4.000 para las otras dos
+    assert reparte(0.3, [2_000, 0, 0], 18_000, [0, 1, 1], [0, 1, 1]) == ([2_000, 2_000, 2_000], 14_000)
+    # Si lo inmovilizado ya pasa de la proporción, vende lo demás y no compra nada
+    assert reparte(0.1, [2_000, 500, 500], 17_000, [0, 1, 1], [0, 1, 1]) == ([2_000, 0, 0], 18_000)
+    # Una de la lista que no opera y pesa de más: las otras se reparten lo que deja. Si pesa de menos, cada una se
+    # queda en su parte, y lo que falta de esa espera en efectivo
+    assert reparte(1.0, [12_000, 4_000, 4_000], 0, [1, 1, 1], [0, 1, 1]) == ([12_000, 4_000, 4_000], 0)
+    assert reparte(0.6, [1_000, 0, 0], 19_000, [1, 1, 1], [0, 1, 1]) == ([1_000, 4_000, 4_000], 11_000)
+    # 3 * 0.1 le da a Python 0.30000000000000004, pero no queda nada que invertir
+    assert reparte(0.1, [0.3, 0], 2.7, [0, 1], [0, 1]) == ([0.3, 0], 2.7)
+    # Un mes sin ninguna moneda en la lista: vende todo
+    assert reparte(1.0, [500, 700], 0, [0, 0], [1, 1]) == ([0, 0], 1_200)
+
+
+def test_repartir_cumple_la_regla():
+    # Lo que dice la regla, comprobado sin usar ninguna de las dos versiones, en 40.000 ajustes al azar
+    g, casos = np.random.default_rng(0), np.zeros(4, dtype=int)
+    for _ in range(1_000):
+        k, n = int(g.integers(1, 9)), 40
+        en_lista, opera, p = g.random(k) < 0.6, g.random(k) < 0.7, np.r_[0, 1, g.random(n - 2)]
+        valor = g.lognormal(7, 2, (n, k)) * (g.random((n, k)) < 0.6)
+        efectivo, compra, vende = g.lognormal(8, 2, n) * (g.random(n) < 0.8) + 1, g.uniform(0, 0.02, k), g.uniform(0, 0.02, k)
+        nuevo, queda = v2.repartir(valor, efectivo, p, en_lista, opera, compra, vende)
+        cambio, invertido, quieto = nuevo - valor, nuevo.sum(axis=1), valor[:, ~opera].sum(axis=1)
+        capital, libres = invertido + queda, en_lista & opera
+        # El dinero que falta son los costos, y nunca gasta más del que tiene
+        costo = np.maximum(cambio, 0) @ compra + np.maximum(-cambio, 0) @ vende
+        assert np.allclose(capital + costo, efectivo + valor.sum(axis=1), rtol=1e-12, atol=0) and (queda > -1e-9 * capital).all()
+        # Lo que no opera no se toca, y lo que salió de la lista se vende
+        assert (cambio[:, ~opera] == 0).all() and (nuevo[:, opera & ~en_lista] == 0).all()
+        # Lo invertido no pasa de la proporción. Solo la pasa lo inmovilizado, y entonces no hay nada más
+        pasa = invertido > p * capital * (1 + 1e-9)
+        assert np.allclose(invertido[pasa], quieto[pasa], rtol=1e-12)
+        if libres.any():
+            partes = nuevo[:, libres]
+            assert (partes == partes[:, :1]).all() and (partes[:, 0] <= p * capital / en_lista.sum() * (1 + 1e-9)).all()
+            # Y no deja dinero sin usar: si pudiera comprar más, estaría en uno de los dos topes
+            en_su_parte = np.isclose(partes[:, 0], p * capital / en_lista.sum(), rtol=1e-8, atol=1e-9)
+            en_el_total = np.isclose(invertido, p * capital, rtol=1e-8, atol=1e-9)
+            assert (en_su_parte | en_el_total | pasa).all()
+            casos += [en_su_parte.sum(), (en_el_total & ~en_su_parte).sum(), pasa.sum(), (partes[:, 0] > 0).sum()]
+    assert (casos > 500).all(), casos
+
+
+def test_cada_proporcion_es_una_cuenta_aparte():
+    # El ejemplo de la tercera auditoría (R3-02): el rival del 100 % daba 35.750 solo y 34.375 junto al del 50 %, porque
+    # ajustaba cuando volvía a operar una moneda que solo tenía el otro
+    horas = pd.date_range('2020-01-01', '2020-03-31 23:00', freq='h')
+    f, h = 31 * 24, 60 * 24
+    abre, opera = np.full((4, len(horas)), 100.0), np.ones((4, len(horas)), dtype=bool)         # A, B, C y D
+    abre[3, f:] = [80, *[120] * (h - f), 180, *[270] * (len(horas) - h - 2)]
+    cierra = np.c_[abre[:, 1:], abre[:, -1]]
+    opera[1, f:] = opera[0, h] = False
+    ejemplo = Mercado(horas, list('ABCD'), abre, abre, cierra, opera, abre, np.array([10 ** 9] * 4), {}, ('', ''))
+    # En febrero B se lleva 10.000 de los 18.000, y A y D se reparten 8.000. En marzo B y A ocupan 14.000 de los 20.000:
+    # C y D, 3.000 cada una. Una hora después D vale 4.500, A se vende, y C y D quedan en 5.750. D sube 50 %
+    assert math.isclose(_capital_del_rival(ejemplo, [[1, 3], [0, 3], [2, 3]], GRATIS, 1.0)[0, -1], 10_000 + 5_750 * 2.5)
+    d = _pequeno()
+    for m, listas, c in [(ejemplo, [[1, 3], [0, 3], [2, 3]], GRATIS), (ejemplo, [[1, 3], [0, 3], [2, 3]], CostosCartera()),
+                         *((_con_cierres(d, s), d.puestos, CostosCartera()) for s in range(3))]:
+        final, caida = v2.rival(m, np.array(listas), c, v2.PROPORCIONES)
+        for k in [0, 1, 70, 500, 1000]:
+            solo, acompanado = (v2.rival(m, np.array(listas), c, v2.PROPORCIONES[q]) for q in ([k], sorted({k, 500, 1000})))
+            for otro, columna in [(solo, 0), (acompanado, sorted({k, 500, 1000}).index(k))]:
+                assert math.isclose(otro[0][columna], final[k], rel_tol=1e-12), k
+                assert math.isclose(otro[1][columna], caida[k], abs_tol=1e-12), k
+
+
+def test_el_rival_sin_costos_ni_cierres_es_una_multiplicacion():
+    # Si todo opera y no hay costos, cada mes multiplica el capital por 1 + p por la subida promedio de la lista
+    d = _pequeno(2)
+    m = Mercado(**{**vars(d.mercado), 'opera': np.ones_like(d.mercado.opera)})
+    meses = mes_de_cada_hora(m.horas)
+    for listas in [d.puestos, d.puestos_de(v2.COMPARACION)]:
+        capital = np.full(3, 20_000.0)
+        for mes, lista in enumerate(listas):
+            horas = np.flatnonzero(meses == mes)
+            siguiente = m.abre[:, horas[-1] + 1] if horas[-1] + 1 < len(meses) else m.cierra[:, -1]
+            subida = np.mean([siguiente[k] / m.abre[k, horas[0]] - 1 for k in lista if k >= 0])
+            capital *= 1 + np.array([0.0, 0.35, 1.0]) * subida
+        assert np.allclose(v2.rival(m, listas, GRATIS, np.array([0.0, 0.35, 1.0]))[0], capital, rtol=1e-12)
 
 
 def test_el_rival_ajusta_lo_que_opera_y_lo_demas_despues():
@@ -1519,7 +1684,8 @@ def _moneda_al_aire(v: pd.DataFrame, entrada: int, salida: int) -> pd.DataFrame:
     return _con_atr(v, np.repeat(g.random(len(v) // 72 + 1) > 0.5, 72)[:len(v)])
 
 
-def _validar(senal, semilla: int = 0, escondida: bool = False, **k) -> tuple[dict, pd.DataFrame, pd.DataFrame]:
+def _validar(senal, semilla: int = 0, escondida: bool = False, avisar=lambda _: None,
+             **k) -> tuple[dict, pd.DataFrame, pd.DataFrame]:
     """Las ocho pruebas en pequeño, con un registro temporal que también se devuelve."""
     originales = v2.REPETICIONES, v2.REMUESTREOS
     v2.REPETICIONES, v2.REMUESTREOS = 40, 500
@@ -1528,7 +1694,7 @@ def _validar(senal, semilla: int = 0, escondida: bool = False, **k) -> tuple[dic
             ruta, d = Path(t) / 'r.db', _pequeno(semilla, senal, **k)
             if escondida:
                 correr_experimento_cartera(d.mercado, d.senales(v2.PRINCIPAL), 'otra', 'nadie la mencionó', {}, ruta=ruta)
-            r, curva = v2.validar(d, lambda _: None, senal, ruta=ruta)
+            r, curva = v2.validar(d, avisar, senal, ruta=ruta)
             assert contar_intentos(ruta) == r['variantes'] == 27
             return r, curva, leer_registro(ruta)
     finally:
@@ -1648,17 +1814,45 @@ def test_validar_exige_contar_todas_las_variantes():
 
 def test_validar_no_decide_con_cifras_indefinidas():
     # Una cifra indefinida no es una prueba aprobada ni una fallada: algo está mal, y se detiene (B03)
-    assert v2.cifras_indefinidas({'a': 1.0, 'b': {'c': math.nan, 'd': {'e': math.inf}}, 'f': 'x', 'g': 3}) == ['b, c', 'b, d, e']
-    original, v2.agitacion = v2.agitacion, lambda datos: math.nan
+    assert v2.cifras_indefinidas({'a': 1.0, 'b': {'c': math.nan, 'd': {'e': math.inf}}, 'f': 'x', 'g': 3, 'h': (0.1, math.nan),
+                                  'i': [{'j': -math.inf}, 2.0], 'k': None}) == ['b, c', 'b, d, e', 'h, 2', 'i, 1, j']
+    (original, v2.agitacion), avisos = (v2.agitacion, lambda datos: math.nan), []
     try:
-        assert 'agitacion' in _debe_fallar(RuntimeError, _validar, _moneda_al_aire)
+        assert 'agitacion' in _debe_fallar(RuntimeError, _validar, _moneda_al_aire, avisar=avisos.append)
     finally:
         v2.agitacion = original
-    original, v2.intervalo_diferencia = v2.intervalo_diferencia, lambda *a: (math.nan, 1.0)
-    try:
-        assert 'diferencia de Sharpe' in _debe_fallar(RuntimeError, _validar, _moneda_al_aire)
-    finally:
-        v2.intervalo_diferencia = original
+    # Se detiene en esa prueba, sin anunciar si aprueba o falla
+    assert ['1. Costos' in avisos[0], '2. Datos' in avisos[1], len(avisos)] == [True, True, 2]
+    # Los dos extremos del intervalo, aunque solo el de abajo decida (B05)
+    original = v2.intervalo_diferencia
+    for intervalo in [(math.nan, 1.0), (0.1, math.nan)]:
+        v2.intervalo_diferencia = lambda *a: intervalo
+        try:
+            assert 'diferencia_sharpe_95' in _debe_fallar(RuntimeError, _validar, _moneda_al_aire)
+        finally:
+            v2.intervalo_diferencia = original
+
+
+def test_las_ocho_pruebas_se_corren_una_sola_vez():
+    # Sin la opción no hace nada, y si ya hay un resultado tampoco: ni siquiera lee los datos
+    opciones, carpeta, cargar = sys.argv, v2.CARPETA_RESULTADOS, v2.cargar_datos
+    leidos = []
+
+    def cargar_falso() -> None:
+        leidos.append(1)
+        raise FileNotFoundError('no hay datos')
+    with tempfile.TemporaryDirectory() as t, contextlib.redirect_stdout(io.StringIO()):
+        try:
+            v2.CARPETA_RESULTADOS, v2.cargar_datos = Path(t), cargar_falso
+            sys.argv = ['validacion_ronda2.py']
+            assert v2.main() == 1 and not leidos
+            sys.argv = ['validacion_ronda2.py', '--con-datos-reales']
+            _debe_fallar(FileNotFoundError, v2.main)
+            assert leidos == [1]
+            (Path(t) / 'ronda2.json').write_text('{}', encoding='utf-8')
+            assert v2.main() == 1 and leidos == [1]
+        finally:
+            sys.argv, v2.CARPETA_RESULTADOS, v2.cargar_datos = opciones, carpeta, cargar
 
 
 def test_registro_de_la_cartera():
@@ -1731,20 +1925,26 @@ def test_cargar_lo_que_deja_la_descarga():
             Path(t) / 'velas_1h_diseno.parquet')
         # Solo acepta datos armados con esta misma versión del código
         _debe_fallar(FileNotFoundError, v2.cargar_datos, Path(t))
-        def sellar(codigo: str) -> None:
-            origen = {'codigo': codigo, 'archivos': descarga2.huellas_de_archivos(carpeta)}
-            (carpeta / 'origen.json').write_text(json.dumps(origen), encoding='utf-8')
-        sellar('otra')
-        assert 'otra versión' in _debe_fallar(ValueError, v2.cargar_datos, Path(t))
+        def sellar(codigo: str) -> dict[str, str]:
+            (carpeta / 'origen.json').write_text(json.dumps({'codigo': codigo}), encoding='utf-8')
+            return descarga2.huellas_de_archivos(carpeta)
+        revisados = sellar('otra')
+        assert 'otra versión' in _debe_fallar(ValueError, v2.cargar_datos, Path(t), revisados)
         sellar(descarga2.version_datos())
-        # Ni archivos que cambiaron o desaparecieron después de la descarga
+        # Ni archivos distintos de los que se revisaron: cambiados, perdidos o de más
         original = (carpeta / 'listas.csv').read_bytes()
         (carpeta / 'listas.csv').write_bytes(original.replace(b'BTC', b'ETH', 1))
-        assert 'listas.csv' in _debe_fallar(ValueError, v2.cargar_datos, Path(t))
+        assert 'listas.csv' in _debe_fallar(ValueError, v2.cargar_datos, Path(t), revisados)
         (carpeta / 'listas.csv').unlink()
-        assert 'listas.csv' in _debe_fallar(ValueError, v2.cargar_datos, Path(t))
+        assert 'listas.csv' in _debe_fallar(ValueError, v2.cargar_datos, Path(t), revisados)
         (carpeta / 'listas.csv').write_bytes(original)
-        d = v2.cargar_datos(Path(t))
+        (carpeta / 'velas_02.parquet').write_bytes(b'otro')
+        assert 'velas_02' in _debe_fallar(ValueError, v2.cargar_datos, Path(t), revisados)
+        (carpeta / 'velas_02.parquet').unlink()
+        # Si no se le dice otra cosa, solo acepta los datos reales que se revisaron: ocho archivos con su huella
+        mensaje = _debe_fallar(ValueError, v2.cargar_datos, Path(t))
+        assert all(n in mensaje for n in v2.DATOS_REVISADOS) and len(v2.DATOS_REVISADOS) == 8
+        d = v2.cargar_datos(Path(t), revisados)
         assert d.mercado.monedas == ['A', 'BTC', 'ETH'] and d.mercado.abre.shape == (3, 2161 * 24)
         assert d.puestos.shape == (71, 3) and sorted(d.puestos[0]) == [0, 1, 2] and len(d.mercado.senales) == 5
         assert all(len(d.senales(v)) > 50 for v in [v2.PRINCIPAL, v2.COMPARACION, *v2.variantes_de_la_prueba_7()])
@@ -1754,13 +1954,12 @@ def test_cargar_lo_que_deja_la_descarga():
         ronda1 = pd.read_parquet(Path(t) / 'velas_1h_diseno.parquet')
         ronda1.assign(close=np.where(ronda1['ticker'] == 'ETH', ronda1['close'] * 1.0001, ronda1['close'])).to_parquet(
             Path(t) / 'velas_1h_diseno.parquet')
-        assert 'ETH' in _debe_fallar(ValueError, v2.cargar_datos, Path(t))
+        assert 'ETH' in _debe_fallar(ValueError, v2.cargar_datos, Path(t), revisados)
         ronda1.to_parquet(Path(t) / 'velas_1h_diseno.parquet')
         # Una sola vela del examen final basta para detenerse
         larga = _crudas([1.0] * 24, '2025-12-01')
         guardar_monedas([*ms, Moneda('B', larga, None)], carpeta)
-        sellar(descarga2.version_datos())
-        assert 'examen' in _debe_fallar(ValueError, v2.cargar_datos, Path(t))
+        assert 'examen' in _debe_fallar(ValueError, v2.cargar_datos, Path(t), sellar(descarga2.version_datos()))
 
 
 # =============================================================================

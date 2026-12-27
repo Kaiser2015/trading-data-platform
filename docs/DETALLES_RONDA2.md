@@ -1,6 +1,6 @@
 # Cómo se programó la ronda 2
 
-Las reglas aprobadas están en `HIPOTESIS_RONDA2.md`. Este archivo dice dónde está programada cada una y qué hace el programa en los casos que las reglas no describen. Se escribió el 25 de diciembre de 2026 y se corrigió el 26, tras las dos auditorías de ChatGPT. En ninguno de los dos días se había visto un resultado con datos reales.
+Las reglas aprobadas están en `HIPOTESIS_RONDA2.md`. Este archivo dice dónde está programada cada una y qué hace el programa en los casos que las reglas no describen. Se escribió el 25 de diciembre de 2026 y se corrigió el 26, tras las tres auditorías de ChatGPT. En ninguno de los dos días se había visto un resultado con datos reales.
 
 ## Dónde está cada cosa
 
@@ -11,13 +11,13 @@ Las reglas aprobadas están en `HIPOTESIS_RONDA2.md`. Este archivo dice dónde e
 | `cartera.py` | El motor de una sola cuenta, y su puerta al registro: `correr_experimento_cartera` |
 | `validacion_ronda2.py` | Las ocho pruebas y la decisión frente a BTC y ETH |
 | `ensayo_ronda2.py` | Las ocho pruebas en 200 mercados inventados, y la prueba 3 sola en otros 1.000 |
-| `tests_ronda2.py` | 94 pruebas de todo lo anterior |
+| `tests_ronda2.py` | 102 pruebas de todo lo anterior |
 
 La señal es la misma función de la ronda 1, `estrategias.tendencia`, sin cambios. Los módulos de la ronda 1 tampoco cambiaron.
 
 ## Casos que las reglas no describen
 
-Ninguno cambia una regla. Cuando había que escoger, se buscó lo que hacía la ronda 1 o lo que perjudica a la estrategia. Las auditorías encontraron dos casos que podían favorecerla, el del rival sin mercado y el de las velas que se contradicen, y se corrigieron.
+Ninguno cambia una regla. Cuando había que escoger, se buscó lo que hacía la ronda 1 o lo que perjudica a la estrategia. Las auditorías encontraron tres casos que podían favorecerla, dos del rival de la prueba 4 y el de las velas que se contradicen, y se corrigieron.
 
 | Caso | Qué hace el programa |
 | --- | --- |
@@ -34,16 +34,17 @@ Ninguno cambia una regla. Cuando había que escoger, se buscó lo que hacía la 
 | Prueba 3: señal de una moneda que murió | Dura hasta la muerte de esa moneda |
 | Prueba 3: una señal corrida cruza el final | Se vende en la apertura de la última hora, con comisión y deslizamiento. Si en esa hora la moneda no opera, queda abierta a su último precio, y la validación informa cuántas son. Con los datos descargados son cero |
 | Prueba 3: un mes con menos monedas que el puesto de la señal | El programa se detiene. Con los datos descargados no pasa: todos los meses tienen 36 |
-| Prueba 4: una moneda no opera en la primera hora del mes | El rival ajusta las demás, y repite el ajuste en la primera hora en que esa moneda vuelva a operar. No mira si va a volver |
-| Prueba 4: el rival tiene una moneda que dejó de operar | La conserva a su último precio hasta el final, como dicen las reglas. Ese dinero queda inmovilizado: las compras usan solo el efectivo que hay, y si no alcanza se recortan todas por igual |
+| Prueba 4: una moneda no opera en la primera hora del mes | El rival ajusta las demás, y repite el ajuste en la primera hora en que esa moneda vuelva a operar. No mira si va a volver. Con los datos descargados no pasa: todas las de la lista operan en la primera hora de cada mes |
+| Prueba 4: el rival tiene una moneda que dejó de operar | La conserva a su último precio hasta el final, como dicen las reglas. Sigue contando como dinero invertido: ocupa parte de la proporción fija, y las demás se reparten lo que queda |
 | Prueba 8: una moneda que dejó de operar durante el mes | Cuenta con su último precio |
 | Velas que se contradicen en los archivos de Binance | Una sola detiene la descarga, y no queda nada que se pueda validar. Solo se quitan las copias idénticas en todo |
 | Una cifra de las pruebas queda indefinida | La validación se detiene: no aprueba ni descarta nada |
+| Ya existe `resultados/ronda2.json` | El programa se niega a correr las ocho pruebas otra vez |
 
 ### Qué es una vela que se contradice
 
 - Un precio vacío, infinito, cero o negativo; o un máximo o un mínimo que no encajan con los demás precios.
-- Dos versiones distintas de la misma hora, una hora que no es exacta, o velas en desorden.
+- Dos versiones distintas de la misma hora, o una hora que no es exacta.
 - Un volumen negativo o infinito, o un volumen comprador mayor que el total.
 - Un número de operaciones que no es un entero desde cero.
 - Operaciones sin volumen.
@@ -51,19 +52,34 @@ Ninguno cambia una regla. Cuando había que escoger, se buscó lo que hacía la 
 
 Todo se revisa en cada corrida de la descarga, también lo que ya estaba guardado.
 
+El orden en que vienen las filas de un archivo de Binance no importa: cada una trae su hora, y el programa las ordena. En cambio, una vela en desorden en lo ya guardado sí detiene todo, porque se guardó ordenado.
+
+### Cómo ajusta el rival de la prueba 4
+
+Una cuenta puede tener invertida su proporción fija del capital, y nada más. En cada ajuste:
+
+1. Lo que no opera en esa hora no se toca, y su valor ocupa parte de la proporción.
+2. Las monedas de la lista que sí operan quedan todas iguales. A cada una le toca la proporción dividida entre todas las de la lista, o menos si lo que no se puede vender no deja para tanto.
+3. Lo demás es efectivo. Ahí espera también la parte de una moneda de la lista que no se puede comprar todavía.
+
+Por ejemplo, si quiere invertir el 30 % de 20.000 USDT y ya tiene 2.000 en una moneda que dejó de operar, le quedan 4.000 para repartir entre las de la lista.
+
+Las 1.001 proporciones se calculan juntas, pero cada una es una cuenta aparte: da lo mismo sola que acompañada.
+
 ## Cómo se comprobó
 
 - **Segunda versión.** El motor se escribió dos veces, la segunda siguiendo solo las reglas. Las dos coinciden, señal por señal, en 400 mercados al azar.
 - **Contra la ronda 1.** Con una sola moneda y todo el riesgo para ella, el motor nuevo repite al anterior. También repite los dos resultados ya conocidos de la ronda 1, y se volvió a comprobar tras las correcciones: BTC termina en 14.121,33 USDT, con la parada del 27 de octubre de 2022, y ETH en 19.606,57.
 - **Sin futuro.** Cambiar los precios desde una hora cualquiera no cambia nada de lo anterior, ni en la cuenta ni en el rival de la prueba 4. Tampoco cambian la lista, la señal ni el ATR al borrar lo que viene después.
 - **Tres cálculos de la ganancia.** La cuenta, el portafolio del Mes 1 y la suma hora a hora dan lo mismo.
+- **El rival, por tres caminos.** Está escrito dos veces, y la segunda no usa fórmulas: prueba cantidades, hace las cuentas de cada compra y venta, y se queda con la mayor que cumple la regla. Aparte, una prueba comprueba la regla misma en 40.000 ajustes al azar, sin usar ninguna de las dos versiones.
 - **Cifras repetidas.** Un test recalcula por otro camino las cifras de las ocho pruebas.
-- **Errores plantados.** Se introdujeron 157 errores en el código, de a uno, y las pruebas los detectan todos. Los últimos deshacen cada corrección de las auditorías. En los primeros intentos dejaron pasar ocho, entre ellos uno que miraba un día del futuro al elegir la lista, y por eso se agregaron pruebas.
+- **Errores plantados.** Se introdujeron 181 errores en el código, de a uno, y las pruebas los detectan todos. Los últimos deshacen cada corrección de las auditorías. En los primeros intentos dejaron pasar nueve, entre ellos uno que miraba un día del futuro al elegir la lista, y por eso se agregaron pruebas.
 - **Ensayo general.** El programa que hará las ocho pruebas se corrió completo con la descarga de Kaiser y precios inventados: las mismas monedas, fechas, volúmenes, listas y horas sin operaciones. Terminó bien todas las veces. No dice nada del resultado real.
 
 ## Los datos descargados
 
-Kaiser corrió la descarga el 26 de diciembre de 2026, y la repitió dos veces el mismo día, después de cada auditoría. Los datos salieron siempre idénticos. Claude los revisó sin correr la estrategia.
+Kaiser corrió la descarga el 26 de diciembre de 2026, y la repitió tres veces el mismo día, después de cada auditoría. Los datos salieron siempre idénticos. Claude y ChatGPT los revisaron sin correr la estrategia. Desde la tercera auditoría, la validación solo acepta esos ocho archivos: sus huellas están en `DATOS_REVISADOS`, en `validacion_ronda2.py`.
 
 - 711 pares, con 573 monedas distintas. 149 dejaron de operar antes de diciembre de 2025.
 - 227 monedas entraron alguna vez en una lista. Todos los meses tienen 36.
@@ -76,14 +92,14 @@ Kaiser corrió la descarga el 26 de diciembre de 2026, y la repitió dos veces e
 
 ## El ensayo
 
-El 26 de diciembre de 2026 se corrieron las ocho pruebas completas en 200 mercados inventados, con el código corregido, que es el que usará los datos reales. Se repitieron tras la segunda auditoría, y todas las cifras guardadas salieron iguales. Son mercados nuevos: no se usaron para escoger ningún límite. Cada uno tiene 74 monedas durante seis años. Se mueven juntas, con una correlación media de entre 0,6 y 0,7, pasan por épocas tranquilas y violentas, nacen y mueren. Nada anterior ayuda a saber si el precio va a subir o a bajar, así que ninguna regla tiene ventaja. Puede ganar por suerte, pero no en promedio.
+El 26 de diciembre de 2026 se corrieron las ocho pruebas completas en 200 mercados inventados, con el código corregido, que es el que usará los datos reales. Se repitieron después de cada auditoría. Tras la tercera solo cambió un resultado: un mercado que aprobaba la prueba 4 ya no la aprueba, porque su rival ahora gana más. Son mercados nuevos: no se usaron para escoger ningún límite. Cada uno tiene 74 monedas durante seis años. Se mueven juntas, con una correlación media de entre 0,6 y 0,7, pasan por épocas tranquilas y violentas, nacen y mueren. Nada anterior ayuda a saber si el precio va a subir o a bajar, así que ninguna regla tiene ventaja. Puede ganar por suerte, pero no en promedio.
 
 | Prueba | Mercados que la aprueban, de 200 |
 | --- | --- |
 | 1. Costos | 60 |
 | 2. Datos nuevos | 11 |
 | 3. Contra el azar, con 995 | 6 |
-| 4. Contra comprar y mantener | 28 |
+| 4. Contra comprar y mantener | 27 |
 | 5. Intervalo de confianza | 0 |
 | 6. Corrección por intentos | 0 |
 | 7. Sensibilidad | 52 |

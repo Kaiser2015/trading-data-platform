@@ -196,6 +196,7 @@ def ensayar(semilla: int) -> dict:
                                           'sharpe_corregido', 'sharpe_de_la_suerte']}
     return {'semilla': semilla, 'aprobadas': [p['numero'] for p in r['pruebas'] if p['aprobada']],
             'decision': r['decision'], **cifras, 'sharpe_btc_eth': round(r['comparacion']['sharpe_anual'], 4),
+            'ganancia_rivales': [round(x['ganancia'], 4) for x in r['rivales'].values()],
             'operaciones': r['metricas']['num_operaciones'], 'monedas_perdidas': r['metricas']['monedas_perdidas'],
             'segundos': round(time.perf_counter() - inicio, 1)}
 

@@ -118,6 +118,11 @@ def meses_publicados(par: str, url: str = URL_LISTADO) -> list[str]:
 # 2. DESCARGA
 # =============================================================================
 
+def _no_es_entero(operaciones: pd.Series) -> pd.Series:
+    """Dónde un número de operaciones no es un entero desde cero. Se mira antes de convertirlo, que borraría la fracción."""
+    return ~((operaciones >= 0) & (operaciones % 1 == 0))
+
+
 def leer_velas(contenido: bytes) -> pd.DataFrame:
     """Convierte un .zip mensual ya verificado en velas con su volumen en USDT.
 
@@ -130,8 +135,7 @@ def leer_velas(contenido: bytes) -> pd.DataFrame:
     if not crudo['open_time'].iloc[0].isdigit():            # algunos archivos traen encabezado
         crudo = crudo.iloc[1:]
     operaciones = pd.to_numeric(crudo['n_trades'])
-    imposibles = ~((operaciones >= 0) & (operaciones % 1 == 0))
-    if imposibles.any():
+    if (imposibles := _no_es_entero(operaciones)).any():
         raise DatosInvalidosError(f"número de operaciones imposible: {crudo['n_trades'][imposibles].iloc[0]}")
     v = pd.DataFrame({c: pd.to_numeric(crudo[c]) for c in PRECIOS}).assign(
         volumen_usdt=pd.to_numeric(crudo['quote_volume']), compra_usdt=pd.to_numeric(crudo['taker_buy_quote']),
@@ -188,6 +192,7 @@ def revisar_velas(v: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
         'fuera de hora': v.index != v.index.floor('h'),
         'desordenada': np.diff(v.index.to_numpy('datetime64[ns]'), prepend=np.datetime64('1970-01-01')) < np.timedelta64(0),
         'valor vacío o infinito': ~np.isfinite(v.to_numpy(float)).all(axis=1),
+        'número de operaciones imposible': _no_es_entero(v['n_trades']),
         'precio no positivo': (ohlc <= 0).any(axis=1),
         'máximo menor': v['high'] < ohlc.max(axis=1),
         'mínimo mayor': v['low'] > ohlc.min(axis=1),
@@ -223,7 +228,7 @@ def bajar_par(par: str, carpeta: Path, url_listado: str = URL_LISTADO, url_archi
         if _ALTO.is_set():
             raise InterruptedError(par)
         partes.append(bajar_mes(par, mes, url_archivos))
-    if partes:
+    if partes:                                              # cada fila trae su hora: el orden en que vengan no importa
         v = pd.concat(partes).sort_index(kind='stable')
     else:                                                   # el par es posterior a noviembre de 2025
         v = pd.DataFrame(columns=PRECIOS + ACTIVIDAD, index=pd.DatetimeIndex([], name='timestamp'), dtype=float)
@@ -300,7 +305,7 @@ def revisar_lo_guardado(pares: list[str], temporal: Path) -> None:
         ruta = temporal / f'{par}.parquet'
         try:
             encontradas = revisar_velas(pd.read_parquet(ruta, columns=PRECIOS + ACTIVIDAD))[1]
-        except (OSError, ValueError, KeyError) as e:
+        except (OSError, ValueError, TypeError, KeyError) as e:
             raise DatosInvalidosError(f"{par}: el archivo guardado está dañado. Bórralo y vuelve a correr: {ruta}") from e
         problemas += [f"{par} {f.Index}: {f.motivo}" for f in encontradas.itertuples()]
     if problemas:
@@ -348,18 +353,20 @@ def construir(destino: Path = CARPETA_DATOS, temporal: Path = CARPETA_TEMPORAL,
 
     Raises:
         DatosInvalidosError: si falta algún par, si alguna vela se contradice o
-            si BTC y ETH no son las de la ronda 1. En esos casos no queda nada
-            en datos/ronda2/ que se pueda validar.
+            si BTC y ETH no son las de la ronda 1.
+
+    Si algo falla, también por internet, no queda nada en datos/ronda2/ que se
+    pueda validar, ni siquiera lo que dejó una corrida anterior.
     """
+    carpeta = destino / 'ronda2'
+    carpeta.mkdir(parents=True, exist_ok=True)
+    (carpeta / 'origen.json').unlink(missing_ok=True)       # sin él, validacion_ronda2 no acepta los datos
     print("1/3  Buscando qué pares hay publicados")
     pares = pares_candidatos(url_listado)
     if any(f'{g}USDT' not in pares for g in GRANDES):
         raise DatosInvalidosError("el listado no trae BTC y ETH: algo cambió en el archivo de Binance")
     print(f"     {len(pares)} pares contra USDT\n2/3  Bajando y verificando las velas")
     nuevos = bajar_todo(pares, temporal, url_listado, url_archivos)
-
-    carpeta = destino / 'ronda2'
-    carpeta.mkdir(parents=True, exist_ok=True)
     for vieja in [*carpeta.glob('*.parquet'), *carpeta.glob('*.csv'), *carpeta.glob('*.json')]:
         vieja.unlink()                                      # nada de una corrida anterior debe quedar mezclado
     print("3/3  Revisando todas las velas y eligiendo las monedas de cada mes (unos minutos)")
