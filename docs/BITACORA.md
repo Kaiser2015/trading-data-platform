@@ -2,6 +2,17 @@
 
 Lo más reciente va arriba. Una entrada por entrega.
 
+## 2026-12-27: ronda 2, el veredicto
+
+- ChatGPT aprobó el motor en su sexta auditoría, versión `b03beb3`. Dejó cinco observaciones menores que no impedían correr. El código no se tocó, porque la aprobación valía para esa versión exacta.
+- Antes de correr se comprobó que el código, los ocho archivos de datos y el registro fueran los que revisó ChatGPT.
+- **Las ocho pruebas se corrieron con los datos reales, una sola vez.** Aprueba 6 de 8: falla contra comprar y mantener (4) y la corrección por intentos (6).
+- **Repartir el riesgo entre 30 monedas no mejora la estrategia, y esa versión se descarta.** Sharpe de 0,91 contra 1,38 con solo BTC y ETH.
+- Las cuentas se rehicieron desde las velas con otro código, y las 14 coinciden. Las estadísticas también.
+- `registro.db` tiene ahora 43 experimentos y 27 variantes, y guarda el resultado completo. Los dos `.csv` del resultado se suben a GitHub, con una excepción en `.gitignore`.
+- `AGENTS.md` ahora deja que ChatGPT rehaga esas mismas cuentas en una carpeta temporal, para intentar tumbar el veredicto. Probar otra versión sigue prohibido.
+- El examen final sigue cerrado. El detalle está en `RESULTADOS_RONDA2.md`.
+
 ## 2026-12-27: ronda 2, quinta auditoría
 
 - ChatGPT confirma las trece correcciones anteriores. No encontró ningún error en las compras, los costos ni la contabilidad, ni nada que afecte la primera corrida. Aun así no aprueba, por dos problemas medianos de lo que pasaría al repetirla. También hizo nueve observaciones menores. Los once puntos se repitieron con las mismas cifras.

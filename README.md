@@ -50,7 +50,7 @@ flowchart LR
 | `monedas.py` | Separa monedas con el mismo nombre y elige las 30 de cada mes |
 | `cartera.py` | Motor de una sola cuenta para muchas monedas, con un tope de riesgo total |
 | `validacion_ronda2.py` | Las ocho pruebas de la ronda 2 y la comparación con BTC y ETH |
-| `correr_ronda2.py` | La única corrida de esas pruebas con los datos reales. Guarda el resultado antes de mostrarlo |
+| `correr_ronda2.py` | La única corrida de esas pruebas con los datos reales, hecha el 27 de diciembre de 2026. Ya no corre más |
 | `ensayo_ronda2.py` | Las ocho pruebas en 200 mercados inventados donde ninguna regla tiene ventaja, y la prueba 3 sola en otros 1.000 |
 | `reporte.py` | Tabla resumen, matriz de correlación y veredicto |
 | `tests.py` | 28 tests: casos a mano, invariantes y perturbación |
@@ -157,3 +157,6 @@ Las cuatro son del backtest del Mes 1. El backtest realista de la etapa 2 usa da
 ## Próximos pasos
 
 El proyecto dejó de seguir el calendario de estudio y avanza por rondas: más monedas, aprendizaje automático, datos del mercado y noticias. En cada una entra una sola cosa nueva, y se queda solo si mejora al sistema anterior. El detalle está en `docs/PLAN.md`.
+
+- **Ronda 1:** tendencia y FVG en BTC y ETH. Las dos se descartaron (`docs/RESULTADOS_ETAPA3.md`).
+- **Ronda 2:** la misma tendencia con el riesgo repartido entre 30 monedas. No mejoró, y se descartó (`docs/RESULTADOS_RONDA2.md`).

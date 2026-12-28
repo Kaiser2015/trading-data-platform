@@ -1,0 +1,150 @@
+{
+  "pruebas": [
+    {
+      "numero": 1,
+      "nombre": "Costos",
+      "aprobada": true,
+      "detalle": "costos x1,5: +4,354 | stops al mínimo: +3,949 | ganan 1000 de 1000 mezclas"
+    },
+    {
+      "numero": 2,
+      "nombre": "Datos nuevos",
+      "aprobada": true,
+      "detalle": "Sharpe anual hasta 2022: 0.91 | desde 2023: 0.91"
+    },
+    {
+      "numero": 3,
+      "nombre": "Contra el azar",
+      "aprobada": true,
+      "detalle": "supera a 1000 de 1000 calendarios al azar (mediana del azar: +763) | agitación 5.2"
+    },
+    {
+      "numero": 4,
+      "nombre": "Contra comprar y mantener",
+      "aprobada": false,
+      "detalle": "ganancia +4,577, cayendo 6.2% | BTC y ETH: +5,078 invirtiendo 5.1% | la lista: +2,012 invirtiendo 3.4%"
+    },
+    {
+      "numero": 5,
+      "nombre": "Intervalo de confianza",
+      "aprobada": true,
+      "detalle": "media mensual +0.297 % | límite inferior +0.084 % | 71 meses"
+    },
+    {
+      "numero": 6,
+      "nombre": "Corrección por intentos",
+      "aprobada": false,
+      "detalle": "a) Sharpe corregido 0.571 con 27 variantes | b) Sharpe 0.91 contra 1.25 de la suerte"
+    },
+    {
+      "numero": 7,
+      "nombre": "Sensibilidad",
+      "aprobada": true,
+      "detalle": "ganan 8 de 8 | la peor: entrada 576, +3,766"
+    },
+    {
+      "numero": 8,
+      "nombre": "Tipo de mercado",
+      "aprobada": true,
+      "detalle": "subida: +7,773 | caída: -2,790 | lateral: -405 | sin parada"
+    }
+  ],
+  "aprobada": false,
+  "decision": "no mejora",
+  "ganancia": 4577.472958517839,
+  "caida_maxima_pct": 6.21200754888207,
+  "sharpe_anual": 0.9098585957523981,
+  "variantes": 27,
+  "costos_por_1_5": 4354.055924305787,
+  "stops_al_minimo": 3949.417960211991,
+  "mezclas_que_ganan": 1000,
+  "mezclas_percentiles": {
+    "5": 4206.616243437376,
+    "50": 4262.248985561169,
+    "95": 4316.878502714345
+  },
+  "sharpe_hasta_2022": 0.9090272814262313,
+  "sharpe_desde_2023": 0.9104399229228413,
+  "azar_superado": 1000,
+  "agitacion": 5.159967171287247,
+  "azar_posiciones_sin_cerrar": 0,
+  "azar_percentiles": {
+    "5": -298.5131279478901,
+    "50": 763.0247704260655,
+    "95": 2456.8948365817964,
+    "99.5": 3287.9668793908245
+  },
+  "rivales": {
+    "BTC y ETH": {
+      "ganancia": 5077.608026371487,
+      "invertido": 0.051
+    },
+    "la lista": {
+      "ganancia": 2012.0796779073899,
+      "invertido": 0.034
+    }
+  },
+  "mensual_medio_pct": 0.2974749196749326,
+  "mensual_limite_inferior": 0.08387900645274898,
+  "sharpe_corregido": 0.5711643321544159,
+  "sharpe_de_la_suerte": 1.245813236225112,
+  "sensibilidad": {
+    "entrada 384": 4315.6972121248255,
+    "salida 192": 4066.0304632493135,
+    "stop a 1.6 ATR": 5399.125910911469,
+    "24 monedas": 5174.179754713998,
+    "entrada 576": 3765.507971996649,
+    "salida 288": 5414.025763481179,
+    "stop a 2.4 ATR": 4011.4657640398545,
+    "36 monedas": 5894.564477492044
+  },
+  "por_tipo_de_mes": {
+    "subida": 7773.0343281044625,
+    "caída": -2790.4541140319816,
+    "lateral": -405.1072555546416
+  },
+  "parada": "",
+  "comparacion": {
+    "ganancia": 18958.69324016267,
+    "sharpe_anual": 1.382449934759623,
+    "diferencia_sharpe_95": {
+      "intervalo": [
+        -0.9178441182291694,
+        -0.08328098653241826
+      ],
+      "sorteos_quietos": 0,
+      "sin_quietos": null,
+      "limite_inferior": -0.9178441182291694
+    },
+    "caida_maxima_pct": 10.574785049463065
+  },
+  "metricas": {
+    "retorno_total_pct": 22.8873647926,
+    "max_drawdown_pct": -6.2120075489,
+    "num_operaciones": 1041,
+    "win_rate_pct": 34.7742555235,
+    "salidas_por_stop": 440,
+    "monedas_perdidas": 1,
+    "senales_sin_espacio": 0,
+    "invertido_medio_pct": 3.4086047827,
+    "comision_total": 149.4084522153,
+    "capital_final": 24577.4729585178,
+    "posiciones_abiertas": 0,
+    "detenido_el": ""
+  },
+  "por_anio": {
+    "2020": 1542.3358239320187,
+    "2021": 1387.0870378378568,
+    "2022": -700.459848557155,
+    "2023": 1773.5176300579915,
+    "2024": 544.5790404076288,
+    "2025": 30.413274839498627
+  },
+  "huellas": {
+    "mercado": "289fbf3f9d4d",
+    "listas": "0ee0c19e257a",
+    "pruebas": "validar@5c4e3cd2683f+08fa508dcc7c",
+    "programa": "correr_una_vez@950c43186d11+08fa508dcc7c"
+  },
+  "corridas_cortadas": []
+}

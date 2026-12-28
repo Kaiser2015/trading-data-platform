@@ -22,7 +22,7 @@ En cada ronda entra una sola cosa nueva, y se queda solo si mejora al sistema an
 | Ronda | Qué entra | Estado |
 | --- | --- | --- |
 | 1 | Tendencia y FVG, solo en BTC y ETH | Hecha: las dos se descartaron (`RESULTADOS_ETAPA3.md`) |
-| 2 | Unas 30 monedas en una sola cuenta | Datos descargados y motor corregido tras cinco auditorías. Falta que ChatGPT revise las últimas correcciones. Reglas en `HIPOTESIS_RONDA2.md` |
+| 2 | Unas 30 monedas en una sola cuenta | Corrida: no mejora, y se descartó (`RESULTADOS_RONDA2.md`). Falta que ChatGPT intente tumbar el veredicto |
 | 3 | ML: un modelo sencillo decide qué señales seguir y cuánto invertir | Pendiente |
 | 4 | Perfil de volumen, flujo de órdenes, volatilidad y datos de futuros | Pendiente |
 | 5 | Noticias, ánimo del mercado, datos de la blockchain y eventos económicos | Pendiente |

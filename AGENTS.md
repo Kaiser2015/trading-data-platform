@@ -31,7 +31,7 @@ Para cualquier otra prueba, copia los archivos a una carpeta temporal fuera del 
 ## Qué no puedes hacer
 
 - Abrir `datos/velas_1h_examen.parquet` ni los archivos de `datos/crudos/` desde diciembre de 2025. Son el examen final y se miran una sola vez, en la tarea 15.
-- Correr `correr_ronda2.py --con-datos-reales`, ni simular la estrategia de la ronda 2 sobre `datos/ronda2/`, ni siquiera en una copia. Nadie ve un resultado antes de tu auditoría. Sí puedes revisar esos datos: listas, huecos y velas.
+- Probar otra versión de la estrategia sobre `datos/ronda2/`: otras monedas, otros números u otras reglas. Las ocho pruebas ya se corrieron, el 27 de diciembre de 2026, y no se repiten. Para revisar el veredicto sí puedes rehacer esas mismas cuentas, en una carpeta temporal y con una copia de `registro.db`.
 - Descargar datos de otras monedas. Los meses desde diciembre de 2025 no se descargan en ningún caso.
 - Correr `laboratorio.py` o `correr_experimento` dentro del proyecto. Escriben en `registro.db`, que cuenta cuántas variantes se han probado.
 - Leer, crear o pedir claves o archivos `.env`.

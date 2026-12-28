@@ -1,0 +1,15 @@
+Corrida del 2026-12-27 a las 21:40:13. Python 3.13.18, numpy 2.5.3, pandas 3.0.5
+Corridas anteriores que no terminaron: 0. Ninguna guardó ni mostró un resultado
+Cantidades en USDT, sobre una cuenta simulada de 20.000.
+
+TENDENCIA CON 30 MONEDAS
+  1. Costos                      APRUEBA  costos x1,5: +4,354 | stops al mínimo: +3,949 | ganan 1000 de 1000 mezclas
+  2. Datos nuevos                APRUEBA  Sharpe anual hasta 2022: 0.91 | desde 2023: 0.91
+  3. Contra el azar              APRUEBA  supera a 1000 de 1000 calendarios al azar (mediana del azar: +763) | agitación 5.2
+  4. Contra comprar y mantener   FALLA    ganancia +4,577, cayendo 6.2% | BTC y ETH: +5,078 invirtiendo 5.1% | la lista: +2,012 invirtiendo 3.4%
+  5. Intervalo de confianza      APRUEBA  media mensual +0.297 % | límite inferior +0.084 % | 71 meses
+  6. Corrección por intentos     FALLA    a) Sharpe corregido 0.571 con 27 variantes | b) Sharpe 0.91 contra 1.25 de la suerte
+  7. Sensibilidad                APRUEBA  ganan 8 de 8 | la peor: entrada 576, +3,766
+  8. Tipo de mercado             APRUEBA  subida: +7,773 | caída: -2,790 | lateral: -405 | sin parada
+  VEREDICTO: NO APRUEBA LAS OCHO (6 de 8)
+  FRENTE A BTC Y ETH: NO MEJORA
