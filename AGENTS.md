@@ -31,6 +31,7 @@ Para cualquier otra prueba, copia los archivos a una carpeta temporal fuera del 
 ## Qué no puedes hacer
 
 - Abrir `datos/velas_1h_examen.parquet` ni los archivos de `datos/crudos/` desde diciembre de 2025. Son el examen final y se miran una sola vez, en la tarea 15.
+- Calcular sobre `datos/` los siete datos de la ronda 3, una nota o su relación con las ganancias. Sus reglas están propuestas en `docs/HIPOTESIS_RONDA3.md`, y nadie ve nada de eso antes de tiempo. Para revisarlas usa mercados inventados (`ensayo_ronda2.mercado_inventado`).
 - Probar otra versión de la estrategia sobre `datos/ronda2/`: otras monedas, otros números u otras reglas. Las ocho pruebas ya se corrieron, el 27 de diciembre de 2026, y no se repiten. Para revisar el veredicto sí puedes rehacer esas mismas cuentas, en una carpeta temporal y con una copia de `registro.db`.
 - Descargar datos de otras monedas. Los meses desde diciembre de 2025 no se descargan en ningún caso.
 - Correr `laboratorio.py` o `correr_experimento` dentro del proyecto. Escriben en `registro.db`, que cuenta cuántas variantes se han probado.

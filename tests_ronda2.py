@@ -939,8 +939,12 @@ def _azar(semilla: int, n: int = 300) -> tuple[Mercado, pd.DataFrame, CostosCart
     s = pd.DataFrame({'moneda': g.integers(0, k, cuantas), 'enciende': enciende,
                       'apaga': np.minimum(enciende + g.integers(1, 60, cuantas), n), 'puesto': 0})
     total = float(g.choice([0.01, 0.05, 0.6]))
-    costos = CostosCartera(prob_stop_al_minimo=float(g.choice([0, 0.5, 1])), semilla=semilla)
-    return m, s, costos, RiesgoCartera(total / int(g.integers(1, 6)), total, float(g.choice([1, 2])), float(g.choice([0.03, 0.15, 1])))
+    al_minimo = float(g.choice([0, 0.5, 1]))
+    riesgo = RiesgoCartera(total / int(g.integers(1, 6)), total, float(g.choice([1, 2])), float(g.choice([0.03, 0.15, 1])))
+    # Costos distintos en cada caso. Con los normales no se notaba que la segunda versión los tenía escritos (V2-01)
+    costos = CostosCartera(float(g.choice([0, 0.001, 0.0015])), float(g.choice([0, 0.0005, 0.00075])),
+                           float(g.choice([0.001, 0.0015, 0.004])), al_minimo, semilla)
+    return m, s, costos, riesgo
 
 
 def _cuenta_simple(m: Mercado, s: pd.DataFrame, c: CostosCartera, r: RiesgoCartera, desde: int = 0) -> tuple[list, dict]:
@@ -950,7 +954,7 @@ def _cuenta_simple(m: Mercado, s: pd.DataFrame, c: CostosCartera, r: RiesgoCarte
     cerradas: dict[int, dict] = {}
     curva, apagada = [], False
     suerte = np.random.default_rng(c.semilla).random(len(s)) < c.prob_stop_al_minimo
-    des = {j: 0.0005 if nombre in ('BTC', 'ETH') else 0.001 for j, nombre in enumerate(m.monedas)}
+    des = {j: c.deslizamiento_grandes if nombre in ('BTC', 'ETH') else c.deslizamiento_otras for j, nombre in enumerate(m.monedas)}
     pendientes = {k: fila for k, fila in enumerate(s.itertuples(index=False)) if fila.enciende >= desde}
 
     def salir(k: int, hora: int, precio: float, motivo: str) -> float:
@@ -1826,7 +1830,7 @@ def test_las_cifras_se_pueden_repetir_por_fuera():
     iguales = functools.partial(math.isclose, rel_tol=1e-9, abs_tol=1e-6)
     # Las corridas principales, con la segunda versión del motor
     assert iguales(r['ganancia'], gana()) and iguales(r['ganancia'], capital.iloc[-1] - 20_000)
-    assert iguales(r['costos_por_1_5'], simular(m, s, CostosCartera(0.0015, 0.00075, 0.0015))[0][-1] - 20_000)
+    assert iguales(r['costos_por_1_5'], gana(costos=CostosCartera(0.0015, 0.00075, 0.0015)))
     assert iguales(r['stops_al_minimo'], gana(costos=CostosCartera(prob_stop_al_minimo=1)))
     mezclas = [simular(m, s, CostosCartera(prob_stop_al_minimo=0.5, semilla=k))[0][-1] for k in range(40)]
     assert r['mezclas_que_ganan'] == sum(x > 20_000 for x in mezclas) and len(set(mezclas)) > 5

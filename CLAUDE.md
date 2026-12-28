@@ -75,6 +75,7 @@ Ronda 2, una sola cuenta para unas 30 monedas (el detalle está en `docs/DETALLE
 - `cartera.py`: el motor. Recibe una tabla con una fila por señal, no una columna `senal`. `_recorrer` solo usa números y arreglos para que numba pueda compilarlo; sin numba da lo mismo, más lento.
 - `validacion_ronda2.py`: las ocho pruebas de la ronda 2. `APRUEBA_SI` tiene los límites de las reglas. Solo acepta los ocho archivos de datos que ya se revisaron (`DATOS_REVISADOS`), armados con la misma versión de `descarga_ronda2.py`, `monedas.py` y `riesgo.py`: si uno cambia, hay que volver a correr la descarga, que aprovecha lo ya bajado. También revisa la huella de las velas de la ronda 1 (`RONDA1_REVISADA`).
 - `correr_ronda2.py`: la única corrida con los datos reales, que ya se hizo. Guardó el resultado en `registro.db` antes de mostrarlo. El mismo comando solo vuelve a escribir los archivos.
+- `exploracion_ronda3.py`: repite la tabla de `docs/HIPOTESIS_RONDA3.md` con mercados inventados. No es el programa de la ronda 3, que se escribe cuando se aprueben las reglas y debe dar lo mismo.
 
 ### Quién hace qué
 
@@ -86,7 +87,7 @@ Ronda 2, una sola cuenta para unas 30 monedas (el detalle está en `docs/DETALLE
 ### Reglas de la etapa 2 en adelante
 
 - **Examen final bajo llave:** no abras `datos/velas_1h_examen.parquet` ni los meses de `datos/crudos/` desde diciembre de 2025. Se miran una sola vez, en la tarea 15. De las monedas nuevas no se descarga ningún mes desde diciembre de 2025.
-- **Las reglas de cada ronda se aprueban y se suben a GitHub antes de probar nada.** Las de la ronda 2 están en `docs/HIPOTESIS_RONDA2.md`.
+- **Las reglas de cada ronda se aprueban y se suben a GitHub antes de probar nada.** Las de la ronda 2 están en `docs/HIPOTESIS_RONDA2.md`. Las de la ronda 3 están propuestas en `docs/HIPOTESIS_RONDA3.md`. Mientras Kaiser no las apruebe y ChatGPT no audite el programa, nadie calcula sobre `datos/` los siete datos, ni una nota, ni su relación con las ganancias. Para diseñar se usan mercados inventados.
 - **Las ocho pruebas de la ronda 2 ya se corrieron,** una sola vez, el 27 de diciembre de 2026 (`docs/RESULTADOS_RONDA2.md`). No se repiten, y a `correr_ronda2.py` no se le agrega una opción para hacerlo. Sobre `datos/ronda2/` no se prueba otra versión de la estrategia sin reglas nuevas, aprobadas y subidas antes. Rehacer las mismas cuentas para revisar el veredicto sí se puede, con una copia de `registro.db`.
 - **Nada que se vea antes de estar guardado.** Un programa que da un veredicto primero guarda todo, de una sola vez, y después lo muestra.
 - **Toda estrategia se prueba con `correr_experimento` o `correr_experimento_cartera`,** nunca con el motor suelto. La hipótesis se escribe antes de ver el resultado. `registro.db` no se borra ni se edita.

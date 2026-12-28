@@ -2,6 +2,17 @@
 
 Lo más reciente va arriba. Una entrada por entrega.
 
+## 2026-12-28: se cierra la ronda 2 y se proponen las reglas de la ronda 3
+
+- ChatGPT repitió todas las cifras de la ronda 2, intentó tumbar el veredicto y lo sostuvo. **La ronda 2 queda cerrada.**
+- Encontró tres imprecisiones, ya corregidas. La principal es de Claude: la segunda versión del motor no usaba los costos que recibe, y el documento no decía que hubo que ajustarla para comprobar una de las 14 cuentas. Las cifras oficiales no cambian.
+- `RESULTADOS_RONDA2.md` tiene una sección nueva, «Qué no permite concluir».
+- `tests_ronda2.py` sigue con 113 pruebas. Dos son más exigentes: ahora fallan si la segunda versión del motor no usa los costos que recibe.
+- **`HIPOTESIS_RONDA3.md` propone las reglas del aprendizaje automático:** un modelo sencillo le pone una nota a cada señal, y la nota decide cuánto se arriesga. Falta la crítica de ChatGPT y la aprobación de Kaiser.
+- Las reglas se escogieron y se ensayaron solo con mercados inventados, casi 4.000. Nadie calculó una nota ni miró los siete datos en el mercado real.
+- Un hallazgo del ensayo: con el primer criterio, el modelo aprobaba por suerte 9 de cada 100 veces cuando las tendencias van por épocas. Por eso ahora se exigen dos condiciones contra la suerte.
+- El examen final sigue cerrado.
+
 ## 2026-12-27: ronda 2, el veredicto
 
 - ChatGPT aprobó el motor en su sexta auditoría, versión `b03beb3`. Dejó cinco observaciones menores que no impedían correr. El código no se tocó, porque la aprobación valía para esa versión exacta.
