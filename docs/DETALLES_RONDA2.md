@@ -1,6 +1,6 @@
 # Cómo se programó la ronda 2
 
-Las reglas aprobadas están en `HIPOTESIS_RONDA2.md`. Este archivo dice dónde está programada cada una y qué hace el programa en los casos que las reglas no describen. Se escribió el 25 de diciembre de 2026 y se corrigió el 26 y el 27, tras las cuatro auditorías de ChatGPT. En ninguno de esos días se había visto un resultado con datos reales.
+Las reglas aprobadas están en `HIPOTESIS_RONDA2.md`. Este archivo dice dónde está programada cada una y qué hace el programa en los casos que las reglas no describen. Se escribió el 25 de diciembre de 2026 y se corrigió el 26 y el 27, tras las cinco auditorías de ChatGPT. En ninguno de esos días se había visto un resultado con datos reales.
 
 ## Dónde está cada cosa
 
@@ -10,8 +10,9 @@ Las reglas aprobadas están en `HIPOTESIS_RONDA2.md`. Este archivo dice dónde e
 | `monedas.py` | Separa las monedas que usaron el mismo nombre y elige la lista de cada mes |
 | `cartera.py` | El motor de una sola cuenta, y su puerta al registro: `correr_experimento_cartera` |
 | `validacion_ronda2.py` | Las ocho pruebas y la decisión frente a BTC y ETH |
+| `correr_ronda2.py` | La única corrida de las ocho pruebas con los datos reales |
 | `ensayo_ronda2.py` | Las ocho pruebas en 200 mercados inventados, y la prueba 3 sola en otros 1.000 |
-| `tests_ronda2.py` | 111 pruebas de todo lo anterior |
+| `tests_ronda2.py` | 113 pruebas de todo lo anterior |
 
 La señal es la misma función de la ronda 1, `estrategias.tendencia`, sin cambios. Los módulos de la ronda 1 tampoco cambiaron.
 
@@ -40,10 +41,10 @@ Ninguno cambia una regla. Cuando había que escoger, se buscó lo que hacía la 
 | Velas que se contradicen en los archivos de Binance | Una sola detiene la descarga, y no queda nada que se pueda validar. Solo se quitan las copias idénticas en todo |
 | Una cifra de las pruebas queda indefinida | La validación se detiene: no aprueba ni descarta nada |
 | Una cuenta no se movió en todo un período | Su Sharpe vale 0, y en la comparación con BTC y ETH decide el cálculo más exigente. Es una regla aprobada: está al final de `HIPOTESIS_RONDA2.md` |
-| Una ganancia que solo es redondeo, como 0,000000000004 USDT | No es ganar. Una ganancia cuenta si pasa de 0,00002 USDT, y un Sharpe o un porcentaje, si pasa de 0,000000001 |
+| Una ganancia que solo es redondeo, como 0,000000000004 USDT | No es ganar. Una ganancia cuenta si pasa de 0,00002 USDT, y un Sharpe o un porcentaje, si pasa de 0,000000001. El mismo margen se aplica al rendimiento de cada día antes de calcular un Sharpe: si no lo pasa, vale cero |
+| Una cuenta gana casi lo mismo todos los días | Si su desviación no pasa de una millonésima de su media, cuenta como cero: no tiene Sharpe y la validación se detiene. Es un margen escogido a propósito. En los ensayos no se ha dado ni una vez |
 | Prueba 3: semillas que dan el mismo corrimiento | Cuentan las dos. Las 1.000 semillas dan 990 corrimientos distintos, y las reglas fijan las semillas |
-| Prueba 6: se cambia algo después de una corrida | Cada versión distinta de las listas o del código suma una variante a las 27 en la 6a, aunque el cambio sea técnico. Así nadie tiene que decidir, después de ver un resultado, si un cambio era de reglas. El código son los 15 archivos del proyecto que usa la validación, también los de la ronda 1 |
-| Prueba 6: el cambio altera lo que se compra | El registro ve más de 27 variantes, y la validación se detiene. Habría que incluir también las anteriores en la 6b antes de seguir |
+| Después de ver el resultado se cambia un límite, el motor, las listas o cualquier otra cosa | Las ocho pruebas no corren otra vez. Está en la sección siguiente |
 
 ### Qué es una vela que se contradice
 
@@ -60,13 +61,20 @@ El orden en que vienen las filas de un archivo de Binance no importa: cada una t
 
 ### Una sola corrida con los datos reales
 
-Antes de calcular nada, el programa crea `resultados/ronda2.txt`. El sistema no deja crear dos veces el mismo archivo, así que dos corridas no pueden empezar a la vez. Ahí queda escrita cada línea del resultado, antes de mostrarla. Si la corrida se corta, el archivo dice qué se alcanzó a ver, y le falta la línea final.
+La hace `correr_ronda2.py`, así:
 
-Desde entonces el programa se niega a correr otra vez, también si la corrida se cortó. Repetirla es una decisión de Kaiser y queda escrita, con su motivo. Cada decisión autoriza una sola corrida, que guarda sus archivos con otro nombre (`ronda2_2`) y no borra los anteriores. Si alguien borra los archivos, la corrida todavía aparece en `registro.db`. Y si el registro no tiene las 17 variantes de la ronda 1, el programa no empieza.
+1. Aparta `registro.db` y comprueba que las ocho pruebas no se hayan corrido ya. Mientras calcula, ningún otro programa puede empezar otra corrida ni escribir en el registro. Si este se corta, el sistema suelta el registro solo.
+2. Hace las cuentas en una copia temporal del registro. En la pantalla solo dice por cuál prueba va.
+3. Guarda juntos, en `registro.db`, el resultado completo y sus experimentos. SQLite los guarda todos o ninguno.
+4. Solo entonces escribe los archivos en `resultados/` y muestra el resultado.
 
-Antes de repetir una corrida que no terminó hay que comprobar que no siga en marcha: el programa no puede saberlo.
+Así, una corrida que se corta antes del paso 3 no dejó ver nada, y se puede volver a hacer. Aun así queda anotada: el registro guarda cuándo empezó y con qué versión del código, y el informe de la que termine dice cuántas se cortaron antes.
 
-La protección vale para una carpeta. En otra copia del proyecto, el programa no sabe que ya se corrió. Por eso Claude la corre en un solo lugar, y entrega juntos los resultados y `registro.db`.
+Después del paso 3 no corre nunca más, aunque cambie el código o se pierdan los archivos: los vuelve a escribir tal como quedaron. No hay ninguna opción para repetirla. `validar()` también se niega si el registro ya tiene experimentos de esta ronda, así que cambiar una regla no permite volver a probar.
+
+**Si algún día hiciera falta otra validación,** por ejemplo porque aparece un error, sería otra decisión de Kaiser y otro programa, con su auditoría. Tendría que contar una variante más en la prueba 6a y sumar a la 6b los rendimientos de la anterior. Esos rendimientos, día por día y de las 27 variantes, quedan guardados con el resultado (`ronda2_diarios.csv`).
+
+**Hasta dónde protege.** Esto evita descuidos. Ningún programa puede impedir que alguien lo cambie, use otro registro u otra copia de la carpeta, borre a la vez los resultados y el registro, o abra la copia temporal de una corrida cortada. Por eso Claude la corre en un solo lugar, y entrega juntos los resultados y `registro.db`.
 
 ### Cómo ajusta el rival de la prueba 4
 
@@ -88,8 +96,9 @@ Las 1.001 proporciones se calculan juntas, pero cada una es una cuenta aparte: d
 - **Tres cálculos de la ganancia.** La cuenta, el portafolio del Mes 1 y la suma hora a hora dan lo mismo.
 - **El rival, por tres caminos.** Está escrito dos veces, y la segunda no usa fórmulas: prueba cantidades, hace las cuentas de cada compra y venta, y se queda con la mayor que cumple la regla. Aparte, una prueba comprueba la regla misma en 40.000 ajustes al azar, sin usar ninguna de las dos versiones.
 - **Cifras repetidas.** Un test recalcula por otro camino las cifras de las ocho pruebas.
-- **Errores plantados.** Se introdujeron 253 errores en el código, de a uno, y las pruebas los detectan todos. Los últimos deshacen cada corrección de las auditorías. En los primeros intentos dejaron pasar trece, entre ellos uno que miraba un día del futuro al elegir la lista, y por eso se agregaron pruebas.
+- **Errores plantados.** Se introdujeron 281 errores en el código, de a uno, y las pruebas los detectan todos. Los últimos deshacen cada corrección de las auditorías. En los primeros intentos dejaron pasar catorce, entre ellos uno que miraba un día del futuro al elegir la lista, y por eso se agregaron pruebas.
 - **Ensayo general.** El programa que hará las ocho pruebas se corrió completo con la descarga de Kaiser y precios inventados: las mismas monedas, fechas, volúmenes, listas y horas sin operaciones. Terminó bien todas las veces. No dice nada del resultado real.
+- **Cortes al azar.** `correr_ronda2.py` se corrió 600 veces con cuentas de mentira, y cada vez se mató en un momento cualquiera. En 573 no había terminado. Siempre quedó guardado todo o nada, y nunca se vio un resultado sin guardar. También se lanzaron seis copias a la vez, en seis rondas: siempre calculó una sola.
 
 ## Los datos descargados
 
@@ -105,9 +114,11 @@ Kaiser corrió la descarga el 26 de diciembre de 2026, y la repitió después de
 - Faltan 13 meses en medio de CVC y FTT. Son pausas y no errores: esos pares dejaron de operar y después volvieron.
 - Hay mínimos muy bajos que sí ocurrieron, como los del 12 de marzo de 2020 y el 10 de octubre de 2025. Pesarán en la parte de la prueba 1 que vende todos los stops al mínimo.
 
+**Antes de otra descarga** hay que hacer dos mejoras en la lectura (B22 y B23 de la quinta auditoría). Una primera fila que dice `open_time` se salta aunque el resto sean números, un carácter nulo corta un número sin avisar, y `separar_monedas` pierde una vela que no está en la hora exacta si se usa sin `revisar_velas`. No se cambió ahora porque obligaría a repetir la descarga, y sus ocho archivos ya están revisados. Se comprobó que no afecta los datos actuales. En las 227 monedas que usa el motor hay 10.819 comienzos de mes, y ninguno perdió su primera vela. La descarga ya mira que cada vela de los 711 pares esté en su hora exacta, y no encontró ninguna fuera. Un carácter nulo solo se vería en los archivos originales, y cada uno coincide con la suma de control que publica Binance.
+
 ## El ensayo
 
-El 27 de diciembre de 2026 se corrieron las ocho pruebas completas en 200 mercados inventados, con el código corregido, que es el que usará los datos reales. Se repiten después de cada auditoría. Tras la cuarta no cambió ninguna cifra. Son mercados nuevos: no se usaron para escoger ningún límite. Cada uno tiene 74 monedas durante seis años. Se mueven juntas, con una correlación media de entre 0,6 y 0,7, pasan por épocas tranquilas y violentas, nacen y mueren. Nada anterior ayuda a saber si el precio va a subir o a bajar, así que ninguna regla tiene ventaja. Puede ganar por suerte, pero no en promedio.
+El 27 de diciembre de 2026 se corrieron las ocho pruebas completas en 200 mercados inventados, con el código corregido, que es el que usará los datos reales. Se repiten después de cada auditoría. Tras la cuarta y la quinta no cambió ninguna cifra. Son mercados nuevos: no se usaron para escoger ningún límite. Cada uno tiene 74 monedas durante seis años. Se mueven juntas, con una correlación media de entre 0,6 y 0,7, pasan por épocas tranquilas y violentas, nacen y mueren. Nada anterior ayuda a saber si el precio va a subir o a bajar, así que ninguna regla tiene ventaja. Puede ganar por suerte, pero no en promedio.
 
 | Prueba | Mercados que la aprueban, de 200 |
 | --- | --- |

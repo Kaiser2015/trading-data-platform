@@ -46,7 +46,8 @@ from estrategias import tendencia
 from monedas import GRANDES, HORA, PRECIOS, Moneda, listas_mensuales, resumir_por_dia, separar_monedas, supera
 from validacion import CARPETA_RESULTADOS
 from validacion_ronda2 import (EXIGIDO_AZAR, FIN, INICIO, PRINCIPAL, REPETICIONES, Datos, agitacion, calendarios_al_azar,
-                               gana_mas, ganancia_final, validar, variantes_de_la_prueba_7, version_completa)
+                               gana_mas, ganancia_final, sharpe_de_rendimientos, validar, variantes_de_la_prueba_7,
+                               version_completa)
 
 # Las semillas 0 a 199 fueron el primer ensayo, y de la 2500 a la 2739 se usaron para escoger el límite de la
 # prueba 3. Ninguna sirve para comprobarlo: las de aquí son nuevas
@@ -189,7 +190,7 @@ def ensayar(semilla: int) -> dict:
     inicio = time.perf_counter()
     datos = armar_datos(mercado_inventado(semilla))
     with tempfile.TemporaryDirectory() as t:
-        r, _ = validar(datos, avisar=lambda _: None, ruta=Path(t) / 'registro.db')
+        r = validar(datos, lambda _: None, ruta=Path(t) / 'registro.db')[0]
     cifras = {c: round(r[c], 4) for c in ['ganancia', 'sharpe_anual', 'azar_superado', 'agitacion', 'mensual_limite_inferior',
                                           'sharpe_corregido', 'sharpe_de_la_suerte']}
     return {'semilla': semilla, 'aprobadas': [p['numero'] for p in r['pruebas'] if p['aprobada']],
@@ -202,11 +203,9 @@ def ensayar(semilla: int) -> dict:
 
 
 def sharpe_rapido(capital: np.ndarray) -> float:
-    """Sharpe diario de una cuenta que empieza a las 00:00. Es el de validacion.sharpe_diario, sin pasar por pandas."""
+    """Sharpe diario de una cuenta que empieza a las 00:00. Es el de validacion_ronda2.sharpe_de, sin pasar por pandas."""
     cierres = np.r_[CAPITAL_CARTERA, capital[23::24]]
-    x = np.diff(cierres) / cierres[:-1]
-    desviacion = x.std(ddof=1)
-    return float(x.mean() / desviacion) if desviacion > 0 else 0.0
+    return sharpe_de_rendimientos(np.diff(cierres) / cierres[:-1])
 
 
 def medir_prueba_3(semilla: int, ventaja: float = 0.0) -> dict:
@@ -248,20 +247,27 @@ def resumir_prueba_3(filas: list[dict]) -> dict:
 
 
 def _correr(funcion: Callable[[int], dict], semillas: range, resumen: Callable[[list[dict]], dict], ruta: Path) -> dict:
-    """Corre los mercados que falten, guarda cada uno al terminar y devuelve el resumen."""
+    """Corre los mercados que falten, guarda cada uno al terminar y devuelve el resumen.
+
+    El archivo queda con los mercados que se pidieron, y ninguno más.
+    """
     version, parcial = version_completa(ensayar), ruta.with_suffix('.parcial')
     previo = json.loads(ruta.read_text(encoding='utf-8')) if ruta.exists() else {}
     filas = previo['mercados'][:len(semillas)] if previo.get('version') == version else []
     if [f['semilla'] for f in filas] != list(semillas[:len(filas)]):
         filas = []                                          # no son los mercados que tocan: se corren todos
+
+    def guardar() -> None:
+        parcial.write_text(json.dumps({'version': version, 'resumen': resumen(filas), 'mercados': filas},
+                                      ensure_ascii=False, indent=1), encoding='utf-8')
+        parcial.replace(ruta)                               # si se corta justo al escribir, lo anterior sigue entero
     with ProcessPoolExecutor() as grupo:
         for f in grupo.map(funcion, semillas[len(filas):]):
             filas.append(f)
             print(f"  mercado {f['semilla']}: supera a {f['azar_superado']} calendarios"
                   + (f", aprueba {f['aprobadas']}, {f['decision']}" if 'aprobadas' in f else ''), flush=True)
-            parcial.write_text(json.dumps({'version': version, 'resumen': resumen(filas), 'mercados': filas},
-                                          ensure_ascii=False, indent=1), encoding='utf-8')
-            parcial.replace(ruta)                           # si se corta justo al escribir, lo anterior sigue entero
+            guardar()
+    guardar()                                               # por si el archivo tenía mercados de más
     print(json.dumps(resumen(filas), ensure_ascii=False, indent=2))
     return resumen(filas)
 

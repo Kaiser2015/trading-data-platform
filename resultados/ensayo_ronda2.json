@@ -1,5 +1,5 @@
 {
- "version": "ensayar@6a11409f55ae+08fa508dcc7c",
+ "version": "ensayar@bdfb91baed45+08fa508dcc7c",
  "resumen": {
   "mercados": 200,
   "aprueban_las_ocho": 0,
@@ -43,7 +43,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1362,
    "monedas_perdidas": 0,
-   "segundos": 84.8
+   "segundos": 54.5
   },
   {
    "semilla": 1001,
@@ -67,7 +67,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1264,
    "monedas_perdidas": 3,
-   "segundos": 75.5
+   "segundos": 52.7
   },
   {
    "semilla": 1002,
@@ -91,7 +91,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1372,
    "monedas_perdidas": 4,
-   "segundos": 95.1
+   "segundos": 35.6
   },
   {
    "semilla": 1003,
@@ -117,7 +117,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1291,
    "monedas_perdidas": 4,
-   "segundos": 97.9
+   "segundos": 36.0
   },
   {
    "semilla": 1004,
@@ -142,7 +142,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1260,
    "monedas_perdidas": 0,
-   "segundos": 113.7
+   "segundos": 42.6
   },
   {
    "semilla": 1005,
@@ -164,7 +164,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1137,
    "monedas_perdidas": 0,
-   "segundos": 110.8
+   "segundos": 39.3
   },
   {
    "semilla": 1006,
@@ -190,7 +190,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1276,
    "monedas_perdidas": 1,
-   "segundos": 120.8
+   "segundos": 38.2
   },
   {
    "semilla": 1007,
@@ -214,7 +214,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1213,
    "monedas_perdidas": 1,
-   "segundos": 115.8
+   "segundos": 39.8
   },
   {
    "semilla": 1008,
@@ -241,7 +241,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1215,
    "monedas_perdidas": 0,
-   "segundos": 93.3
+   "segundos": 35.0
   },
   {
    "semilla": 1009,
@@ -263,7 +263,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1217,
    "monedas_perdidas": 1,
-   "segundos": 88.6
+   "segundos": 33.5
   },
   {
    "semilla": 1010,
@@ -292,7 +292,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1295,
    "monedas_perdidas": 2,
-   "segundos": 141.1
+   "segundos": 47.8
   },
   {
    "semilla": 1011,
@@ -316,7 +316,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1328,
    "monedas_perdidas": 2,
-   "segundos": 135.0
+   "segundos": 38.7
   },
   {
    "semilla": 1012,
@@ -344,7 +344,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1286,
    "monedas_perdidas": 3,
-   "segundos": 144.6
+   "segundos": 39.2
   },
   {
    "semilla": 1013,
@@ -368,7 +368,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1366,
    "monedas_perdidas": 3,
-   "segundos": 140.3
+   "segundos": 33.4
   },
   {
    "semilla": 1014,
@@ -394,7 +394,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1359,
    "monedas_perdidas": 4,
-   "segundos": 94.4
+   "segundos": 32.6
   },
   {
    "semilla": 1015,
@@ -418,7 +418,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1410,
    "monedas_perdidas": 2,
-   "segundos": 96.3
+   "segundos": 33.3
   },
   {
    "semilla": 1016,
@@ -444,7 +444,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1297,
    "monedas_perdidas": 0,
-   "segundos": 103.3
+   "segundos": 38.7
   },
   {
    "semilla": 1017,
@@ -468,7 +468,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1303,
    "monedas_perdidas": 5,
-   "segundos": 100.3
+   "segundos": 40.4
   },
   {
    "semilla": 1018,
@@ -490,7 +490,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1319,
    "monedas_perdidas": 2,
-   "segundos": 84.7
+   "segundos": 50.6
   },
   {
    "semilla": 1019,
@@ -514,7 +514,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1156,
    "monedas_perdidas": 1,
-   "segundos": 82.5
+   "segundos": 49.0
   },
   {
    "semilla": 1020,
@@ -538,7 +538,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1400,
    "monedas_perdidas": 2,
-   "segundos": 90.8
+   "segundos": 53.9
   },
   {
    "semilla": 1021,
@@ -563,7 +563,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1252,
    "monedas_perdidas": 3,
-   "segundos": 90.0
+   "segundos": 54.2
   },
   {
    "semilla": 1022,
@@ -587,7 +587,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1298,
    "monedas_perdidas": 3,
-   "segundos": 85.0
+   "segundos": 51.9
   },
   {
    "semilla": 1023,
@@ -609,7 +609,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1183,
    "monedas_perdidas": 2,
-   "segundos": 81.3
+   "segundos": 49.4
   },
   {
    "semilla": 1024,
@@ -631,7 +631,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1121,
    "monedas_perdidas": 1,
-   "segundos": 84.8
+   "segundos": 48.2
   },
   {
    "semilla": 1025,
@@ -653,7 +653,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1180,
    "monedas_perdidas": 1,
-   "segundos": 86.4
+   "segundos": 49.7
   },
   {
    "semilla": 1026,
@@ -675,7 +675,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1156,
    "monedas_perdidas": 0,
-   "segundos": 83.4
+   "segundos": 52.8
   },
   {
    "semilla": 1027,
@@ -701,7 +701,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1375,
    "monedas_perdidas": 4,
-   "segundos": 88.0
+   "segundos": 59.6
   },
   {
    "semilla": 1028,
@@ -725,7 +725,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1211,
    "monedas_perdidas": 2,
-   "segundos": 71.5
+   "segundos": 56.3
   },
   {
    "semilla": 1029,
@@ -749,7 +749,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1328,
    "monedas_perdidas": 2,
-   "segundos": 71.5
+   "segundos": 58.3
   },
   {
    "semilla": 1030,
@@ -773,7 +773,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1341,
    "monedas_perdidas": 2,
-   "segundos": 76.4
+   "segundos": 55.2
   },
   {
    "semilla": 1031,
@@ -797,7 +797,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1300,
    "monedas_perdidas": 3,
-   "segundos": 80.0
+   "segundos": 56.0
   },
   {
    "semilla": 1032,
@@ -819,7 +819,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1203,
    "monedas_perdidas": 2,
-   "segundos": 79.8
+   "segundos": 61.4
   },
   {
    "semilla": 1033,
@@ -845,7 +845,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1336,
    "monedas_perdidas": 3,
-   "segundos": 83.8
+   "segundos": 60.3
   },
   {
    "semilla": 1034,
@@ -869,7 +869,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1246,
    "monedas_perdidas": 2,
-   "segundos": 74.8
+   "segundos": 36.6
   },
   {
    "semilla": 1035,
@@ -891,7 +891,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1335,
    "monedas_perdidas": 3,
-   "segundos": 76.4
+   "segundos": 32.1
   },
   {
    "semilla": 1036,
@@ -915,7 +915,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1290,
    "monedas_perdidas": 3,
-   "segundos": 83.7
+   "segundos": 43.4
   },
   {
    "semilla": 1037,
@@ -939,7 +939,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1274,
    "monedas_perdidas": 4,
-   "segundos": 85.1
+   "segundos": 44.9
   },
   {
    "semilla": 1038,
@@ -963,7 +963,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1174,
    "monedas_perdidas": 1,
-   "segundos": 107.7
+   "segundos": 58.1
   },
   {
    "semilla": 1039,
@@ -985,7 +985,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1320,
    "monedas_perdidas": 0,
-   "segundos": 121.3
+   "segundos": 60.6
   },
   {
    "semilla": 1040,
@@ -1009,7 +1009,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1302,
    "monedas_perdidas": 1,
-   "segundos": 148.4
+   "segundos": 77.3
   },
   {
    "semilla": 1041,
@@ -1036,7 +1036,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1186,
    "monedas_perdidas": 1,
-   "segundos": 147.9
+   "segundos": 80.9
   },
   {
    "semilla": 1042,
@@ -1060,7 +1060,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1377,
    "monedas_perdidas": 4,
-   "segundos": 118.2
+   "segundos": 77.2
   },
   {
    "semilla": 1043,
@@ -1084,7 +1084,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1224,
    "monedas_perdidas": 2,
-   "segundos": 107.8
+   "segundos": 74.8
   },
   {
    "semilla": 1044,
@@ -1108,7 +1108,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1328,
    "monedas_perdidas": 2,
-   "segundos": 79.7
+   "segundos": 66.7
   },
   {
    "semilla": 1045,
@@ -1130,7 +1130,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1198,
    "monedas_perdidas": 1,
-   "segundos": 71.5
+   "segundos": 66.1
   },
   {
    "semilla": 1046,
@@ -1158,7 +1158,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1242,
    "monedas_perdidas": 2,
-   "segundos": 67.9
+   "segundos": 65.2
   },
   {
    "semilla": 1047,
@@ -1185,7 +1185,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1140,
    "monedas_perdidas": 0,
-   "segundos": 68.5
+   "segundos": 62.3
   },
   {
    "semilla": 1048,
@@ -1209,7 +1209,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1280,
    "monedas_perdidas": 1,
-   "segundos": 84.2
+   "segundos": 61.2
   },
   {
    "semilla": 1049,
@@ -1231,7 +1231,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1335,
    "monedas_perdidas": 2,
-   "segundos": 76.6
+   "segundos": 61.9
   },
   {
    "semilla": 1050,
@@ -1257,7 +1257,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1332,
    "monedas_perdidas": 5,
-   "segundos": 76.8
+   "segundos": 66.7
   },
   {
    "semilla": 1051,
@@ -1279,7 +1279,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1279,
    "monedas_perdidas": 4,
-   "segundos": 75.8
+   "segundos": 64.5
   },
   {
    "semilla": 1052,
@@ -1303,7 +1303,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1258,
    "monedas_perdidas": 2,
-   "segundos": 65.0
+   "segundos": 79.7
   },
   {
    "semilla": 1053,
@@ -1325,7 +1325,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1294,
    "monedas_perdidas": 2,
-   "segundos": 65.4
+   "segundos": 86.1
   },
   {
    "semilla": 1054,
@@ -1351,7 +1351,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1337,
    "monedas_perdidas": 2,
-   "segundos": 70.2
+   "segundos": 78.9
   },
   {
    "semilla": 1055,
@@ -1375,7 +1375,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1287,
    "monedas_perdidas": 2,
-   "segundos": 67.6
+   "segundos": 72.2
   },
   {
    "semilla": 1056,
@@ -1397,7 +1397,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1091,
    "monedas_perdidas": 0,
-   "segundos": 60.5
+   "segundos": 59.2
   },
   {
    "semilla": 1057,
@@ -1424,7 +1424,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1331,
    "monedas_perdidas": 1,
-   "segundos": 68.7
+   "segundos": 64.3
   },
   {
    "semilla": 1058,
@@ -1450,7 +1450,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1291,
    "monedas_perdidas": 4,
-   "segundos": 64.5
+   "segundos": 63.0
   },
   {
    "semilla": 1059,
@@ -1472,7 +1472,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1196,
    "monedas_perdidas": 1,
-   "segundos": 60.6
+   "segundos": 59.7
   },
   {
    "semilla": 1060,
@@ -1494,7 +1494,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1287,
    "monedas_perdidas": 4,
-   "segundos": 63.1
+   "segundos": 55.2
   },
   {
    "semilla": 1061,
@@ -1520,7 +1520,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1265,
    "monedas_perdidas": 1,
-   "segundos": 69.2
+   "segundos": 53.0
   },
   {
    "semilla": 1062,
@@ -1544,7 +1544,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1232,
    "monedas_perdidas": 0,
-   "segundos": 64.0
+   "segundos": 55.9
   },
   {
    "semilla": 1063,
@@ -1570,7 +1570,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1321,
    "monedas_perdidas": 4,
-   "segundos": 69.2
+   "segundos": 59.9
   },
   {
    "semilla": 1064,
@@ -1596,7 +1596,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1394,
    "monedas_perdidas": 2,
-   "segundos": 68.6
+   "segundos": 64.4
   },
   {
    "semilla": 1065,
@@ -1620,7 +1620,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1276,
    "monedas_perdidas": 5,
-   "segundos": 72.4
+   "segundos": 62.3
   },
   {
    "semilla": 1066,
@@ -1644,7 +1644,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1302,
    "monedas_perdidas": 2,
-   "segundos": 79.7
+   "segundos": 65.6
   },
   {
    "semilla": 1067,
@@ -1670,7 +1670,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1233,
    "monedas_perdidas": 0,
-   "segundos": 76.8
+   "segundos": 61.8
   },
   {
    "semilla": 1068,
@@ -1692,7 +1692,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1290,
    "monedas_perdidas": 3,
-   "segundos": 79.7
+   "segundos": 61.0
   },
   {
    "semilla": 1069,
@@ -1714,7 +1714,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1208,
    "monedas_perdidas": 1,
-   "segundos": 70.9
+   "segundos": 61.8
   },
   {
    "semilla": 1070,
@@ -1736,7 +1736,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1212,
    "monedas_perdidas": 3,
-   "segundos": 58.7
+   "segundos": 60.4
   },
   {
    "semilla": 1071,
@@ -1763,7 +1763,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1342,
    "monedas_perdidas": 3,
-   "segundos": 61.9
+   "segundos": 63.5
   },
   {
    "semilla": 1072,
@@ -1787,7 +1787,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1210,
    "monedas_perdidas": 4,
-   "segundos": 76.1
+   "segundos": 61.7
   },
   {
    "semilla": 1073,
@@ -1811,7 +1811,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1260,
    "monedas_perdidas": 3,
-   "segundos": 71.2
+   "segundos": 62.7
   },
   {
    "semilla": 1074,
@@ -1835,7 +1835,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1281,
    "monedas_perdidas": 3,
-   "segundos": 58.5
+   "segundos": 61.6
   },
   {
    "semilla": 1075,
@@ -1860,7 +1860,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1317,
    "monedas_perdidas": 2,
-   "segundos": 59.2
+   "segundos": 62.1
   },
   {
    "semilla": 1076,
@@ -1886,7 +1886,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1226,
    "monedas_perdidas": 0,
-   "segundos": 83.3
+   "segundos": 62.5
   },
   {
    "semilla": 1077,
@@ -1912,7 +1912,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1249,
    "monedas_perdidas": 1,
-   "segundos": 82.0
+   "segundos": 64.4
   },
   {
    "semilla": 1078,
@@ -1934,7 +1934,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1309,
    "monedas_perdidas": 1,
-   "segundos": 69.8
+   "segundos": 53.8
   },
   {
    "semilla": 1079,
@@ -1961,7 +1961,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1116,
    "monedas_perdidas": 6,
-   "segundos": 76.8
+   "segundos": 46.6
   },
   {
    "semilla": 1080,
@@ -1983,7 +1983,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1051,
    "monedas_perdidas": 3,
-   "segundos": 62.6
+   "segundos": 27.5
   },
   {
    "semilla": 1081,
@@ -2007,7 +2007,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1194,
    "monedas_perdidas": 2,
-   "segundos": 63.2
+   "segundos": 28.5
   },
   {
    "semilla": 1082,
@@ -2029,7 +2029,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1291,
    "monedas_perdidas": 0,
-   "segundos": 69.5
+   "segundos": 28.9
   },
   {
    "semilla": 1083,
@@ -2053,7 +2053,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1394,
    "monedas_perdidas": 4,
-   "segundos": 69.8
+   "segundos": 34.4
   },
   {
    "semilla": 1084,
@@ -2077,7 +2077,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1184,
    "monedas_perdidas": 1,
-   "segundos": 59.4
+   "segundos": 29.8
   },
   {
    "semilla": 1085,
@@ -2099,7 +2099,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1311,
    "monedas_perdidas": 1,
-   "segundos": 57.7
+   "segundos": 29.9
   },
   {
    "semilla": 1086,
@@ -2123,7 +2123,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1221,
    "monedas_perdidas": 1,
-   "segundos": 67.6
+   "segundos": 30.2
   },
   {
    "semilla": 1087,
@@ -2149,7 +2149,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1226,
    "monedas_perdidas": 3,
-   "segundos": 70.6
+   "segundos": 32.4
   },
   {
    "semilla": 1088,
@@ -2171,7 +2171,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1348,
    "monedas_perdidas": 4,
-   "segundos": 58.8
+   "segundos": 30.7
   },
   {
    "semilla": 1089,
@@ -2195,7 +2195,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1087,
    "monedas_perdidas": 4,
-   "segundos": 61.9
+   "segundos": 36.9
   },
   {
    "semilla": 1090,
@@ -2217,7 +2217,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1216,
    "monedas_perdidas": 1,
-   "segundos": 56.9
+   "segundos": 46.6
   },
   {
    "semilla": 1091,
@@ -2239,7 +2239,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1330,
    "monedas_perdidas": 1,
-   "segundos": 56.8
+   "segundos": 47.7
   },
   {
    "semilla": 1092,
@@ -2263,7 +2263,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1269,
    "monedas_perdidas": 2,
-   "segundos": 55.1
+   "segundos": 48.6
   },
   {
    "semilla": 1093,
@@ -2289,7 +2289,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1216,
    "monedas_perdidas": 3,
-   "segundos": 64.4
+   "segundos": 46.3
   },
   {
    "semilla": 1094,
@@ -2313,7 +2313,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1282,
    "monedas_perdidas": 3,
-   "segundos": 62.7
+   "segundos": 45.7
   },
   {
    "semilla": 1095,
@@ -2339,7 +2339,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1292,
    "monedas_perdidas": 3,
-   "segundos": 59.8
+   "segundos": 47.4
   },
   {
    "semilla": 1096,
@@ -2365,7 +2365,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1319,
    "monedas_perdidas": 4,
-   "segundos": 57.7
+   "segundos": 50.2
   },
   {
    "semilla": 1097,
@@ -2389,7 +2389,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1207,
    "monedas_perdidas": 1,
-   "segundos": 66.3
+   "segundos": 47.0
   },
   {
    "semilla": 1098,
@@ -2415,7 +2415,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1338,
    "monedas_perdidas": 1,
-   "segundos": 67.1
+   "segundos": 48.6
   },
   {
    "semilla": 1099,
@@ -2439,7 +2439,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1273,
    "monedas_perdidas": 4,
-   "segundos": 69.8
+   "segundos": 46.5
   },
   {
    "semilla": 1100,
@@ -2463,7 +2463,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1307,
    "monedas_perdidas": 0,
-   "segundos": 55.1
+   "segundos": 47.1
   },
   {
    "semilla": 1101,
@@ -2487,7 +2487,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1353,
    "monedas_perdidas": 2,
-   "segundos": 49.6
+   "segundos": 47.7
   },
   {
    "semilla": 1102,
@@ -2511,7 +2511,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1280,
    "monedas_perdidas": 2,
-   "segundos": 44.6
+   "segundos": 47.1
   },
   {
    "semilla": 1103,
@@ -2533,7 +2533,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1207,
    "monedas_perdidas": 4,
-   "segundos": 47.1
+   "segundos": 45.5
   },
   {
    "semilla": 1104,
@@ -2555,7 +2555,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1262,
    "monedas_perdidas": 4,
-   "segundos": 54.0
+   "segundos": 48.7
   },
   {
    "semilla": 1105,
@@ -2579,7 +2579,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1183,
    "monedas_perdidas": 1,
-   "segundos": 52.3
+   "segundos": 48.3
   },
   {
    "semilla": 1106,
@@ -2603,7 +2603,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1291,
    "monedas_perdidas": 2,
-   "segundos": 52.2
+   "segundos": 34.7
   },
   {
    "semilla": 1107,
@@ -2629,7 +2629,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1321,
    "monedas_perdidas": 1,
-   "segundos": 58.6
+   "segundos": 34.0
   },
   {
    "semilla": 1108,
@@ -2655,7 +2655,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1481,
    "monedas_perdidas": 4,
-   "segundos": 64.4
+   "segundos": 35.4
   },
   {
    "semilla": 1109,
@@ -2677,7 +2677,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1303,
    "monedas_perdidas": 3,
-   "segundos": 50.3
+   "segundos": 31.3
   },
   {
    "semilla": 1110,
@@ -2699,7 +2699,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1353,
    "monedas_perdidas": 3,
-   "segundos": 52.5
+   "segundos": 31.3
   },
   {
    "semilla": 1111,
@@ -2724,7 +2724,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1223,
    "monedas_perdidas": 2,
-   "segundos": 48.5
+   "segundos": 33.5
   },
   {
    "semilla": 1112,
@@ -2751,7 +2751,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1202,
    "monedas_perdidas": 1,
-   "segundos": 32.6
+   "segundos": 33.2
   },
   {
    "semilla": 1113,
@@ -2775,7 +2775,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1392,
    "monedas_perdidas": 4,
-   "segundos": 30.0
+   "segundos": 32.3
   },
   {
    "semilla": 1114,
@@ -2801,7 +2801,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1330,
    "monedas_perdidas": 2,
-   "segundos": 30.4
+   "segundos": 39.1
   },
   {
    "semilla": 1115,
@@ -2826,7 +2826,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1286,
    "monedas_perdidas": 3,
-   "segundos": 31.2
+   "segundos": 44.3
   },
   {
    "semilla": 1116,
@@ -2850,7 +2850,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1274,
    "monedas_perdidas": 2,
-   "segundos": 41.2
+   "segundos": 55.0
   },
   {
    "semilla": 1117,
@@ -2877,7 +2877,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1285,
    "monedas_perdidas": 3,
-   "segundos": 50.3
+   "segundos": 59.6
   },
   {
    "semilla": 1118,
@@ -2901,7 +2901,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1258,
    "monedas_perdidas": 3,
-   "segundos": 47.7
+   "segundos": 55.0
   },
   {
    "semilla": 1119,
@@ -2928,7 +2928,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1162,
    "monedas_perdidas": 1,
-   "segundos": 50.6
+   "segundos": 53.2
   },
   {
    "semilla": 1120,
@@ -2954,7 +2954,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1249,
    "monedas_perdidas": 3,
-   "segundos": 53.6
+   "segundos": 53.4
   },
   {
    "semilla": 1121,
@@ -2976,7 +2976,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1221,
    "monedas_perdidas": 3,
-   "segundos": 48.2
+   "segundos": 55.1
   },
   {
    "semilla": 1122,
@@ -3002,7 +3002,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1326,
    "monedas_perdidas": 1,
-   "segundos": 48.3
+   "segundos": 54.8
   },
   {
    "semilla": 1123,
@@ -3026,7 +3026,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1171,
    "monedas_perdidas": 2,
-   "segundos": 48.5
+   "segundos": 41.6
   },
   {
    "semilla": 1124,
@@ -3048,7 +3048,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1275,
    "monedas_perdidas": 3,
-   "segundos": 49.2
+   "segundos": 27.8
   },
   {
    "semilla": 1125,
@@ -3072,7 +3072,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1302,
    "monedas_perdidas": 6,
-   "segundos": 51.6
+   "segundos": 28.2
   },
   {
    "semilla": 1126,
@@ -3097,7 +3097,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1160,
    "monedas_perdidas": 1,
-   "segundos": 51.8
+   "segundos": 27.6
   },
   {
    "semilla": 1127,
@@ -3121,7 +3121,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1253,
    "monedas_perdidas": 3,
-   "segundos": 46.9
+   "segundos": 27.7
   },
   {
    "semilla": 1128,
@@ -3145,7 +3145,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1187,
    "monedas_perdidas": 1,
-   "segundos": 34.8
+   "segundos": 27.1
   },
   {
    "semilla": 1129,
@@ -3169,7 +3169,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1375,
    "monedas_perdidas": 1,
-   "segundos": 26.7
+   "segundos": 28.0
   },
   {
    "semilla": 1130,
@@ -3197,7 +3197,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1279,
    "monedas_perdidas": 3,
-   "segundos": 26.7
+   "segundos": 27.8
   },
   {
    "semilla": 1131,
@@ -3221,7 +3221,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1298,
    "monedas_perdidas": 2,
-   "segundos": 26.8
+   "segundos": 28.3
   },
   {
    "semilla": 1132,
@@ -3243,7 +3243,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1134,
    "monedas_perdidas": 1,
-   "segundos": 25.7
+   "segundos": 27.6
   },
   {
    "semilla": 1133,
@@ -3267,7 +3267,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1385,
    "monedas_perdidas": 1,
-   "segundos": 27.3
+   "segundos": 28.9
   },
   {
    "semilla": 1134,
@@ -3292,7 +3292,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1328,
    "monedas_perdidas": 0,
-   "segundos": 26.9
+   "segundos": 28.8
   },
   {
    "semilla": 1135,
@@ -3314,7 +3314,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1151,
    "monedas_perdidas": 2,
-   "segundos": 26.9
+   "segundos": 28.0
   },
   {
    "semilla": 1136,
@@ -3338,7 +3338,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1109,
    "monedas_perdidas": 3,
-   "segundos": 25.7
+   "segundos": 26.7
   },
   {
    "semilla": 1137,
@@ -3360,7 +3360,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1095,
    "monedas_perdidas": 2,
-   "segundos": 25.4
+   "segundos": 27.9
   },
   {
    "semilla": 1138,
@@ -3388,7 +3388,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1327,
    "monedas_perdidas": 0,
-   "segundos": 27.0
+   "segundos": 28.9
   },
   {
    "semilla": 1139,
@@ -3416,7 +3416,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1290,
    "monedas_perdidas": 1,
-   "segundos": 26.8
+   "segundos": 28.7
   },
   {
    "semilla": 1140,
@@ -3440,7 +3440,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1293,
    "monedas_perdidas": 1,
-   "segundos": 26.7
+   "segundos": 30.3
   },
   {
    "semilla": 1141,
@@ -3464,7 +3464,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1305,
    "monedas_perdidas": 2,
-   "segundos": 26.6
+   "segundos": 31.9
   },
   {
    "semilla": 1142,
@@ -3490,7 +3490,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1235,
    "monedas_perdidas": 3,
-   "segundos": 26.8
+   "segundos": 29.7
   },
   {
    "semilla": 1143,
@@ -3512,7 +3512,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1178,
    "monedas_perdidas": 0,
-   "segundos": 26.1
+   "segundos": 27.4
   },
   {
    "semilla": 1144,
@@ -3534,7 +3534,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1291,
    "monedas_perdidas": 0,
-   "segundos": 27.3
+   "segundos": 28.4
   },
   {
    "semilla": 1145,
@@ -3558,7 +3558,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1302,
    "monedas_perdidas": 0,
-   "segundos": 26.7
+   "segundos": 28.2
   },
   {
    "semilla": 1146,
@@ -3582,7 +3582,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1368,
    "monedas_perdidas": 2,
-   "segundos": 27.4
+   "segundos": 28.7
   },
   {
    "semilla": 1147,
@@ -3604,7 +3604,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1332,
    "monedas_perdidas": 5,
-   "segundos": 26.7
+   "segundos": 27.8
   },
   {
    "semilla": 1148,
@@ -3628,7 +3628,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1239,
    "monedas_perdidas": 1,
-   "segundos": 26.4
+   "segundos": 27.9
   },
   {
    "semilla": 1149,
@@ -3652,7 +3652,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1378,
    "monedas_perdidas": 6,
-   "segundos": 26.9
+   "segundos": 32.4
   },
   {
    "semilla": 1150,
@@ -3674,7 +3674,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1098,
    "monedas_perdidas": 3,
-   "segundos": 25.9
+   "segundos": 34.4
   },
   {
    "semilla": 1151,
@@ -3696,7 +3696,7 @@
    "sorteos_quietos": 0,
    "operaciones": 932,
    "monedas_perdidas": 2,
-   "segundos": 25.3
+   "segundos": 30.2
   },
   {
    "semilla": 1152,
@@ -3720,7 +3720,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1415,
    "monedas_perdidas": 4,
-   "segundos": 28.3
+   "segundos": 40.5
   },
   {
    "semilla": 1153,
@@ -3747,7 +3747,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1241,
    "monedas_perdidas": 1,
-   "segundos": 27.1
+   "segundos": 42.7
   },
   {
    "semilla": 1154,
@@ -3771,7 +3771,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1352,
    "monedas_perdidas": 3,
-   "segundos": 27.4
+   "segundos": 59.9
   },
   {
    "semilla": 1155,
@@ -3795,7 +3795,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1349,
    "monedas_perdidas": 3,
-   "segundos": 27.4
+   "segundos": 62.9
   },
   {
    "semilla": 1156,
@@ -3819,7 +3819,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1283,
    "monedas_perdidas": 3,
-   "segundos": 26.7
+   "segundos": 63.2
   },
   {
    "semilla": 1157,
@@ -3841,7 +3841,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1345,
    "monedas_perdidas": 2,
-   "segundos": 26.0
+   "segundos": 61.4
   },
   {
    "semilla": 1158,
@@ -3865,7 +3865,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1299,
    "monedas_perdidas": 3,
-   "segundos": 26.8
+   "segundos": 61.7
   },
   {
    "semilla": 1159,
@@ -3889,7 +3889,7 @@
    "sorteos_quietos": 1,
    "operaciones": 1407,
    "monedas_perdidas": 1,
-   "segundos": 27.2
+   "segundos": 61.0
   },
   {
    "semilla": 1160,
@@ -3914,7 +3914,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1345,
    "monedas_perdidas": 4,
-   "segundos": 26.6
+   "segundos": 59.1
   },
   {
    "semilla": 1161,
@@ -3938,7 +3938,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1303,
    "monedas_perdidas": 3,
-   "segundos": 26.6
+   "segundos": 61.1
   },
   {
    "semilla": 1162,
@@ -3962,7 +3962,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1284,
    "monedas_perdidas": 2,
-   "segundos": 26.8
+   "segundos": 59.1
   },
   {
    "semilla": 1163,
@@ -3987,7 +3987,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1248,
    "monedas_perdidas": 3,
-   "segundos": 26.6
+   "segundos": 59.4
   },
   {
    "semilla": 1164,
@@ -4014,7 +4014,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1319,
    "monedas_perdidas": 1,
-   "segundos": 27.9
+   "segundos": 61.9
   },
   {
    "semilla": 1165,
@@ -4041,7 +4041,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1229,
    "monedas_perdidas": 0,
-   "segundos": 26.8
+   "segundos": 60.9
   },
   {
    "semilla": 1166,
@@ -4065,7 +4065,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1164,
    "monedas_perdidas": 2,
-   "segundos": 27.1
+   "segundos": 63.7
   },
   {
    "semilla": 1167,
@@ -4091,7 +4091,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1300,
    "monedas_perdidas": 2,
-   "segundos": 27.6
+   "segundos": 67.5
   },
   {
    "semilla": 1168,
@@ -4117,7 +4117,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1171,
    "monedas_perdidas": 3,
-   "segundos": 28.5
+   "segundos": 67.8
   },
   {
    "semilla": 1169,
@@ -4139,7 +4139,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1131,
    "monedas_perdidas": 3,
-   "segundos": 27.0
+   "segundos": 65.0
   },
   {
    "semilla": 1170,
@@ -4161,7 +4161,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1260,
    "monedas_perdidas": 4,
-   "segundos": 28.9
+   "segundos": 62.1
   },
   {
    "semilla": 1171,
@@ -4183,7 +4183,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1321,
    "monedas_perdidas": 0,
-   "segundos": 29.6
+   "segundos": 60.4
   },
   {
    "semilla": 1172,
@@ -4207,7 +4207,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1332,
    "monedas_perdidas": 2,
-   "segundos": 27.2
+   "segundos": 62.5
   },
   {
    "semilla": 1173,
@@ -4231,7 +4231,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1462,
    "monedas_perdidas": 7,
-   "segundos": 29.2
+   "segundos": 66.7
   },
   {
    "semilla": 1174,
@@ -4255,7 +4255,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1144,
    "monedas_perdidas": 2,
-   "segundos": 26.8
+   "segundos": 68.4
   },
   {
    "semilla": 1175,
@@ -4279,7 +4279,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1345,
    "monedas_perdidas": 2,
-   "segundos": 26.3
+   "segundos": 71.6
   },
   {
    "semilla": 1176,
@@ -4303,7 +4303,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1294,
    "monedas_perdidas": 3,
-   "segundos": 26.9
+   "segundos": 67.4
   },
   {
    "semilla": 1177,
@@ -4327,7 +4327,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1261,
    "monedas_perdidas": 3,
-   "segundos": 28.3
+   "segundos": 65.6
   },
   {
    "semilla": 1178,
@@ -4349,7 +4349,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1239,
    "monedas_perdidas": 2,
-   "segundos": 31.4
+   "segundos": 62.4
   },
   {
    "semilla": 1179,
@@ -4373,7 +4373,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1256,
    "monedas_perdidas": 3,
-   "segundos": 27.6
+   "segundos": 67.6
   },
   {
    "semilla": 1180,
@@ -4395,7 +4395,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1183,
    "monedas_perdidas": 5,
-   "segundos": 27.3
+   "segundos": 66.7
   },
   {
    "semilla": 1181,
@@ -4419,7 +4419,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1412,
    "monedas_perdidas": 3,
-   "segundos": 30.5
+   "segundos": 69.5
   },
   {
    "semilla": 1182,
@@ -4447,7 +4447,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1267,
    "monedas_perdidas": 3,
-   "segundos": 30.1
+   "segundos": 63.9
   },
   {
    "semilla": 1183,
@@ -4471,7 +4471,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1309,
    "monedas_perdidas": 1,
-   "segundos": 28.4
+   "segundos": 57.5
   },
   {
    "semilla": 1184,
@@ -4495,7 +4495,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1277,
    "monedas_perdidas": 2,
-   "segundos": 32.5
+   "segundos": 53.8
   },
   {
    "semilla": 1185,
@@ -4519,7 +4519,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1317,
    "monedas_perdidas": 3,
-   "segundos": 31.6
+   "segundos": 52.6
   },
   {
    "semilla": 1186,
@@ -4543,7 +4543,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1304,
    "monedas_perdidas": 1,
-   "segundos": 32.7
+   "segundos": 49.3
   },
   {
    "semilla": 1187,
@@ -4570,7 +4570,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1258,
    "monedas_perdidas": 0,
-   "segundos": 34.9
+   "segundos": 58.3
   },
   {
    "semilla": 1188,
@@ -4597,7 +4597,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1221,
    "monedas_perdidas": 2,
-   "segundos": 30.1
+   "segundos": 56.8
   },
   {
    "semilla": 1189,
@@ -4621,7 +4621,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1196,
    "monedas_perdidas": 3,
-   "segundos": 32.5
+   "segundos": 48.5
   },
   {
    "semilla": 1190,
@@ -4643,7 +4643,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1287,
    "monedas_perdidas": 3,
-   "segundos": 30.3
+   "segundos": 47.7
   },
   {
    "semilla": 1191,
@@ -4667,7 +4667,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1249,
    "monedas_perdidas": 2,
-   "segundos": 29.7
+   "segundos": 48.5
   },
   {
    "semilla": 1192,
@@ -4691,7 +4691,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1282,
    "monedas_perdidas": 3,
-   "segundos": 28.8
+   "segundos": 49.2
   },
   {
    "semilla": 1193,
@@ -4713,7 +4713,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1246,
    "monedas_perdidas": 1,
-   "segundos": 27.2
+   "segundos": 51.5
   },
   {
    "semilla": 1194,
@@ -4735,7 +4735,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1026,
    "monedas_perdidas": 2,
-   "segundos": 27.3
+   "segundos": 47.4
   },
   {
    "semilla": 1195,
@@ -4759,7 +4759,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1292,
    "monedas_perdidas": 1,
-   "segundos": 32.0
+   "segundos": 50.2
   },
   {
    "semilla": 1196,
@@ -4784,7 +4784,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1211,
    "monedas_perdidas": 2,
-   "segundos": 28.1
+   "segundos": 47.9
   },
   {
    "semilla": 1197,
@@ -4810,7 +4810,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1317,
    "monedas_perdidas": 4,
-   "segundos": 29.4
+   "segundos": 49.0
   },
   {
    "semilla": 1198,
@@ -4832,7 +4832,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1226,
    "monedas_perdidas": 3,
-   "segundos": 27.8
+   "segundos": 50.6
   },
   {
    "semilla": 1199,
@@ -4854,7 +4854,7 @@
    "sorteos_quietos": 0,
    "operaciones": 1100,
    "monedas_perdidas": 0,
-   "segundos": 28.9
+   "segundos": 39.5
   }
  ]
 }

@@ -74,6 +74,7 @@ Ronda 2, una sola cuenta para unas 30 monedas (el detalle está en `docs/DETALLE
 - `monedas.py`: separa las monedas que usaron el mismo nombre (`LUNA`, `LUNA.2`) y elige la lista de cada mes.
 - `cartera.py`: el motor. Recibe una tabla con una fila por señal, no una columna `senal`. `_recorrer` solo usa números y arreglos para que numba pueda compilarlo; sin numba da lo mismo, más lento.
 - `validacion_ronda2.py`: las ocho pruebas de la ronda 2. `APRUEBA_SI` tiene los límites de las reglas. Solo acepta los ocho archivos de datos que ya se revisaron (`DATOS_REVISADOS`), armados con la misma versión de `descarga_ronda2.py`, `monedas.py` y `riesgo.py`: si uno cambia, hay que volver a correr la descarga, que aprovecha lo ya bajado. También revisa la huella de las velas de la ronda 1 (`RONDA1_REVISADA`).
+- `correr_ronda2.py`: la única corrida con los datos reales. Guarda el resultado en `registro.db` antes de mostrarlo, y después no corre más.
 
 ### Quién hace qué
 
@@ -86,7 +87,8 @@ Ronda 2, una sola cuenta para unas 30 monedas (el detalle está en `docs/DETALLE
 
 - **Examen final bajo llave:** no abras `datos/velas_1h_examen.parquet` ni los meses de `datos/crudos/` desde diciembre de 2025. Se miran una sola vez, en la tarea 15. De las monedas nuevas no se descarga ningún mes desde diciembre de 2025.
 - **Las reglas de cada ronda se aprueban y se suben a GitHub antes de probar nada.** Las de la ronda 2 están en `docs/HIPOTESIS_RONDA2.md`.
-- **`validacion_ronda2.py --con-datos-reales` se corre una sola vez,** después de que ChatGPT audite el motor. Antes de eso nadie corre la estrategia sobre `datos/ronda2/`, ni siquiera en una copia. La opción `--repetir` solo se usa si Kaiser lo decide, con el motivo escrito en `docs/DECISIONES.md`.
+- **`correr_ronda2.py --con-datos-reales` se corre una sola vez,** después de que ChatGPT apruebe el motor. Antes de eso nadie corre la estrategia sobre `datos/ronda2/`, ni siquiera en una copia. No tiene una opción para repetir, y no se le agrega.
+- **Nada que se vea antes de estar guardado.** Un programa que da un veredicto primero guarda todo, de una sola vez, y después lo muestra.
 - **Toda estrategia se prueba con `correr_experimento` o `correr_experimento_cartera`,** nunca con el motor suelto. La hipótesis se escribe antes de ver el resultado. `registro.db` no se borra ni se edita.
 - **Los límites de las ocho pruebas de la etapa 3 no se ajustan** después de ver un resultado.
 - **Las comparaciones contra un límite usan `riesgo.alcanza`, `monedas.supera` o `monedas.al_menos`,** no `<=` ni `>` directo: el redondeo puede saltarse un stop o convertir una igualdad en una superación. Si el límite es cero, `supera` necesita la `escala` (ver `gana_mas` y `es_positivo` en `validacion_ronda2.py`).

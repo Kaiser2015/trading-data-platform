@@ -2,6 +2,17 @@
 
 Lo más reciente va arriba. Una entrada por entrega.
 
+## 2026-12-27: ronda 2, quinta auditoría
+
+- ChatGPT confirma las trece correcciones anteriores. No encontró ningún error en las compras, los costos ni la contabilidad, ni nada que afecte la primera corrida. Aun así no aprueba, por dos problemas medianos de lo que pasaría al repetirla. También hizo nueve observaciones menores. Los once puntos se repitieron con las mismas cifras.
+- **Las ocho pruebas ya no se pueden repetir.** Se quitó la opción. Los dos problemas venían de ahí, y con eso dejan de existir.
+- Nuevo: `correr_ronda2.py`, la única corrida con los datos reales. Guarda el resultado completo en `registro.db` antes de mostrarlo. Si se corta antes, solo queda anotado que empezó, y nadie vio nada.
+- Un rendimiento diario que solo es redondeo ya no puede dar un Sharpe enorme.
+- Dos observaciones sobre la lectura de los archivos quedan para la próxima descarga. Corregirlas ahora obligaría a repetirla, y los datos ya están revisados. Se comprobó que no afectan los datos actuales.
+- `tests_ronda2.py` pasa de 111 a 113 pruebas. Los 1.200 mercados inventados se corrieron otra vez, y no cambió ninguna cifra.
+- Las reglas, los límites, el motor de la cuenta, los datos y `registro.db` no cambiaron.
+- Falta que ChatGPT revise. El detalle está en `auditorias/2026-12-27-chatgpt-motor-ronda-2-quinta.md`.
+
 ## 2026-12-27: ronda 2, cuarta auditoría
 
 - ChatGPT confirma las seis correcciones anteriores, y no encontró ningún error grave. Comparó todas las reglas con el código y reconstruyó las listas y los datos por su cuenta: coinciden. Aun así no aprueba, por cuatro problemas medianos. También hizo nueve observaciones menores. Los trece puntos se repitieron y están corregidos.

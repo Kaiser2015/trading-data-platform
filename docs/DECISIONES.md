@@ -4,6 +4,9 @@ La más reciente va arriba. Una decisión no se borra: si cambia, se agrega otra
 
 | Fecha | Decisión | Razón |
 | --- | --- | --- |
+| 2026-12-27 | Las ocho pruebas no se repiten: se quita la opción de hacerlo. Reemplaza las dos decisiones del mismo día sobre repetir la corrida y sobre contar otra variante por cada versión | Cada forma de repetir abría un hueco (hallazgos R5-01 y R5-02 de ChatGPT). Si algún día hace falta otra validación, será otra decisión de Kaiser, con su auditoría, una variante más y los rendimientos de la anterior |
+| 2026-12-27 | El resultado se guarda completo en `registro.db` antes de mostrarlo | Así una corrida que se corta no dejó ver nada, y se puede volver a hacer sin que nadie haya escogido (hallazgo R5-02). El registro anota también las que se cortaron |
+| 2026-12-27 | Dos mejoras de la descarga quedan para la próxima vez que se baje algo. Están en `DETALLES_RONDA2.md` | Cambiar ahora esos archivos obligaría a repetir la descarga, y los datos ya están revisados (observaciones B22 y B23) |
 | 2026-12-27 | Una cuenta que no se movió en todo un período tiene Sharpe 0. El intervalo de la diferencia con BTC y ETH se calcula también sin esos remuestreos, y vale el límite más bajo. Está en `HIPOTESIS_RONDA2.md` | Kaiser la aprobó antes de ver un resultado. Las reglas no lo decían, y así el caso nunca ayuda a la estrategia (hallazgo R4-03 de ChatGPT) |
 | 2026-12-27 | Repetir la corrida con datos reales exige una decisión de Kaiser, con su motivo. Cada una autoriza una sola corrida | La protección anterior se podía saltar con dos corridas a la vez, o si fallaba al guardar (hallazgo R4-01) |
 | 2026-12-27 | Cada versión del código o de las listas con que se corran las ocho pruebas suma una variante, aunque el cambio sea técnico | Es lo que piden las reglas para un cambio posterior a un resultado, sin tener que decidir de qué tipo es (hallazgo R4-04) |
