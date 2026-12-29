@@ -2,6 +2,18 @@
 
 Lo más reciente va arriba. Una entrada por entrega.
 
+## 2026-12-28: las reglas de la ronda 3, corregidas
+
+- ChatGPT no aprobó la primera propuesta. Encontró trece problemas, cuatro de gravedad alta. Los trece se repitieron con mercados inventados y están corregidos.
+- **El más importante:** las reglas podían dejar entrar un modelo que pierde dinero, solo porque pierde menos. Ahora son dos preguntas: si el modelo ayuda, y si entra al sistema.
+- El programa de ensayo no usaba los meses de octubre a diciembre de 2019, y uno de sus escenarios usaba datos de fechas posteriores. Los dos errores eran de Claude. El ensayo se repitió con 2.000 mercados nuevos.
+- Cuando ningún dato sirve, la suerte pasa 33 de 600 veces en un escenario y 18 de 600 en el otro. Un dato que distingue mucho se demuestra 45 de cada 100.
+- ChatGPT propuso medir directamente si las notas aciertan. Se comparó, y no detecta más que la regla propuesta. Queda como información.
+- Las reglas dicen ahora cómo se aplican las ocho pruebas a un modelo que aprende cada mes.
+- Nuevo: `tests_ronda3.py`, con 15 pruebas del programa de ensayo. Se le plantaron 39 errores, de a uno, y detecta 38. El otro no cambia ninguna nota.
+- Nadie calculó una nota ni miró los siete datos en el mercado real. El examen final sigue cerrado.
+- Falta que ChatGPT revise esta versión y que Kaiser la apruebe.
+
 ## 2026-12-28: se cierra la ronda 2 y se proponen las reglas de la ronda 3
 
 - ChatGPT repitió todas las cifras de la ronda 2, intentó tumbar el veredicto y lo sostuvo. **La ronda 2 queda cerrada.**

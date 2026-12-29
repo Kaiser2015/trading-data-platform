@@ -24,6 +24,7 @@ python tests_descarga.py
 python tests_motor.py
 python tests_validacion.py
 python tests_ronda2.py
+python tests_ronda3.py
 ```
 
 Para cualquier otra prueba, copia los archivos a una carpeta temporal fuera del proyecto y trabaja ahí.

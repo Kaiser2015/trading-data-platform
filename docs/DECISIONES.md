@@ -4,6 +4,7 @@ La más reciente va arriba. Una decisión no se borra: si cambia, se agrega otra
 
 | Fecha | Decisión | Razón |
 | --- | --- | --- |
+| 2026-12-28 | Las reglas de la ronda 3 se corrigen antes de pedir la aprobación de Kaiser. La segunda propuesta separa si el modelo ayuda de si entra al sistema, y dice de antemano cómo se aplican las ocho pruebas | ChatGPT no aprobó la primera: podía dejar entrar un modelo que pierde dinero, y dejaba decisiones para después de ver el resultado (hallazgos R3R-01 y R3R-09) |
 | 2026-12-28 | La ronda 2 queda cerrada. Se descarta esa forma de usar 30 monedas, no la idea de usar más monedas | ChatGPT repitió todas las cifras y sostuvo el veredicto. También mostró que muchas monedas entran a la lista cuando su tendencia ya empezó. Está en `RESULTADOS_RONDA2.md` |
 | 2026-12-27 | Se descarta repartir el riesgo entre 30 monedas. La vara para medir la ronda 3 sigue siendo la regla con BTC y ETH, que tampoco está aprobada | Es lo que dicen las reglas aprobadas para *no mejora*. Sharpe de 0,91 contra 1,38, y el intervalo de la diferencia queda completo por debajo de cero. Está en `RESULTADOS_RONDA2.md` |
 | 2026-12-27 | Las cinco observaciones menores de la sexta auditoría se corrigen cuando se vuelva a usar ese código. Están en `DETALLES_RONDA2.md` | La aprobación valía para una versión exacta. Y mientras ChatGPT revisa el veredicto, el código debe quedar igual al que lo produjo (observaciones B25 a B29) |

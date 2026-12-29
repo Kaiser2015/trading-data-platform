@@ -59,6 +59,7 @@ flowchart LR
 | `tests_motor.py` | 52 tests de costos, riesgo, backtest realista y registro |
 | `tests_validacion.py` | 23 tests de las estrategias y de las ocho pruebas |
 | `tests_ronda2.py` | 113 tests de la ronda 2: descarga, listas, motor y pruebas |
+| `tests_ronda3.py` | 15 tests del ensayo de la ronda 3: los siete datos, el modelo y la decisión |
 | `main.py` | Orquesta el pipeline completo |
 
 ---
@@ -85,6 +86,7 @@ python tests_validacion.py # tests de la etapa 3
 
 python descarga_ronda2.py  # ronda 2: velas de todos los pares contra USDT (puede tardar una hora)
 python tests_ronda2.py     # tests de la ronda 2
+python tests_ronda3.py     # tests del ensayo de la ronda 3
 ```
 
 Con `pip install numba`, que es opcional, el motor de la ronda 2 corre unas 100 veces más rápido.

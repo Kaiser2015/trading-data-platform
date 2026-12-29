@@ -9,16 +9,20 @@ reglas, con sus pruebas, y tendrá que dar lo mismo que este.
 
 Uso (con numba; sin él funciona igual, mucho más lento):
     python exploracion_ronda3.py mucho 4      cuatro mercados de un escenario
-    python exploracion_ronda3.py              los cinco escenarios (cerca de una hora y media)
+    python exploracion_ronda3.py              los seis escenarios (varias horas)
 """
 from __future__ import annotations
 
 import inspect
 import json
+import math
 import sys
+from collections.abc import Iterable, Iterator
 from concurrent.futures import ProcessPoolExecutor
+from dataclasses import replace
 from functools import partial
 from pathlib import Path
+from typing import NamedTuple
 
 import numpy as np
 import pandas as pd
@@ -28,8 +32,8 @@ from cartera import CostosCartera, Mercado, RiesgoCartera, armar_mercado, mes_de
 from descarga import lista_meses
 from descarga_ronda2 import PRIMER_MES, PRIMERA_LISTA, ULTIMO_MES
 from ensayo_ronda2 import DESDE_EL_INICIO, NACEN, _ondas, mercado_inventado
-from monedas import GRANDES, HORA, listas_mensuales, resumir_por_dia, separar_monedas
-from validacion_ronda2 import FIN, INICIO, intervalo_diferencia, sortear_meses
+from monedas import GRANDES, HORA, al_menos, listas_mensuales, resumir_por_dia, separar_monedas
+from validacion_ronda2 import FIN, INICIO, es_positivo, gana_mas, intervalo_diferencia, sharpe_de_rendimientos, sortear_meses
 
 try:
     from numba import njit as compilar
@@ -41,13 +45,20 @@ except ImportError:                         # funciona igual, pero cada mercado 
 PRINCIPAL = {'corta': 30, 'larga': 90, 'racha': 20, 'freno': 300, 'tope': 5}
 VARIANTES = [{'corta': 24}, {'corta': 36}, {'larga': 72}, {'larga': 108}, {'racha': 16}, {'racha': 24}, {'freno': 240},
              {'freno': 360}, {'tope': 4}, {'tope': 6}]
-MESES_PARA_APRENDER = 24                    # 2020 y 2021
+HISTORIA = pd.Timestamp(PRIMER_MES)         # octubre de 2019: desde aquí se miden los datos y se encienden señales
+EMPIEZA = pd.Timestamp('2022-01-01')        # las dos cuentas. Antes solo se aprende, con señales desde enero de 2020
+MINIMO_PARA_APRENDER = 200
+CIERRES_DE_LA_RACHA = 5                     # con menos, la racha es un dato que falta
 GIROS_EXIGIDOS = 0.975
-MERCADOS = range(70_000, 70_200)            # no se usaron para escoger nada
+CAMBIOS_EN_LA_HORA = 200                    # solo para informar
 
-# Cada escenario: fuerza de las tendencias, de qué depende y si los datos se cambian de señal
-ESCENARIOS = {'sin tendencias': (0.0, None, False), 'cambiados': (0.027, 1.0, True), 'épocas': (0.035, 'épocas', False),
-              'algo': (0.032, 0.5, False), 'mucho': (0.027, 1.0, False)}
+# Cada escenario: fuerza de las tendencias, de qué depende, desde cuándo la relación es la contraria, si los datos salen
+# de otro mercado, y cuántos mercados se corren. En los dos primeros ningún dato sirve
+ESCENARIOS = {'sin tendencias': (0.0, None, None, False, 600), 'otro mercado': (0.027, 1.0, None, True, 600),
+              'épocas': (0.035, 'épocas', None, False, 200), 'se invierte': (0.027, 1.0, '2023-01-01', False, 200),
+              'algo': (0.032, 0.5, None, False, 200), 'mucho': (0.027, 1.0, None, False, 200)}
+PRIMERA_SEMILLA = 80_000                    # no se usaron para escoger nada
+OTRO_MERCADO = 1_000_000                    # se suma a la semilla para el mercado que presta sus datos
 CARPETA = Path(__file__).with_name('resultados')
 
 
@@ -62,14 +73,51 @@ class Fuerza(np.ndarray):
         return True
 
 
-def inventar(semilla: int, fuerza: float, depende_de: str | float | None) -> tuple[dict[str, pd.DataFrame], np.ndarray | None]:
-    """Un mercado y, si lo hay, el dato visible del que depende la fuerza de sus tendencias (una fila por moneda y un valor por día).
+class Caso(NamedTuple):
+    """Un mercado inventado con todo lo que hace falta para calificar sus señales. La grilla empieza en octubre de 2019.
+
+    Attributes:
+        puestos: la lista de cada mes, una fila por mes. Antes de enero de 2020 no hay lista: todo -1.
+        senales: las que se encienden con su moneda en la lista (ver cartera.senales_en_lista).
+        meses: número de mes de cada hora.
+        log_cierre, volumen, encendida: una fila por moneda y una columna por hora. `volumen` son los USDT movidos
+            desde el principio hasta esa hora, y `encendida`, si la señal sigue prendida al cierre.
+        nace: primera hora de cada moneda.
+        venta, resultado: hora de venta de cada señal, o -1 si no se vendió, y su ganancia entre lo que arriesgaba.
+        visible: el dato del que depende la fuerza de las tendencias, por moneda y por día, o None si no se ve.
+    """
+    m: Mercado
+    puestos: np.ndarray
+    senales: pd.DataFrame
+    meses: np.ndarray
+    log_cierre: np.ndarray
+    volumen: np.ndarray
+    encendida: np.ndarray
+    nace: np.ndarray
+    venta: np.ndarray
+    resultado: np.ndarray
+    visible: np.ndarray | None
+
+    @property
+    def enciende(self) -> np.ndarray:
+        return self.senales['enciende'].to_numpy()
+
+    @property
+    def bordes(self) -> np.ndarray:
+        """La primera hora de cada mes, y al final el número de horas."""
+        return np.r_[np.flatnonzero(np.diff(self.meses, prepend=-1)), len(self.meses)]
+
+
+def inventar(semilla: int, fuerza: float, depende_de: str | float | None,
+             cambia: str | None = None) -> tuple[dict[str, pd.DataFrame], np.ndarray | None]:
+    """Un mercado y, si lo hay, el dato visible del que depende la fuerza de sus tendencias (una fila por moneda).
 
     Con 'épocas', la fuerza es igual para todas las monedas y cambia despacio, con
     una memoria de 120 días. Con un número, la fuerza de cada moneda sigue un dato
-    con memoria de 60 días, mitad común y mitad propio. El número dice cuánto.
+    con memoria de 60 días, mitad común y mitad propio. El número dice cuánto. Desde
+    la fecha `cambia`, si se da, la relación es la contraria.
     """
-    dias = len(pd.date_range(pd.Timestamp(PRIMER_MES), FIN, freq=HORA)) // 24
+    dias = len(pd.date_range(HISTORIA, FIN, freq=HORA)) // 24
     if depende_de is None:
         return mercado_inventado(semilla, fuerza), None
     if depende_de == 'épocas':
@@ -78,20 +126,30 @@ def inventar(semilla: int, fuerza: float, depende_de: str | float | None) -> tup
     else:
         g = np.random.default_rng([semilla, 556])
         dato = 0.707 * _ondas(g, dias + 1, 1, 60, 1.0) + 0.707 * _ondas(g, dias + 1, DESDE_EL_INICIO + NACEN, 60, 1.0)
-        por_dia = np.clip(1 + depende_de * dato, 0, None)
+        al_reves = np.arange(dias + 1) >= ((pd.Timestamp(cambia) - HISTORIA).days if cambia else dias + 1)
+        por_dia = np.clip(1 + depende_de * np.where(al_reves, -dato, dato), 0, None)
     return mercado_inventado(semilla, (fuerza * por_dia)[:, np.arange(dias * 24) // 24].view(Fuerza)), dato
 
 
-def preparar(velas: dict[str, pd.DataFrame]) -> tuple[Mercado, np.ndarray, pd.DataFrame, np.ndarray]:
-    """(mercado, lista de cada mes, señales de la lista, USDT movidos en cada hora)."""
+def preparar(velas: dict[str, pd.DataFrame], visible: np.ndarray | None = None) -> Caso:
+    """Arma el mercado, la lista de cada mes y las señales, y averigua cómo terminó cada una."""
     monedas = [x for nombre, v in velas.items() for x in separar_monedas(nombre, v, FIN)]
     meses = [pd.Timestamp(x) for x in lista_meses(PRIMERA_LISTA, ULTIMO_MES)]
     listas = listas_mensuales(resumir_por_dia(monedas), meses, 30)
     usadas = [x for x in monedas if x.nombre in set(listas['moneda']) | set(GRANDES)]
-    m = armar_mercado(usadas, INICIO, FIN, [(480, 240)])
-    puestos = tabla_de_puestos(m, listas)
-    volumen = np.array([x.velas['volumen_usdt'].reindex(m.horas).fillna(0).to_numpy() for x in usadas])
-    return m, puestos, senales_en_lista(m, (480, 240), puestos), volumen
+    m = armar_mercado(usadas, HISTORIA, FIN, [(480, 240)])
+    mes, enero = mes_de_cada_hora(m.horas), m.hora(INICIO)
+    con_lista = tabla_de_puestos(replace(m, horas=m.horas[enero:]), listas)
+    puestos = np.vstack([np.full((mes[enero], con_lista.shape[1]), -1), con_lista])
+    volumen = np.cumsum([x.velas['volumen_usdt'].reindex(m.horas).fillna(0).to_numpy() for x in usadas], axis=1)
+    log_cierre, encendida = np.log(m.cierra), np.zeros(m.cierra.shape, dtype=bool)
+    for x in m.senales[(480, 240)].itertuples():
+        encendida[x.moneda, x.enciende:x.apaga] = True
+    senales = senales_en_lista(m, (480, 240), puestos)
+    if visible is not None:
+        visible = visible[[GRANDES.index(n) if n in GRANDES else int(n[1:]) for n in (x.split('.')[0] for x in m.monedas)]]
+    return Caso(m, puestos, senales, mes, log_cierre, volumen, encendida, np.isfinite(log_cierre).argmax(axis=1),
+                *resultados(m, senales), visible)
 
 
 # =============================================================================
@@ -115,8 +173,15 @@ _MOTOR = _motor_con_pesos()
 
 def cuenta(m: Mercado, s: pd.DataFrame, peso: np.ndarray, costos: CostosCartera = CostosCartera(),
            riesgo: RiesgoCartera = RiesgoCartera(), desde: int = 0) -> tuple:
-    """Como cartera.simular, pero cada señal arriesga su peso por lo normal. Con peso cero no se compra."""
-    s, peso = s[peso > 1e-9], peso[peso > 1e-9]
+    """Como cartera.simular, pero cada señal arriesga su peso por lo normal. Con peso cero no se compra.
+
+    Raises:
+        ValueError: si algún peso no es un número desde cero. Sin esta revisión, una nota indefinida borraría su
+            señal sin avisar.
+    """
+    if not (np.isfinite(peso) & (peso >= 0)).all():
+        raise ValueError("hay una señal sin nota")
+    s, peso = s[peso > 0], peso[peso > 0]
     return _MOTOR(m.abre, m.minimo, m.cierra, m.opera, m.atr, m.muere, costos.deslizamiento(m.monedas),
                   *(s[c].to_numpy(np.int64) for c in ('moneda', 'enciende', 'apaga')), np.zeros(len(s), dtype=bool), 20_000.0,
                   riesgo.por_operacion, riesgo.total, riesgo.multiplo_atr, riesgo.caida_maxima, costos.comision, desde,
@@ -124,18 +189,28 @@ def cuenta(m: Mercado, s: pd.DataFrame, peso: np.ndarray, costos: CostosCartera 
 
 
 def diarios(capital: np.ndarray) -> np.ndarray:
+    """Rendimiento de cada día de una cuenta que empieza a las 00:00 con 20.000 USDT."""
+    if len(capital) % 24:
+        raise ValueError("el último día está incompleto")
     cierres = np.r_[20_000, capital[23::24]]
     return cierres[1:] / cierres[:-1] - 1
 
 
 def sharpe(capital: np.ndarray) -> float:
-    x = diarios(capital)
-    return float(x.mean() / x.std(ddof=1) * 365 ** 0.5) if x.any() else 0.0
+    """Sharpe anual, con las mismas protecciones de la ronda 2 (ver validacion_ronda2.sharpe_de_rendimientos)."""
+    x = sharpe_de_rendimientos(diarios(capital)) * 365 ** 0.5
+    if not np.isfinite(x):
+        raise ValueError("una cuenta se movió sin variar: su Sharpe no existe")
+    return x
 
 
 def resultados(m: Mercado, s: pd.DataFrame) -> tuple[np.ndarray, np.ndarray]:
-    """Hora de venta y resultado de cada señal (ganancia entre lo que arriesgaba), como si se operara sola."""
-    sola = RiesgoCartera(por_operacion=1e-9, total=1.0, caida_maxima=1.0)       # tan pequeña que ninguna le quita espacio a otra
+    """Hora de venta y resultado de cada señal (ganancia entre lo que arriesgaba), como si se operara sola.
+
+    Una señal que no se vendió antes del final, o que no se pudo comprar, lleva -1 y NaN.
+    """
+    # Tan pequeña que ninguna le quita espacio a otra
+    sola = RiesgoCartera(por_operacion=1e-9, total=1.0, caida_maxima=1.0)
     _, _, _, venta, _, cantidad, riesgo, _, pagado, recibido, comisiones, _ = cuenta(m, s, np.ones(len(s)), riesgo=sola)
     ganancia = cantidad * (np.nan_to_num(recibido) - np.nan_to_num(pagado)) - comisiones
     return venta, np.where(venta >= 0, ganancia / np.where(riesgo > 0, riesgo, 1), np.nan)
@@ -145,124 +220,226 @@ def resultados(m: Mercado, s: pd.DataFrame) -> tuple[np.ndarray, np.ndarray]:
 # LOS SIETE DATOS Y LAS NOTAS
 # =============================================================================
 
-def siete_datos(m: Mercado, puestos: np.ndarray, s: pd.DataFrame, volumen: np.ndarray, venta: np.ndarray, resultado: np.ndarray,
-                corta: int, larga: int, racha: int, tope: float, **_) -> np.ndarray:
-    """Una fila por señal y una columna por dato, en el orden de las reglas. Solo mira lo que se sabe al encenderse."""
-    log_cierre, acumulado = np.log(m.cierra), np.cumsum(volumen, axis=1)
-    nace = np.argmax(np.isfinite(log_cierre), axis=1)
-    encendida = np.zeros((len(m.monedas), len(m.horas)), dtype=bool)
-    for x in m.senales[(480, 240)].itertuples():
-        encendida[x.moneda, x.enciende:x.apaga] = True
-    lista_del_mes = [fila[fila >= 0] for fila in puestos]
-    meses, btc = mes_de_cada_hora(m.horas), m.monedas.index('BTC')
-    cierre_op = np.where(venta >= 0, venta, np.iinfo(np.int64).max)
-    orden = np.argsort(cierre_op, kind='stable')
-    cerradas, pasados = cierre_op[orden], np.clip(resultado[orden], -2, tope)
+def siete_datos(c: Caso, moneda: np.ndarray, hora: np.ndarray, corta: int, larga: int, racha: int, tope: float,
+                **_) -> np.ndarray:
+    """Una fila por cada (moneda, hora) y una columna por dato, en el orden de las reglas. Solo mira lo que ya pasó.
 
-    def impulso(k: int, t: int, dias: int) -> float:
-        dias = min(dias, (t - nace[k]) // 24)
-        ventana = min(corta, dias)
-        if dias < 20:
-            return np.nan
-        cambios = np.diff(log_cierre[k, t - 24 * np.arange(ventana + 1)])
-        return (log_cierre[k, t] - log_cierre[k, t - 24 * dias]) / (cambios.std(ddof=1) * dias ** 0.5)
+    Un dato que falta es NaN. Uno infinito detiene el programa.
+    """
+    dias = (hora - c.nace[moneda]) // 24                    # días completos de historia de cada moneda
+    atras = np.arange(max(larga, corta + 1) + 1)            # hoy, hace un día, hace dos…
+    horas = hora[:, None] - 24 * atras
 
-    filas = []
-    for k, t in zip(s['moneda'], s['enciende']):
-        dias = (t - nace[k]) // 24
-        atr = m.atr[k, t - 24 * np.arange(min(larga, dias))] / m.cierra[k, t - 24 * np.arange(min(larga, dias))]
-        tramos = -np.diff(acumulado[k, t - 24 * np.arange(min(corta, dias - 1) + 2)]) if dias > 15 else np.array([np.nan] * 2)
-        cuantas = np.searchsorted(cerradas, t)
-        filas.append([impulso(k, t, corta), impulso(k, t, larga), impulso(btc, t, corta),
-                      encendida[lista_del_mes[meses[t]], t].mean(),
-                      np.log(atr[0] / np.nanmedian(atr)) if dias >= 20 and atr[0] > 0 else np.nan,
-                      np.log((tramos[0] + 1) / (np.median(tramos[1:]) + 1)),
-                      np.nanmean(pasados[max(0, cuantas - racha):cuantas]) if cuantas >= 5 else np.nan])
-    return np.array(filas)
+    def ultimos(tabla: np.ndarray, cuantos: np.ndarray, desde: int = 0) -> np.ndarray:
+        """Deja `cuantos` valores de cada fila a partir del número `desde`, y borra los demás."""
+        j = np.arange(tabla.shape[1])
+        return np.where((j >= desde) & (j < desde + cuantos[:, None]), tabla, np.nan)
+
+    def impulso(k: np.ndarray, cuantos: int) -> np.ndarray:
+        """Cuánto subió la moneda k en los últimos días, medido en días normales de esa moneda."""
+        tiene = (hora - c.nace[k]) // 24
+        precio, tramo = c.log_cierre[k[:, None], horas], np.minimum(cuantos, tiene)
+        s = np.nanstd(ultimos(precio[:, :-1] - precio[:, 1:], np.minimum(corta, tiene)), axis=1, ddof=1)
+        return (precio[:, 0] - precio[np.arange(len(k)), tramo]) / (s * tramo ** 0.5)
+
+    lista = c.puestos[c.meses[hora]]
+    prendidas = np.where(lista >= 0, c.encendida[lista, hora[:, None]], np.nan)
+    relativo = ultimos(c.m.atr[moneda[:, None], horas] / c.m.cierra[moneda[:, None], horas], np.minimum(larga, dias))
+    hasta = c.volumen[moneda[:, None], horas]
+    tramos = hasta[:, :-1] - hasta[:, 1:]                   # USDT movidos en cada tramo de 24 horas
+    normal = np.nanmedian(ultimos(tramos, np.minimum(corta, dias - 1), desde=1), axis=1)
+
+    cierre_op = np.where(c.venta >= 0, c.venta, np.iinfo(np.int64).max)
+    orden = np.argsort(cierre_op, kind='stable')            # si dos cierran a la vez, va primero la que se encendió primero
+    pasados, cuantas = np.clip(c.resultado[orden], -2, tope), np.searchsorted(cierre_op[orden], hora)
+    de_la_racha = [pasados[max(0, n - racha):n].mean() if n >= CIERRES_DE_LA_RACHA else np.nan for n in cuantas]
+
+    with np.errstate(divide='ignore', invalid='ignore'):
+        datos = np.column_stack([
+            impulso(moneda, corta), impulso(moneda, larga), impulso(np.full(len(moneda), c.m.monedas.index('BTC')), corta),
+            np.nanmean(prendidas, axis=1), np.log(relativo[:, 0] / np.nanmedian(relativo, axis=1)),
+            np.log((tramos[:, 0] + 1) / (normal + 1)), de_la_racha])
+    if c.visible is not None:                               # el dato que sí sirve ocupa el lugar del volumen
+        datos[:, 5] = c.visible[moneda, hora // 24]
+    if np.isinf(datos).any():
+        raise ValueError("hay un dato infinito")
+    return datos
 
 
-def poner_notas(datos: np.ndarray, resultado: np.ndarray, venta: np.ndarray, enciende: np.ndarray, meses: np.ndarray,
-                freno: float, tope: float, **_) -> np.ndarray:
+def poner_notas(datos: np.ndarray, resultado: np.ndarray, venta: np.ndarray, enciende: np.ndarray, bordes: np.ndarray,
+                primero: int, freno: float, tope: float, **_) -> np.ndarray:
     """Nota de 0 a 1 de cada señal. Cada mes aprende otra vez, solo de operaciones que ya se cerraron.
 
-    `meses` es la primera hora de cada mes, y al final el número de horas.
+    Una señal a la que le falta un dato no sirve para aprender, y su nota es 0,5.
+
+    Args:
+        bordes: ver Caso.bordes.
+        primero: número del primer mes que se califica.
+
+    Raises:
+        ValueError: si un mes tiene menos ejemplos que MINIMO_PARA_APRENDER, o si una operación cerrada no tiene resultado.
     """
-    completa, y = ~np.isnan(datos).any(axis=1), np.clip(resultado, -2, tope)
+    if not np.isfinite(resultado[venta >= 0]).all():
+        raise ValueError("hay una operación cerrada sin resultado")
+    completa, y = np.isfinite(datos).all(axis=1), np.clip(resultado, -2, tope)
     nota = np.full(len(y), 0.5)
-    for a, b in zip(meses[MESES_PARA_APRENDER:-1], meses[MESES_PARA_APRENDER + 1:]):
+    for a, b in zip(bordes[primero:-1], bordes[primero + 1:]):
         aprende = completa & (venta >= 0) & (venta < a)
         califica = completa & (enciende >= a) & (enciende < b)
+        if aprende.sum() < MINIMO_PARA_APRENDER:
+            raise ValueError(f"solo hay {aprende.sum()} ejemplos para aprender")
         media, desviacion = datos[aprende].mean(axis=0), datos[aprende].std(axis=0) + 1e-9
         z, nuevas = (np.clip((datos[f] - media) / desviacion, -3, 3) for f in (aprende, califica))
         puntos = np.linalg.solve(z.T @ z + freno * np.eye(z.shape[1]), z.T @ (y[aprende] - y[aprende].mean()))
-        nota[califica] = np.searchsorted(np.sort(z @ puntos), nuevas @ puntos) / len(z)
+        pasados, nuevos = np.sort(z @ puntos), nuevas @ puntos
+        # La parte de los pronósticos pasados que son menores, más la mitad de los iguales
+        nota[califica] = (np.searchsorted(pasados, nuevos) + np.searchsorted(pasados, nuevos, 'right')) / (2 * len(z))
     return nota
+
+
+def primer_mes(c: Caso) -> int:
+    """Número del primer mes que se califica."""
+    return int(c.meses[c.m.hora(EMPIEZA)])
+
+
+def monedas_en(c: Caso, otro: Caso) -> np.ndarray:
+    """En qué moneda de `otro` se miden los datos de cada señal de `c`: la del mismo puesto entre las vivas de su lista."""
+    if otro is c:
+        return c.senales['moneda'].to_numpy()
+    elegidas = []
+    for puesto, hora in zip(c.senales['puesto'], c.enciende):
+        lista = otro.puestos[otro.meses[hora]]
+        vivas = lista[(lista >= 0) & (otro.m.muere[lista] > hora)]
+        elegidas.append(vivas[puesto % len(vivas)])
+    return np.array(elegidas)
+
+
+def datos_de(c: Caso, otro: Caso, numeros: dict) -> np.ndarray:
+    """Los siete datos de cada señal de `c`, medidos en `otro` a la misma hora.
+
+    Si `otro` es otro mercado, los datos cambian como cambian los de verdad y no
+    usan nada posterior a la señal, pero no saben nada de ella.
+    """
+    return siete_datos(otro, monedas_en(c, otro), c.enciende, **numeros)
+
+
+# =============================================================================
+# LAS COMPARACIONES
+# =============================================================================
+
+def distancias(cuantas: int) -> range:
+    """Todas las distancias a las que se corren las notas, menos el 5 % de cada extremo."""
+    return range(math.ceil(cuantas * 0.05), int(cuantas * 0.95) + 1)
+
+
+def aciertos(nota: np.ndarray, resultado: np.ndarray) -> dict[str, float]:
+    """Si las señales con mejor nota ganaron más, sin pasar por la cuenta. Solo para informar.
+
+    Args:
+        resultado: ganancia de cada señal entre lo que arriesgaba, ya limitada. NaN si no se cerró.
+
+    Returns:
+        Ganancia media del tercio con peores notas, del intermedio y del mejor, y la
+        parte de los giros en que nota y resultado van menos juntos que en su lugar.
+    """
+    nota, resultado = nota[np.isfinite(resultado)], resultado[np.isfinite(resultado)]
+    tercios = [float(x.mean()) for x in np.array_split(resultado[np.argsort(nota, kind='stable')], 3)]
+    a, b = nota - nota.mean(), resultado - resultado.mean()
+    superados = np.mean([a @ b > np.roll(a, k) @ b for k in distancias(len(a))])
+    return {'tercio_bajo': tercios[0], 'tercio_medio': tercios[1], 'tercio_alto': tercios[2],
+            'aciertos_superados': float(superados)}
+
+
+def girar_por_hora(nota: np.ndarray, enciende: np.ndarray) -> Iterator[np.ndarray]:
+    """Como los giros, pero las señales de una misma hora se mueven juntas: su nota media pasa a otra hora.
+
+    Cada señal conserva su diferencia con la media de su hora. Va de tres en tres
+    distancias, porque da casi lo mismo que los giros y solo informa.
+    """
+    _, grupo, cuantas = np.unique(enciende, return_inverse=True, return_counts=True)
+    media = np.bincount(grupo, nota) / cuantas
+    for k in distancias(len(media))[::3]:
+        yield np.clip(np.roll(media, k)[grupo] + nota - media[grupo], 0, 1)
+
+
+def cambiar_en_la_hora(nota: np.ndarray, enciende: np.ndarray) -> Iterator[np.ndarray]:
+    """Las notas de las señales que se encendieron a la misma hora, repartidas entre ellas al azar. Solo informa.
+
+    Dice si el modelo distingue una moneda de otra, y no solo un momento de otro.
+    """
+    g, orden = np.random.default_rng(0), np.argsort(enciende, kind='stable')
+    for _ in range(CAMBIOS_EN_LA_HORA):
+        otra = np.empty_like(nota)
+        otra[orden] = nota[np.lexsort((g.random(len(nota)), enciende))]
+        yield otra
 
 
 # =============================================================================
 # LA DECISIÓN
 # =============================================================================
 
+def decidir(r: dict) -> str:
+    """Los tres resultados de la primera pregunta: si el modelo ayuda (ver «Cómo se decide» en las reglas)."""
+    if not es_positivo(r['sharpe_con_notas'] - r['sharpe_sin_notas']):
+        return 'no mejora'
+    demostrada = (es_positivo(r['limite_inferior']) and al_menos(r['giros_superados'], GIROS_EXIGIDOS)
+                  and es_positivo(r['mejora_con_costos']) and r['variantes_que_mejoran'] == len(VARIANTES))
+    return 'mejora demostrada' if demostrada else 'mejora sin demostrar'
+
+
 def ensayar(escenario: str, semilla: int) -> dict:
     """Aplica las reglas completas a un mercado inventado."""
-    fuerza, depende_de, cambiados = ESCENARIOS[escenario]
-    velas, visible = inventar(semilla, fuerza, depende_de)
-    m, puestos, s, volumen = preparar(velas)
-    venta, resultado = resultados(m, s)
-    enciende, horas = s['enciende'].to_numpy(), mes_de_cada_hora(m.horas)
-    meses = np.r_[np.flatnonzero(np.diff(horas, prepend=-1)), len(m.horas)]
-    desde = meses[MESES_PARA_APRENDER]
-    examen = np.flatnonzero(enciende >= desde)
-    if visible is not None:                                     # el dato que sí sirve ocupa el lugar del volumen
-        filas = [GRANDES.index(n) if n in GRANDES else int(n[1:]) for n in (m.monedas[k].split('.')[0] for k in s['moneda'])]
-        visible = visible[filas, (enciende + int((INICIO - pd.Timestamp(PRIMER_MES)) / HORA)) // 24]
-    corrido = int(np.random.default_rng([semilla, 9]).integers(len(s) // 5, 4 * len(s) // 5))
+    fuerza, depende_de, cambia, datos_ajenos, _ = ESCENARIOS[escenario]
+    c = preparar(*inventar(semilla, fuerza, depende_de, cambia))
+    fuente = preparar(*inventar(semilla + OTRO_MERCADO, fuerza, depende_de, cambia)) if datos_ajenos else c
+    primero = primer_mes(c)
+    desde, examen = c.bordes[primero], np.flatnonzero(c.enciende >= c.bordes[primero])
 
-    def pesos(cambio: dict) -> np.ndarray:
-        """Una nota de 0,5 arriesga lo normal, y una de 1, el doble. Antes de 2022 no se opera."""
+    def notas(**cambio) -> np.ndarray:
         numeros = PRINCIPAL | cambio
-        datos = siete_datos(m, puestos, s, volumen, venta, resultado, **numeros)
-        if visible is not None:
-            datos[:, 5] = visible
-        if cambiados:
-            datos = np.roll(datos, corrido, axis=0)
-        x = np.zeros(len(s))
-        x[examen] = 2 * poner_notas(datos, resultado, venta, enciende, meses, **numeros)[examen]
-        return x
+        return poner_notas(datos_de(c, fuente, numeros), c.resultado, c.venta, c.enciende, c.bordes, primero, **numeros)[examen]
 
-    def corre(peso: np.ndarray, costos: CostosCartera = CostosCartera()) -> np.ndarray:
-        return cuenta(m, s, peso, costos, desde=desde)[0]
-    normal, con_notas, caros = np.where(enciende >= desde, 1.0, 0.0), pesos({}), CostosCartera().por(1.5)
-    base, nueva = corre(normal), corre(con_notas)
-    giros = []
-    for k in range(int(np.ceil(len(examen) * 0.05)), int(len(examen) * 0.95) + 1):
-        girada = np.zeros(len(s))
-        girada[examen] = np.roll(con_notas[examen], k)
-        giros.append(sharpe(nueva) > sharpe(corre(girada)))
-    sorteos = sortear_meses(len(meses) - 1 - MESES_PARA_APRENDER)
-    intervalo = intervalo_diferencia(diarios(nueva), diarios(base), m.horas[desde::24], sorteos)
-    r = {'escenario': escenario, 'semilla': semilla, 'sharpe_sin_notas': sharpe(base), 'mejora': sharpe(nueva) - sharpe(base),
-         'limite_inferior': intervalo['limite_inferior'], 'giros_superados': float(np.mean(giros)),
-         'mejora_con_costos': sharpe(corre(con_notas, caros)) - sharpe(corre(normal, caros)),
-         'variantes_que_mejoran': sum(sharpe(corre(pesos(v))) > sharpe(base) for v in VARIANTES), 'senales': len(examen)}
-    demostrada = (r['limite_inferior'] > 0 and r['giros_superados'] >= GIROS_EXIGIDOS and r['mejora_con_costos'] > 0
-                  and r['variantes_que_mejoran'] == len(VARIANTES))
-    decision = 'no mejora' if r['mejora'] <= 0 else 'mejora demostrada' if demostrada else 'mejora sin demostrar'
-    return {k: round(x, 4) if isinstance(x, float) else x for k, x in r.items()} | {'decision': decision}
+    def corre(nota: np.ndarray, costos: CostosCartera = CostosCartera()) -> tuple[float, np.ndarray, bool]:
+        """Sharpe, capital hora por hora y si gana dinero sin que salte la parada. Una nota de 0,5 arriesga lo normal."""
+        peso = np.zeros(len(c.senales))                         # antes de enero de 2022 no se opera
+        peso[examen] = 2 * nota
+        capital, *_, parada = cuenta(c.m, c.senales, peso, costos, desde=desde)
+        return sharpe(capital), capital, bool(gana_mas(capital[-1] - 20_000)) and parada < 0
+
+    nota, caros = notas(), CostosCartera().por(1.5)
+    normal = np.full(len(nota), 0.5)
+    (base, capital_base, _), (nueva, capital_nuevo, gana) = corre(normal), corre(nota)
+    base_cara, (nueva_cara, _, gana_cara) = corre(normal, caros)[0], corre(nota, caros)
+    dias, sorteos = c.m.horas[desde::24], sortear_meses(len(c.bordes) - 1 - primero)
+    diferencia = intervalo_diferencia(diarios(capital_nuevo), diarios(capital_base), dias, sorteos)
+    ganado, enciende = np.clip(c.resultado[examen], -2, PRINCIPAL['tope']), c.enciende[examen]
+
+    def superados(otras: Iterable[np.ndarray]) -> float:
+        """Qué parte de esas otras notas da un Sharpe menor que las del modelo."""
+        return float(np.mean([es_positivo(nueva - corre(x)[0]) for x in otras]))
+    r = {'escenario': escenario, 'semilla': semilla, 'sharpe_sin_notas': base, 'sharpe_con_notas': nueva,
+         'limite_inferior': diferencia['limite_inferior'],
+         'giros_superados': superados(np.roll(nota, k) for k in distancias(len(nota))),
+         'mejora_con_costos': nueva_cara - base_cara,
+         'variantes_que_mejoran': sum(es_positivo(corre(notas(**v))[0] - base) for v in VARIANTES),
+         'gana_dinero': gana and gana_cara, 'riesgo_pedido': float(2 * nota.mean()), **aciertos(nota, ganado),
+         'giros_por_hora_superados': superados(girar_por_hora(nota, enciende)),
+         'cambios_en_la_hora_superados': superados(cambiar_en_la_hora(nota, enciende)),
+         'ejemplos_en_2022': int(((c.venta >= 0) & (c.venta < desde)).sum()), 'senales': len(nota)}
+    return {k: round(x, 5) if isinstance(x, float) else x for k, x in r.items()} | {'decision': decidir(r)}
 
 
 def main() -> int:
-    elegidos = sys.argv[1:2] or list(ESCENARIOS)
-    semillas = MERCADOS[:int(sys.argv[2])] if len(sys.argv) > 2 else MERCADOS
-    filas = []
+    elegidos, filas = sys.argv[1:2] or list(ESCENARIOS), []
     with ProcessPoolExecutor() as grupo:
         for escenario in elegidos:
-            filas += grupo.map(partial(ensayar, escenario), semillas)
-            cuenta_ = pd.Series([f['decision'] for f in filas if f['escenario'] == escenario]).value_counts().to_dict()
-            print(f"{escenario}: {cuenta_}", flush=True)
-    if len(sys.argv) == 1:
-        texto = ',\n'.join(json.dumps(f, ensure_ascii=False) for f in filas)
-        (CARPETA / 'exploracion_ronda3.json').write_text(f'[\n{texto}\n]\n', encoding='utf-8', newline='\n')
+            cuantos = int(sys.argv[2]) if len(sys.argv) > 2 else ESCENARIOS[escenario][-1]
+            suyas = list(grupo.map(partial(ensayar, escenario), range(PRIMERA_SEMILLA, PRIMERA_SEMILLA + cuantos)))
+            filas += suyas
+            print(f"{escenario}: {pd.Series([f['decision'] for f in suyas]).value_counts().to_dict()}", flush=True)
+            if len(sys.argv) == 1:                              # se guarda después de cada escenario
+                texto = ',\n'.join(json.dumps(f, ensure_ascii=False) for f in filas)
+                (CARPETA / 'exploracion_ronda3.json').write_text(f'[\n{texto}\n]\n', encoding='utf-8', newline='\n')
     return 0
 
 
