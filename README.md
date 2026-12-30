@@ -59,7 +59,7 @@ flowchart LR
 | `tests_motor.py` | 52 tests de costos, riesgo, backtest realista y registro |
 | `tests_validacion.py` | 23 tests de las estrategias y de las ocho pruebas |
 | `tests_ronda2.py` | 113 tests de la ronda 2: descarga, listas, motor y pruebas |
-| `tests_ronda3.py` | 15 tests del ensayo de la ronda 3: los siete datos, el modelo y la decisión |
+| `tests_ronda3.py` | 22 tests del ensayo de la ronda 3: los siete datos, el modelo y la decisión |
 | `main.py` | Orquesta el pipeline completo |
 
 ---

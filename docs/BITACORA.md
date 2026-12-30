@@ -2,6 +2,18 @@
 
 Lo más reciente va arriba. Una entrada por entrega.
 
+## 2026-12-29: las reglas de la ronda 3, segunda corrección
+
+- ChatGPT tampoco aprobó la segunda propuesta. De los trece problemas anteriores da nueve por resueltos, y encontró cinco de gravedad media. Ninguno es usar el futuro. Los cinco se repitieron con mercados inventados y están corregidos.
+- **El más importante:** el control que mide la suerte dejaba ver qué moneda era la original. Ahora la moneda que presta sus datos se decide por sorteo. Con él, la suerte pasa 23 de 600 veces.
+- Una cifra indefinida podía terminar en un veredicto. Ahora detiene el programa.
+- *Mejora demostrada* quiere decir que mejoró el reparto del riesgo. No prueba que el modelo reconozca las buenas operaciones.
+- El anexo dice cómo se sortean los costos, qué rehace cada variante y qué pasa si una de las ocho pruebas no se puede completar.
+- El ensayo se repitió con 2.600 mercados inventados. Lo que no debía cambiar salió igual.
+- `tests_ronda3.py` pasa de 15 a 22 pruebas. De 66 errores plantados detecta 65, y el otro no cambia ninguna nota.
+- Los siete datos, el modelo, el período y las condiciones para decidir no cambiaron. Nadie calculó una nota con datos reales, y el examen final sigue cerrado.
+- Falta que ChatGPT revise esta versión y que Kaiser la apruebe.
+
 ## 2026-12-28: las reglas de la ronda 3, corregidas
 
 - ChatGPT no aprobó la primera propuesta. Encontró trece problemas, cuatro de gravedad alta. Los trece se repitieron con mercados inventados y están corregidos.

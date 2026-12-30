@@ -18,6 +18,8 @@ import json
 import math
 import sys
 import time
+import warnings
+from types import SimpleNamespace
 
 import numpy as np
 import pandas as pd
@@ -25,7 +27,7 @@ import pandas as pd
 import exploracion_ronda3 as r3
 from cartera import CostosCartera, RiesgoCartera, simular
 from monedas import HORA, separar_monedas
-from validacion_ronda2 import FIN, INICIO
+from validacion_ronda2 import FIN, INICIO, intervalo_diferencia, sortear_meses
 
 DIA = pd.Timedelta(days=1)
 UNO, OTRO = 3, 2                # semillas. En el 3 hay 24 de 30 señales encendidas al empezar 2020
@@ -225,19 +227,56 @@ def test_nada_usa_el_futuro():
 
 def test_los_datos_de_otro_mercado_tampoco():
     # R3R-02: en el control sin información, cada señal recibe datos medidos en otro mercado a su misma hora, o antes
-    c, otro = _caso(UNO), _caso(OTRO)
+    c, otro, propios = _caso(UNO), _caso(OTRO), _propios(_caso(UNO))
     cambiado = r3.preparar(_cambiar_el_futuro(_velas(OTRO), _corte(c)))
-    a, b = (r3.datos_de(c, x, r3.PRINCIPAL) for x in (otro, cambiado))
     antes = c.enciende <= c.m.hora(_corte(c))
-    assert np.array_equal(a[antes], b[antes], equal_nan=True) and not np.allclose(a[~antes], b[~antes], equal_nan=True)
-    assert np.array_equal(_notas(c, a)[antes], _notas(c, b)[antes])
-    # Se miden en monedas de su lista que siguen vivas, y no se parecen a los datos propios
-    elegidas = r3.monedas_en(c, otro)
-    assert (otro.m.muere[elegidas] > c.enciende).all() and (c.m.muere < len(c.meses)).any()
-    assert all(k in otro.puestos[otro.meses[t]] for k, t in zip(elegidas, c.enciende))
-    assert np.array_equal(r3.datos_de(c, c, r3.PRINCIPAL), _propios(c), equal_nan=True)
-    propios = _propios(c)
-    assert a.shape == propios.shape and abs(np.corrcoef(a[100:, 0], propios[100:, 0])[0, 1]) < 0.2
+    for azar in (None, 7):
+        a, b = (r3.datos_de(c, x, r3.PRINCIPAL, azar) for x in (otro, cambiado))
+        assert np.array_equal(a[antes], b[antes], equal_nan=True) and not np.allclose(a[~antes], b[~antes], equal_nan=True)
+        assert np.array_equal(_notas(c, a)[antes], _notas(c, b)[antes])
+        # Se miden en monedas de su lista que siguen vivas, y no se parecen a los datos propios
+        elegidas = r3.monedas_en(c, otro, azar)
+        assert (otro.m.muere[elegidas] > c.enciende).all() and (otro.m.muere < len(otro.meses)).any()
+        assert all(k in otro.puestos[otro.meses[t]] for k, t in zip(elegidas, c.enciende))
+        assert a.shape == propios.shape and abs(np.corrcoef(a[100:, 0], propios[100:, 0])[0, 1]) < 0.2
+        assert np.array_equal(r3.datos_de(c, c, r3.PRINCIPAL, azar), propios, equal_nan=True)
+
+
+def test_la_moneda_prestada_no_dice_cual_era():
+    # R3S-01: si el dato 1 y el 3 son iguales, los datos salieron de BTC. Con la moneda del mismo puesto, eso delata que la
+    # señal era de BTC o de ETH. Con la pareja al azar, no
+    c, otro = _caso(UNO), _caso(OTRO)
+    grande = c.senales['moneda'].isin([c.m.monedas.index('BTC'), c.m.monedas.index('ETH')]).to_numpy()
+    delata = {}
+    for azar in (None, 7):
+        datos = r3.datos_de(c, otro, r3.PRINCIPAL, azar)
+        iguales = datos[:, 0] == datos[:, 2]
+        assert 15 < iguales.sum() < 100
+        delata[azar] = grande[iguales].mean()
+    assert delata[None] > 0.8 and delata[7] < 0.2 and grande.mean() < 0.1
+
+
+def test_parejas_a_mano():
+    # Dos meses de tres horas, con cuatro puestos. La lista del segundo mes es otra. La moneda 3 muere en la hora 4:
+    # en esa hora ya no presta
+    otro = SimpleNamespace(puestos=np.array([[5, 6, 7, 8], [3, 5, 6, 9]]), meses=np.repeat([0, 1], 3),
+                           m=SimpleNamespace(muere=np.where(np.arange(10) == 3, 4, 99)))
+    puestos, horas = np.tile(np.arange(4), 3), np.repeat([1, 3, 4], 4)
+    c = SimpleNamespace(senales=pd.DataFrame({'puesto': puestos}), enciende=horas)
+    assert r3.monedas_en(c, otro).reshape(3, 4).tolist() == [[5, 6, 7, 8], [3, 5, 6, 9], [5, 5, 6, 9]]
+    vistas = set()
+    for azar in range(40):
+        uno, dos, tres = r3.monedas_en(c, otro, azar).reshape(3, 4).tolist()
+        assert sorted(uno) == [5, 6, 7, 8] and sorted(dos) == [3, 5, 6, 9]      # en cada mes, una distinta por puesto
+        assert tres == [dos[(i + 1) % 4] if x == 3 else x for i, x in enumerate(dos)]       # la que muere, por la siguiente
+        assert r3.monedas_en(c, otro, azar).tolist() == [*uno, *dos, *tres]     # el sorteo queda fijo desde antes
+        vistas.add((tuple(uno), tuple(dos)))
+    assert len(vistas) > 30
+    muertas = SimpleNamespace(muere=np.zeros(10, dtype=int))
+    incompleta = np.array([[5, 6, 7, 8], [3, 5, 6, -1]])
+    for azar in (None, 7):
+        for malo in ({'m': muertas}, {'puestos': incompleta}):
+            _debe_fallar(lambda x=malo: r3.monedas_en(c, SimpleNamespace(**vars(otro) | x), azar))
 
 
 def test_aprende_solo_de_lo_que_ya_se_cerro():
@@ -286,6 +325,36 @@ def test_el_modelo_es_el_de_las_reglas():
             assert math.isclose(nota[k], np.mean((z * puntos).sum(axis=1) < suyo), abs_tol=1e-9)
 
 
+def test_la_escala_de_un_dato_no_cambia_la_nota():
+    # R3S-05: es el ejemplo de ChatGPT. Dos datos que solo valen −1 y +1, y otros cinco que no dicen nada
+    g, n = np.random.default_rng(0), 200
+    x1, x2 = np.tile([-1.0, 1.0], n // 2), np.repeat([-1.0, 1.0], n // 2)
+    base = np.linalg.qr(np.column_stack([np.ones(n), x1, x2]))[0]
+    otros = g.normal(size=(n, 5))
+    datos = np.vstack([np.column_stack([x1, x2, otros - base @ (base.T @ otros)]), [-0.6, 1, 0, 0, 0, 0, 0]])
+    resultado, venta = np.r_[0.5 * x1 + 0.7 * x2, np.nan], np.r_[np.full(n, 50), -1]
+    enciende = np.r_[np.zeros(n, dtype=int), 120]
+
+    def ultima(d: np.ndarray) -> float:
+        return r3.poner_notas(d, resultado, venta, enciende, np.array([0, 100, 200]), 1, freno=300, tope=5)[-1]
+    assert [ultima(datos * np.r_[1, escala, np.ones(5)]) for escala in (1, 1e-10, 1e10)] == [0.75] * 3
+
+
+def test_un_dato_que_no_cambia_no_cuenta():
+    # R3S-05: si fue siempre igual, no suma ni resta ese mes, tampoco si después cambia. Es como si no estuviera
+    datos, resultado, venta, enciende, bordes = _inventados()
+    este_mes = (enciende >= bordes[4]) & (enciende < bordes[5])
+
+    def notas(d: np.ndarray) -> np.ndarray:
+        return r3.poner_notas(d, resultado, venta, enciende, bordes, 4, freno=300, tope=5)[este_mes]
+    quieto = np.where(enciende < bordes[4], 0.3, 1e6)                   # por el redondeo, su desviación sale 1e-15 y no cero
+    datos[::50, 0] = 40                                                 # al limitarlos, la media de esa columna ya no es cero
+    datos[:, 3] = quieto
+    assert 0 < datos[venta < bordes[4]].std(axis=0)[3] < 1e-14 and este_mes.sum() > 20
+    assert np.array_equal(notas(datos), notas(np.delete(datos, 3, axis=1)))
+    assert (notas(np.tile(quieto[:, None], 7)) == 0.5).all()            # si no cambió ninguno, el modelo no tiene opinión
+
+
 def test_notas_de_los_casos_raros():
     # R3R-08: empates, datos que faltan y pocos ejemplos
     datos, resultado, venta, enciende, bordes = _inventados()
@@ -319,17 +388,36 @@ def test_cuenta_con_pesos():
     assert np.array_equal(r3.cuenta(c.m, s, algunas * 1.0, CostosCartera().por(1.5))[0], sin_ellas[0])
     for malo in (np.nan, np.inf, -0.1):                                 # R3R-08: antes una nota indefinida borraba la señal
         _debe_fallar(lambda x=malo: r3.cuenta(c.m, s, np.r_[x, unos[1:]]))
+    _debe_fallar(lambda: r3.cuenta(c.m, s, unos, CostosCartera(prob_stop_al_minimo=0.5)))      # R3S-03: antes no hacía caso
+
+
+def _capital(rendimientos: np.ndarray) -> np.ndarray:
+    """Capital hora por hora de una cuenta que cambia una vez al día."""
+    return np.repeat(20_000 * np.cumprod(1 + rendimientos), 24)
 
 
 def test_sharpe_con_las_protecciones_de_la_ronda_2():
-    # R3R-12: un residuo de redondeo no es una ganancia, y un día incompleto no se ignora
-    quieta = np.full(240, 20_000.0)
-    assert r3.sharpe(quieta) == 0 and r3.sharpe(np.r_[quieta[:-1], 20_000.000000000004]) == 0
-    sube = np.repeat(20_000 * 1.001 ** np.arange(1, 11), 24)
-    _debe_fallar(lambda: r3.sharpe(sube))                               # se movió, pero sin variar
-    _debe_fallar(lambda: r3.sharpe(quieta[:-1]))
-    x = np.random.default_rng(0).normal(0.001, 0.01, 10)
-    assert math.isclose(r3.sharpe(np.repeat(20_000 * np.cumprod(1 + x), 24)), x.mean() / x.std(ddof=1) * math.sqrt(365))
+    # R3R-12: un residuo de redondeo no es una ganancia
+    quieta = np.full(len(r3.EXAMEN), 20_000.0)
+    assert r3.sharpe(r3.diarios(quieta, r3.EXAMEN)) == 0
+    assert r3.sharpe(r3.diarios(np.r_[quieta[:-1], 20_000.000000000004], r3.EXAMEN)) == 0
+    _debe_fallar(lambda: r3.sharpe(np.full(1430, 0.001)))               # se movió, pero sin variar
+    x = np.random.default_rng(0).normal(0.001, 0.01, 1430)
+    assert np.allclose(r3.diarios(_capital(x), r3.EXAMEN), x, atol=1e-12)
+    assert math.isclose(r3.sharpe(x), x.mean() / x.std(ddof=1) * math.sqrt(365))
+
+
+def test_una_cuenta_con_todas_sus_horas():
+    # R3S-02: antes una cuenta sin un día entero pasaba, porque solo se miraba que las horas fueran múltiplo de 24
+    horas, capital = r3.EXAMEN, _capital(np.where(np.arange(1430) % 2 == 0, -0.002, 0.001))
+    assert len(horas) == 34_320 and len(r3.diarios(capital, horas)) == 1430
+    al_reves = np.r_[1, 0, np.arange(2, len(horas))]
+    for quedan in (slice(1, None), slice(24, None), slice(None, -24), np.r_[0, np.arange(len(horas) - 1)], al_reves):
+        _debe_fallar(lambda x=quedan: r3.diarios(capital[x], horas[x]))
+    _debe_fallar(lambda: r3.diarios(capital[:-24], horas))
+    _debe_fallar(lambda: r3.diarios(capital, horas + pd.Timedelta(days=1)))
+    for malo in (np.nan, np.inf):
+        _debe_fallar(lambda x=malo: r3.diarios(np.r_[capital[:100], x, capital[101:]], horas))
 
 
 # =============================================================================
@@ -349,23 +437,68 @@ def test_giros_y_cambios():
                                      for x in vistas)
 
 
-def test_aciertos():
+def test_tercios():
     # Tres tercios de dos señales. La última no se cerró, y no cuenta
-    a = r3.aciertos(np.array([0.1, 0.9, 0.5, 0.2, 0.8, 0.6, 0.99]), np.array([-1, 4, 0, -1, 2, 1, np.nan]))
-    assert (a['tercio_bajo'], a['tercio_medio'], a['tercio_alto'], a['aciertos_superados']) == (-1, 0.5, 3, 1)
-    al_reves = r3.aciertos(np.array([0.9, 0.1, 0.5, 0.8, 0.2, 0.4]), np.array([-1, 4, 0, -1, 2, 1]))
-    assert al_reves['aciertos_superados'] == 0 and al_reves['tercio_alto'] < al_reves['tercio_bajo']
+    nota, resultado = np.array([0.1, 0.9, 0.5, 0.2, 0.8, 0.6, 0.99]), np.array([-1, 4, 0, -1, 2, 1, np.nan])
+    assert r3.tercios(nota, resultado) == [-1, 0.5, 3] and r3.aciertos_superados(nota, resultado) == 1
+    al_reves = np.array([0.9, 0.1, 0.5, 0.8, 0.2, 0.4]), np.array([-1, 4, 0, -1, 2, 1])
+    assert r3.tercios(*al_reves) == [3, 0.5, -1] and r3.aciertos_superados(*al_reves) == 0
+    # B30: con la misma nota, el orden de llegada no puede inventar una diferencia. Y un empate se reparte entre dos tercios
+    resultado = np.array([-1.0, -1, 0, 0, 5, 5])
+    assert np.allclose(r3.tercios(np.full(6, 0.5), resultado), 4 / 3)
+    assert r3.tercios(np.array([0.1, 0.5, 0.5, 0.5, 0.5, 0.9]), resultado) == [0, 1, 3]
+    # B31: con menos de tres señales cerradas no se puede medir
+    with warnings.catch_warnings():
+        warnings.simplefilter('error')
+        for cerradas in (0, 2):
+            pocas = np.where(np.arange(5) < cerradas, 1.0, np.nan)
+            assert r3.tercios(np.arange(5.0), pocas) == [None] * 3 and r3.aciertos_superados(np.arange(5.0), pocas) is None
+
+
+def test_sin_los_mejores_meses():
+    # La mejora de tres días en tres meses (ChatGPT, 7.3): sin esos meses las dos cuentas son iguales
+    base = np.where(np.arange(1430) % 2 == 0, -0.002, 0.002)
+    dias, nueva = r3.EXAMEN[::24], base.copy()
+    nueva[dias.isin(pd.to_datetime(['2022-01-15', '2023-05-15', '2024-09-15']))] += 0.01
+    assert r3.sharpe(nueva) - r3.sharpe(base) > 0.19 and r3.sin_los_mejores_meses(nueva, base) == 0
+    limite = intervalo_diferencia(nueva, base, dias, sortear_meses(47))['limite_inferior']
+    assert limite > 0.06                                                # y aun así el intervalo queda por encima de cero
+    nueva[dias == '2025-02-10'] += 0.004                                # un cuarto mes, con menos ventaja, sí se queda
+    quedan = ~dias.strftime('%Y-%m').isin(['2022-01', '2023-05', '2024-09'])
+    assert math.isclose(r3.sin_los_mejores_meses(nueva, base), r3.sharpe(nueva[quedan]) - r3.sharpe(base[quedan]))
+    assert r3.sin_los_mejores_meses(nueva, base) > 0
+
+
+JUSTO = {'sharpe_sin_notas': 0.5, 'sharpe_con_notas': 0.7, 'limite_inferior': 0.01, 'limite_superior': 0.4,
+         'giros_superados': 0.975, 'mejora_con_costos': 0.1, 'variantes_que_mejoran': 10}
 
 
 def test_decidir():
-    justo = {'sharpe_sin_notas': 0.5, 'sharpe_con_notas': 0.7, 'limite_inferior': 0.01, 'giros_superados': 0.975,
-             'mejora_con_costos': 0.1, 'variantes_que_mejoran': 10}
-    assert r3.decidir(justo) == 'mejora demostrada'
-    for falla in ({'limite_inferior': 0.0}, {'giros_superados': 0.974}, {'mejora_con_costos': 0.0}, {'variantes_que_mejoran': 9}):
-        assert r3.decidir(justo | falla) == 'mejora sin demostrar', falla
-    assert r3.decidir(justo | {'sharpe_con_notas': 0.5}) == 'no mejora'
+    assert r3.decidir(JUSTO) == 'mejora demostrada'
+    for falla in ({'limite_inferior': 0.0}, {'giros_superados': 0.974}, {'mejora_con_costos': 0.0},
+                  {'variantes_que_mejoran': 9}):
+        assert r3.decidir(JUSTO | falla) == 'mejora sin demostrar', falla
+    assert r3.decidir(JUSTO | {'sharpe_con_notas': 0.5}) == 'no mejora'
     # R3R-01: perder menos es ayudar, pero no alcanza para entrar al sistema. Son las cifras del mercado que citó ChatGPT
-    assert r3.decidir(justo | {'sharpe_sin_notas': -0.4291, 'sharpe_con_notas': -0.2089}) == 'mejora demostrada'
+    assert r3.decidir(JUSTO | {'sharpe_sin_notas': -0.4291, 'sharpe_con_notas': -0.2089}) == 'mejora demostrada'
+    gana = {'ganancia': 10.0, 'ganancia_con_costos': 5.0, 'parada': False, 'parada_con_costos': False}
+    assert r3.gana_dinero(gana)
+    for falla in ({'ganancia': 0.0}, {'ganancia_con_costos': -1.0}, {'parada': True}, {'parada_con_costos': True}):
+        assert not r3.gana_dinero(gana | falla), falla
+
+
+def test_una_cifra_indefinida_no_es_un_veredicto():
+    # R3S-02: antes un límite indefinido daba «mejora sin demostrar», y un Sharpe indefinido, «no mejora»
+    for cifra in ('sharpe_sin_notas', 'sharpe_con_notas', 'limite_inferior', 'limite_superior', 'giros_superados',
+                  'mejora_con_costos'):
+        for malo in (np.nan, np.inf, -np.inf):
+            _debe_fallar(lambda x={cifra: malo}: r3.decidir(JUSTO | x))
+    # El ejemplo de ChatGPT: en los sorteos en que no sale el primer mes, la cuenta A se mueve sin variar
+    a, b = np.full(1430, 0.0001), np.where(np.arange(1430) % 2 == 0, -0.002, 0.001)
+    a[0] = 0.0003
+    x = intervalo_diferencia(a, b, r3.EXAMEN[::24], sortear_meses(47))
+    assert r3.sharpe(a) > 0 > r3.sharpe(b) and np.isnan(x['limite_inferior'])
+    _debe_fallar(lambda: r3.decidir(JUSTO | {'limite_inferior': x['limite_inferior'], 'limite_superior': x['intervalo'][1]}))
 
 
 def test_repite_lo_guardado():
@@ -378,7 +511,7 @@ def test_repite_lo_guardado():
         guardada = next(f for f in filas if f['escenario'] == escenario)
         nueva = r3.ensayar(escenario, guardada['semilla'])
         assert nueva.keys() == guardada.keys()
-        assert all(math.isclose(x, guardada[k], abs_tol=2e-5) if isinstance(x, float) else x == guardada[k]
+        assert all(math.isclose(x, guardada[k], rel_tol=1e-6, abs_tol=1e-6) if isinstance(x, float) else x == guardada[k]
                    for k, x in nueva.items()), (guardada, nueva)
     semillas = {e: range(r3.PRIMERA_SEMILLA, r3.PRIMERA_SEMILLA + cuantos) for e, (*_, cuantos) in r3.ESCENARIOS.items()}
     assert [(f['escenario'], f['semilla']) for f in filas] == [(e, s) for e, x in semillas.items() for s in x]
