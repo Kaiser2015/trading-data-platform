@@ -60,6 +60,7 @@ flowchart LR
 | `tests_validacion.py` | 23 tests de las estrategias y de las ocho pruebas |
 | `tests_ronda2.py` | 113 tests de la ronda 2: descarga, listas, motor y pruebas |
 | `tests_ronda3.py` | 22 tests del ensayo de la ronda 3: los siete datos, el modelo y la decisión |
+| `auditorias/herramientas/` | Dos programas para comprobar la ronda 3: uno planta errores en el código y otro rehace un mercado con otras cuentas |
 | `main.py` | Orquesta el pipeline completo |
 
 ---
@@ -163,4 +164,4 @@ El proyecto dejó de seguir el calendario de estudio y avanza por rondas: más m
 
 - **Ronda 1:** tendencia y FVG en BTC y ETH. Las dos se descartaron (`docs/RESULTADOS_ETAPA3.md`).
 - **Ronda 2:** la misma tendencia con el riesgo repartido entre 30 monedas. No mejoró, y se descartó (`docs/RESULTADOS_RONDA2.md`).
-- **Ronda 3:** un modelo sencillo califica cada señal y decide cuánto arriesgar. Reglas propuestas, sin aprobar (`docs/HIPOTESIS_RONDA3.md`).
+- **Ronda 3:** un modelo sencillo califica cada señal y decide cuánto arriesgar. Las reglas están aprobadas (`docs/HIPOTESIS_RONDA3.md`) y falta programarlas.

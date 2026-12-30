@@ -51,6 +51,7 @@ VARIANTES = [{'corta': 24}, {'corta': 36}, {'larga': 72}, {'larga': 108}, {'rach
              {'freno': 360}, {'tope': 4}, {'tope': 6}]
 HISTORIA = pd.Timestamp(PRIMER_MES)         # octubre de 2019: desde aquí se miden los datos y se encienden señales
 EMPIEZA = pd.Timestamp('2022-01-01')        # las dos cuentas. Antes solo se aprende, con señales desde enero de 2020
+MONEDAS_POR_MES = 30
 MINIMO_PARA_APRENDER = 200
 CIERRES_DE_LA_RACHA = 5                     # con menos, la racha es un dato que falta
 GIROS_EXIGIDOS = 0.975
@@ -145,7 +146,7 @@ def preparar(velas: dict[str, pd.DataFrame], visible: np.ndarray | None = None) 
     """Arma el mercado, la lista de cada mes y las señales, y averigua cómo terminó cada una."""
     monedas = [x for nombre, v in velas.items() for x in separar_monedas(nombre, v, FIN)]
     meses = [pd.Timestamp(x) for x in lista_meses(PRIMERA_LISTA, ULTIMO_MES)]
-    listas = listas_mensuales(resumir_por_dia(monedas), meses, 30)
+    listas = listas_mensuales(resumir_por_dia(monedas), meses, MONEDAS_POR_MES)
     usadas = [x for x in monedas if x.nombre in set(listas['moneda']) | set(GRANDES)]
     m = armar_mercado(usadas, HISTORIA, FIN, [(480, 240)])
     mes, enero = mes_de_cada_hora(m.horas), m.hora(INICIO)
@@ -335,10 +336,14 @@ def monedas_en(c: Caso, otro: Caso, azar: int | None = None) -> np.ndarray:
     en el orden del sorteo o de la lista. Después de la última sigue la primera.
 
     Raises:
-        ValueError: si en algún mes la otra lista no está completa o no le queda ninguna moneda viva.
+        ValueError: si alguna lista de `otro` desde enero de 2020 no tiene 30 monedas distintas, aunque ese mes no haya
+            señales, o si a la hora de una señal no queda ninguna viva.
     """
     if otro is c:
         return c.senales['moneda'].to_numpy()
+    listas = np.sort(otro.puestos[otro.meses[otro.m.hora(INICIO)]:], axis=1)
+    if listas.shape[1] != MONEDAS_POR_MES or (listas < 0).any() or (np.diff(listas, axis=1) == 0).any():
+        raise ValueError("al otro mercado le faltan monedas en alguna lista")
     cuantos_meses, cuantas = otro.puestos.shape
     parejas = np.tile(np.arange(cuantas), (cuantos_meses, 1))
     if azar is not None:
@@ -348,8 +353,8 @@ def monedas_en(c: Caso, otro: Caso, azar: int | None = None) -> np.ndarray:
         mes = otro.meses[hora]
         candidatas = otro.puestos[mes][np.roll(parejas[mes], -puesto)]
         vivas = candidatas[otro.m.muere[candidatas] > hora]
-        if (candidatas < 0).any() or not len(vivas):
-            raise ValueError("al otro mercado le faltan monedas")
+        if not len(vivas):
+            raise ValueError("al otro mercado no le queda ninguna moneda viva")
         elegidas.append(vivas[0])
     return np.array(elegidas)
 
@@ -388,7 +393,10 @@ def tercios(valor: np.ndarray, resultado: np.ndarray) -> list[float | None]:
 
 
 def aciertos_superados(nota: np.ndarray, resultado: np.ndarray) -> float | None:
-    """En qué parte de los giros la nota y el resultado van menos juntos que en su lugar. Solo para informar."""
+    """En qué parte de los giros la nota y el resultado van menos juntos que en su lugar. Solo para informar.
+
+    Cada señal conserva su propia ganancia. La de las empatadas solo se promedia en los tercios.
+    """
     nota, resultado = nota[np.isfinite(resultado)], resultado[np.isfinite(resultado)]
     if len(nota) < 3:
         return None
@@ -437,11 +445,14 @@ def decidir(r: dict) -> str:
     """Los tres resultados de la primera pregunta: si el modelo ayuda (ver «Cómo se decide» en las reglas).
 
     Raises:
-        ValueError: si alguna de las cifras NECESARIAS no es un número. Un cálculo que falla no es un veredicto.
+        ValueError: si alguna de las cifras NECESARIAS no es un número, o si el de variantes no puede ser. Un cálculo que
+            falla no es un veredicto.
     """
     indefinidas = [k for k in NECESARIAS if not math.isfinite(r[k])]
     if indefinidas:
         raise ValueError(f"no hay veredicto: sin un valor definido para {', '.join(indefinidas)}")
+    if r['variantes_que_mejoran'] not in range(len(VARIANTES) + 1):
+        raise ValueError(f"no hay veredicto: no pueden mejorar {r['variantes_que_mejoran']} variantes")
     if not es_positivo(r['sharpe_con_notas'] - r['sharpe_sin_notas']):
         return 'no mejora'
     demostrada = (es_positivo(r['limite_inferior']) and al_menos(r['giros_superados'], GIROS_EXIGIDOS)
@@ -450,7 +461,13 @@ def decidir(r: dict) -> str:
 
 
 def gana_dinero(r: dict) -> bool:
-    """La parte de la segunda pregunta que se mide aquí: ganar con los dos niveles de costos, sin que salte la parada."""
+    """La parte de la segunda pregunta que se mide aquí: ganar con los dos niveles de costos, sin que salte la parada.
+
+    Raises:
+        ValueError: si alguna de las dos ganancias no es un número.
+    """
+    if not (math.isfinite(r['ganancia']) and math.isfinite(r['ganancia_con_costos'])):
+        raise ValueError("no se sabe cuánto ganó la cuenta")
     return bool(gana_mas(r['ganancia']) and gana_mas(r['ganancia_con_costos'])) and not (r['parada'] or r['parada_con_costos'])
 
 

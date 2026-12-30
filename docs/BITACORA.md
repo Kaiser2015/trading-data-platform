@@ -2,6 +2,20 @@
 
 Lo más reciente va arriba. Una entrada por entrega.
 
+## 2026-12-29: Kaiser aprueba las reglas de la ronda 3
+
+- **Las reglas quedan aprobadas,** antes de calcular nada con datos reales. Desde ahora el texto no se cambia.
+- Lo que sigue es el programa definitivo, que ChatGPT audita antes de la única corrida.
+- Nuevo: `RELEVO.md`, con lo que hace falta saber para seguir en un chat nuevo.
+- Nuevo: `auditorias/herramientas/`, con los dos programas de comprobación que hasta ahora solo estaban en el espacio de trabajo de Claude. Uno planta errores en el código para ver si las pruebas los notan. El otro rehace un mercado inventado siguiendo solo las reglas escritas.
+
+## 2026-12-29: ChatGPT aprueba las reglas de la ronda 3
+
+- **Aprobadas en la tercera auditoría,** sin nada abierto de gravedad alta o media.
+- Dejó siete precisiones de gravedad baja. Las siete se repitieron y ya están en las reglas, el programa de ensayo y sus pruebas. Ninguna cambia una regla para decidir, un número escogido ni un resultado.
+- Una era un error de Claude: decía que las correcciones anteriores no habían movido ninguna cifra en 1.400 mercados, y en uno cambió el último decimal.
+- El examen final sigue cerrado, y las semillas reservadas, sin usar.
+
 ## 2026-12-29: las reglas de la ronda 3, segunda corrección
 
 - ChatGPT tampoco aprobó la segunda propuesta. De los trece problemas anteriores da nueve por resueltos, y encontró cinco de gravedad media. Ninguno es usar el futuro. Los cinco se repitieron con mercados inventados y están corregidos.

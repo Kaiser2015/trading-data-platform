@@ -45,7 +45,7 @@ ChatGPT las dejaba para el programa definitivo. Como había que repetir el ensay
 ## Dos aclaraciones
 
 - **El control del mismo puesto cambia en un detalle.** Antes, si una moneda desaparecía, todas las que iban detrás subían un puesto, y la señal del puesto 30 recibía los datos del 1. Ahora solo cambia la que falta.
-- **Se usan otra vez las semillas 80.000 a 80.599.** Con ellas no se escogió nada, y ninguna regla cambió. Repetirlas permite comprobar que las correcciones no mueven lo que no debían mover. En los 1.400 mercados que usan sus propios datos salen las mismas decisiones y las mismas cifras. Solo cambian los tercios de los mercados con notas empatadas, por B30.
+- **Se usan otra vez las semillas 80.000 a 80.599.** Con ellas no se escogió nada, y ninguna regla cambió. Repetirlas permite comprobar que las correcciones no mueven lo que no debían mover. En los 1.400 mercados que usan sus propios datos salen las mismas decisiones. Las cifras se compararon con los cinco decimales que guardaba el archivo anterior: cambian los tercios de los mercados con notas empatadas, por B30, y el último decimal de un Sharpe, en el mercado 80157. *(Corregido tras la tercera auditoría. Decía que solo cambiaban los tercios.)*
 
 ## El ensayo, otra vez
 

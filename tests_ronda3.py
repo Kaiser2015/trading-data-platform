@@ -257,26 +257,36 @@ def test_la_moneda_prestada_no_dice_cual_era():
 
 
 def test_parejas_a_mano():
-    # Dos meses de tres horas, con cuatro puestos. La lista del segundo mes es otra. La moneda 3 muere en la hora 4:
-    # en esa hora ya no presta
-    otro = SimpleNamespace(puestos=np.array([[5, 6, 7, 8], [3, 5, 6, 9]]), meses=np.repeat([0, 1], 3),
-                           m=SimpleNamespace(muere=np.where(np.arange(10) == 3, 4, 99)))
-    puestos, horas = np.tile(np.arange(4), 3), np.repeat([1, 3, 4], 4)
-    c = SimpleNamespace(senales=pd.DataFrame({'puesto': puestos}), enciende=horas)
-    assert r3.monedas_en(c, otro).reshape(3, 4).tolist() == [[5, 6, 7, 8], [3, 5, 6, 9], [5, 5, 6, 9]]
+    # Dos meses de tres horas. En el primero la lista son las monedas 0 a 29, y en el segundo, 10 a 39. La moneda 12 muere en
+    # la hora 4: en esa hora ya no presta, y su puesto usa la siguiente
+    dos_meses = np.array([np.arange(30), np.arange(10, 40)])
+    vive = SimpleNamespace(muere=np.where(np.arange(40) == 12, 4, 99), hora=lambda _: 0)
+    otro = SimpleNamespace(puestos=dos_meses, meses=np.repeat([0, 1], 3), m=vive)
+    c = SimpleNamespace(senales=pd.DataFrame({'puesto': np.tile(np.arange(30), 3)}), enciende=np.repeat([1, 3, 4], 30))
+    uno, dos, tres = r3.monedas_en(c, otro).reshape(3, 30)
+    assert np.array_equal([uno, dos], dos_meses) and np.array_equal(tres, np.where(dos == 12, 13, dos))
     vistas = set()
     for azar in range(40):
-        uno, dos, tres = r3.monedas_en(c, otro, azar).reshape(3, 4).tolist()
-        assert sorted(uno) == [5, 6, 7, 8] and sorted(dos) == [3, 5, 6, 9]      # en cada mes, una distinta por puesto
-        assert tres == [dos[(i + 1) % 4] if x == 3 else x for i, x in enumerate(dos)]       # la que muere, por la siguiente
-        assert r3.monedas_en(c, otro, azar).tolist() == [*uno, *dos, *tres]     # el sorteo queda fijo desde antes
-        vistas.add((tuple(uno), tuple(dos)))
-    assert len(vistas) > 30
-    muertas = SimpleNamespace(muere=np.zeros(10, dtype=int))
-    incompleta = np.array([[5, 6, 7, 8], [3, 5, 6, -1]])
+        uno, dos, tres = r3.monedas_en(c, otro, azar).reshape(3, 30)
+        assert np.array_equal([np.sort(uno), np.sort(dos)], dos_meses)          # en cada mes, una distinta por puesto
+        assert np.array_equal(tres, np.where(dos == 12, np.roll(dos, -1), dos))         # la que muere, por la siguiente
+        assert np.array_equal(r3.monedas_en(c, otro, azar), [*uno, *dos, *tres])        # el sorteo queda fijo desde antes
+        assert not np.array_equal(uno + 10, dos)                                # y es otro cada mes
+        vistas.add(tuple(uno))
+    assert len(vistas) == 40
+    # B41: una lista incompleta o con una moneda repetida detiene el programa, aunque ese mes no haya ninguna señal
+    solo_en_el_primero = SimpleNamespace(senales=c.senales[:30], enciende=c.enciende[:30])
+    falta, repetida = dos_meses.copy(), dos_meses.copy()
+    falta[1, 29], repetida[1, 29] = -1, 10
+    muertas = SimpleNamespace(muere=np.zeros(40, dtype=int), hora=lambda _: 0)
     for azar in (None, 7):
-        for malo in ({'m': muertas}, {'puestos': incompleta}):
-            _debe_fallar(lambda x=malo: r3.monedas_en(c, SimpleNamespace(**vars(otro) | x), azar))
+        for malo in ({'puestos': falta}, {'puestos': repetida}, {'puestos': dos_meses[:, :29]}, {'m': muertas}):
+            _debe_fallar(lambda x=malo: r3.monedas_en(solo_en_el_primero, SimpleNamespace(**vars(otro) | x), azar))
+    # Los meses anteriores a enero de 2020 no tienen lista, y no cuentan
+    sin_2019 = SimpleNamespace(muere=vive.muere, hora=lambda _: 3)
+    vacia = np.array([np.full(30, -1), dos_meses[1]])
+    despues = SimpleNamespace(senales=c.senales[30:60], enciende=c.enciende[30:60])
+    assert np.array_equal(r3.monedas_en(despues, SimpleNamespace(puestos=vacia, meses=otro.meses, m=sin_2019)), dos_meses[1])
 
 
 def test_aprende_solo_de_lo_que_ya_se_cerro():
@@ -447,6 +457,8 @@ def test_tercios():
     resultado = np.array([-1.0, -1, 0, 0, 5, 5])
     assert np.allclose(r3.tercios(np.full(6, 0.5), resultado), 4 / 3)
     assert r3.tercios(np.array([0.1, 0.5, 0.5, 0.5, 0.5, 0.9]), resultado) == [0, 1, 3]
+    # B42: en los giros cada señal conserva su propia ganancia. Promediando las empatadas daría 1
+    assert r3.aciertos_superados(np.array([10.0, 50, 50, 50, 50, 90]), np.array([0.0, 5, 3, 1, 4, 2])) == 0.4
     # B31: con menos de tres señales cerradas no se puede medir
     with warnings.catch_warnings():
         warnings.simplefilter('error')
@@ -493,6 +505,12 @@ def test_una_cifra_indefinida_no_es_un_veredicto():
                   'mejora_con_costos'):
         for malo in (np.nan, np.inf, -np.inf):
             _debe_fallar(lambda x={cifra: malo}: r3.decidir(JUSTO | x))
+    for malo in (np.nan, np.inf, -1, 9.5, 11):                          # B40: son diez variantes
+        _debe_fallar(lambda x=malo: r3.decidir(JUSTO | {'variantes_que_mejoran': x}))
+    gana = {'ganancia': 10.0, 'ganancia_con_costos': 5.0, 'parada': False, 'parada_con_costos': False}
+    for cual in ('ganancia', 'ganancia_con_costos'):
+        for malo in (np.nan, np.inf):
+            _debe_fallar(lambda x={cual: malo}: r3.gana_dinero(gana | x))
     # El ejemplo de ChatGPT: en los sorteos en que no sale el primer mes, la cuenta A se mueve sin variar
     a, b = np.full(1430, 0.0001), np.where(np.arange(1430) % 2 == 0, -0.002, 0.001)
     a[0] = 0.0003

@@ -1,6 +1,6 @@
 # Reglas de la ronda 3: un modelo que califica las señales
 
-**Estado:** tercera propuesta, del 29 de diciembre de 2026, sin aprobar. Corrige los trece puntos que encontró ChatGPT en la primera (`auditorias/2026-12-28-chatgpt-reglas-ronda-3.md`) y los cinco de la segunda (`auditorias/2026-12-29-chatgpt-reglas-ronda-3-segunda.md`). Nadie ha calculado una sola nota con datos reales: todo lo que dice este archivo sobre el modelo sale de mercados inventados.
+**Estado: aprobadas por Kaiser el 29 de diciembre de 2026,** antes de calcular nada con datos reales. Desde ese día el texto no se cambia; si hace falta aclarar algo, se agrega al final, con su fecha. Es la tercera propuesta. ChatGPT la aprobó en su tercera auditoría, y dejó siete precisiones menores que ya están incluidas. Las tres auditorías y sus respuestas están en `auditorias/`: `2026-12-28-chatgpt-reglas-ronda-3.md`, `2026-12-29-chatgpt-reglas-ronda-3-segunda.md` y `2026-12-29-chatgpt-reglas-ronda-3-tercera.md`. Nadie ha calculado una sola nota con datos reales: todo lo que dice este archivo sobre el modelo sale de mercados inventados.
 
 Si algo de este archivo cambia después de ver un resultado, cuenta como una variante nueva. Cuando una regla obliga a suponer algo, se supone en contra del modelo.
 
@@ -127,11 +127,11 @@ Se repite con `python exploracion_ronda3.py`, y el detalle de cada mercado está
 «Algo» quiere decir que, si las señales se ordenan por ese dato, el tercio mejor gana en promedio 1,4 veces lo que arriesga, y el peor, 0,2. «Mucho», 2,0 y 0,2. El modelo no sabe cuál es el dato bueno: tiene que descubrirlo.
 
 - **Si los datos no dicen para dónde va el precio, la suerte pasa 4 o 6 de cada 100 veces.** Con el margen de error, la cifra real está entre 4 y 8 sin tendencias, y entre 2 y 6 con datos de otro mercado. No se puede asegurar que sea menos de 5.
-- **El segundo caso es el que mejor mide la suerte.** Ahí los datos no tienen ninguna relación con la señal, ni dejan ver de qué moneda era. En el primero podrían servir para otra cosa: a unas señales los costos les pesan más que a otras.
+- **El segundo caso es el que mejor mide la suerte.** Ahí los datos salen de otro mercado, que no tiene nada que ver con la ganancia de la señal, y no dejan ver de qué moneda era. En el primero podrían servir para otra cosa: a unas señales los costos les pesan más que a otras.
 - **Pasar por suerte no alcanza para entrar al sistema.** De esas 33 mejoras sin tendencias, 19 no cumplían el requisito de ganar dinero con los dos niveles de costos: 14 perdían con los normales y 5 solo con costos por 1,5. Se quedarían en la segunda pregunta.
 - **Si un dato sirve, lo más común es no poder demostrarlo.** Se demuestra 21 de cada 100 veces si distingue algo, y 45 si distingue mucho.
 - **«Mejora sin demostrar» no es una buena noticia por sí sola.** Sale entre 40 y 50 de cada 100 veces aunque los datos no digan nada.
-- **Unos pocos meses pesan mucho.** En las mejoras demostradas, sin los tres meses que más ayudaron queda en promedio el 67 % de la mejora cuando un dato distingue mucho, y el 60 % cuando es suerte.
+- **Unos pocos meses pesan mucho.** Sin los tres que más ayudaron, el promedio de las mejoras demostradas baja al 67 % de lo que era cuando un dato distingue mucho, y al 60 % cuando es suerte.
 - **Si las tendencias van por épocas,** un dato como la racha podría saber algo. En la práctica el modelo no lo aprovecha: en promedio la cuenta no mejora.
 - **Si la relación se invierte,** las reglas lo aprueban 6 de cada 100 veces, como si fuera suerte.
 - **Comprobación aparte.** El control de la segunda propuesta usaba los datos de la moneda con el mismo puesto en el otro mercado. Eso deja una pista, porque BTC y ETH casi siempre van de primeros en las dos listas. Con él pasan 20 de 600 (3,3 %).
@@ -249,7 +249,7 @@ Para quien las programe, las revise o las repita. `C` es el precio de cierre, `t
 - **Giros:** las señales de la lista que se encienden desde enero de 2022 van en orden de llegada, y las notas se corren `k` lugares. `k` va del 5 % al 95 % del número de señales.
 - **Intervalo:** el de la ronda 2, con estos 47 meses. Son 10.000 sorteos (semilla 0) de bloques de seis meses seguidos, los mismos para las dos cuentas. Si en alguno hay una cuenta quieta, vale la regla del 27 de diciembre.
 - **Costos por 1,5:** se cambian en las dos cuentas. Las notas son las mismas.
-- **Aciertos:** se usa el resultado limitado de cada señal, como si se operara sola. Las que siguen abiertas al final no cuentan. Las que sacaron la misma nota cuentan todas con la ganancia media de su grupo, para que el orden de llegada no invente una diferencia. Con menos de tres señales cerradas se informa que no se pudo medir.
+- **Aciertos:** se usa el resultado limitado de cada señal, como si se operara sola. Las que siguen abiertas al final no cuentan. En los tercios, las que sacaron la misma nota cuentan todas con la ganancia media de su grupo, para que el orden de llegada no invente una diferencia. En los giros, cada señal conserva su propia ganancia. Con menos de tres señales cerradas se informa que no se pudo medir.
 - **Riesgo pedido y concedido:** el pedido es el promedio de las notas, dividido entre 50. El concedido es la suma de lo que planeaba perder cada compra, como parte del capital que había, dividida entre la misma suma en la cuenta sin notas.
 - **Concentración:** se quitan los tres meses en que la cuenta con notas le sacó más ventaja a la otra, sumando los rendimientos de cada día, y se calcula otra vez la diferencia de Sharpe.
 - **Notas repartidas en la misma hora:** 200 repartos, con la semilla 0. Una señal que se encendió sola conserva su nota.
@@ -259,12 +259,13 @@ Para quien las programe, las revise o las repita. `C` es el precio de cierre, `t
 
 Son los de `ensayo_ronda2.mercado_inventado`. Cuando un dato distingue, la fuerza de las tendencias depende de un dato `z`: `0,027 × máx(0, 1 + z)` si distingue mucho, y `0,032 × máx(0, 1 + z / 2)` si distingue algo. `z` cambia despacio, con una memoria de 60 días, mitad común y mitad propio de cada moneda. El modelo lo ve en el lugar del volumen, y no sabe que es el bueno.
 
-- **Datos de otro mercado:** el mercado es el del dato que distingue mucho. Pero cada señal recibe los siete datos de otro, inventado aparte de la misma forma, medidos a la misma hora. Cambian como cambian los de verdad, y no tienen ninguna relación con la señal.
+- **Datos de otro mercado:** el mercado es el del dato que distingue mucho. Pero cada señal recibe los siete datos de otro, inventado aparte de la misma forma, medidos a la misma hora. Cambian como cambian los de verdad.
   - **Qué moneda los presta** se decide por sorteo. Cada mes, a cada puesto de la lista le toca al azar un puesto de la otra lista, sin repetir. Todas las señales de ese puesto en el mes usan esa moneda, también en las variantes.
   - Si esa moneda ya no opera a la hora de la señal, presta la siguiente del sorteo que siga viva. Después de la última sigue la primera.
-  - Si en algún mes la otra lista no tiene las 30 monedas, o no queda ninguna viva, el programa se detiene.
+  - Antes de repartir se revisan todas las listas de la otra, desde enero de 2020. Cada una debe tener 30 monedas distintas. Si no, o si a la hora de una señal no queda ninguna viva, el programa se detiene.
   - El sorteo queda fijo antes de calcular nada: `default_rng([semilla, 557]).permuted(…, axis=1)`, sobre una fila de 30 puestos por cada mes desde octubre de 2019. La semilla del mercado que presta es la misma más 1.000.000.
   - El dato 6 que presta no es su volumen: es su `z`.
+  - **Qué se conserva de la señal original:** la hora, y que dos señales de la misma moneda en un mismo mes reciben los datos de la misma moneda prestada. Lo que desaparece es la relación entre el puesto de la original y la moneda que presta. El modelo no tiene cómo aprovecharlo: durante el mes no vuelve a aprender, y al mes siguiente el reparto es otro.
 - **La moneda del mismo puesto:** igual, pero sin sorteo. Presta la que tiene en la otra lista el mismo puesto de la original y, si ya no opera, la siguiente de la lista.
 - **Por épocas:** la fuerza es `0,035 × máx(0, 1 + 0,9 × w)`. `w` es igual para todas las monedas y tiene una memoria de 120 días.
 - **Se invierte:** desde enero de 2023 la fuerza es `0,027 × máx(0, 1 − z)`.
@@ -288,13 +289,13 @@ Todas las cuentas empiezan el 1 de enero de 2022 con 20.000 USDT y terminan el 3
 | 7 | Sensibilidad | Las ocho variantes de la ronda 2: 384 y 576 velas, 192 y 288 velas, stop de 1,6 y de 2,4, y 24 y 36 monedas. Cada una se rehace completa, como se explica abajo |
 | 8 | Tipo de mercado | Igual, con estos 47 meses |
 
-**En la 1, el sorteo es de todas las señales.** En cada mezcla se saca un número al azar por cada señal encendida desde el 1 de enero de 2022, en orden de llegada y antes de quitar las que tienen nota cero: `default_rng(semilla).random(n) < 0,5`. La señal conserva su número aunque no se compre. Así, con la misma semilla, una nota no cambia la suerte de las demás señales.
+**En la 1, el sorteo es de todas las señales.** En cada mezcla se saca un número al azar por cada señal encendida desde el 1 de enero de 2022, en orden de llegada y antes de quitar las que tienen nota cero: `default_rng(semilla).random(n) < 0,5`. Si dos se encienden a la vez, va primero la de mejor puesto. La señal conserva su número aunque no se compre. Así, con la misma semilla, una nota no cambia la suerte de las demás señales.
 
 **En la 7, cada variante empieza de cero.** Con sus propios números, y desde enero de 2020, se vuelven a sacar las señales, las listas, cada operación como si fuera sola, su cierre y su resultado, la racha, la amplitud, el aprendizaje de cada mes y las notas. Nada viene de la versión principal. El modelo no cambia: los mismos siete datos, con el freno de 300 y el tope de 5. Con 24 y 36 monedas, lo normal es 1 % entre 24 y entre 36: en una cuenta de 20.000 USDT, una nota de 50 arriesga 8,33 y 5,56 USDT.
 
-**En la 3, la nota no se calcula de nuevo.** Una señal movida ya no es una ruptura de verdad, y sus siete datos no dirían nada. Algunas llegan a una fecha anterior con una nota que se calculó después. No es usar el futuro para ganar: esa cuenta no pretende ser posible, y nunca se presenta como una estrategia. Solo sirve para comparar.
+**En la 3, la nota no se calcula de nuevo.** Al correr el calendario las señales cambian de orden, y cada una conserva la suya. Una señal movida ya no es una ruptura de verdad, y sus siete datos no dirían nada. Algunas llegan a una fecha anterior con una nota que se calculó después. No es usar el futuro para ganar: esa cuenta no pretende ser posible, y nunca se presenta como una estrategia. Solo sirve para comparar.
 
-**En todas, las cifras tienen que existir.** Lo que detiene el programa en la primera pregunta también lo detiene aquí, en cada tramo, variante y remuestreo. Cada período debe tener sus días exactos: 730 y 700 en los dos tramos de la 2, y 1.430 en los demás.
+**En todas, las cifras tienen que existir.** Lo que detiene el programa en la primera pregunta también lo detiene aquí, en cada tramo, variante y remuestreo. Cada período debe tener sus días exactos: 730 y 700 en los dos tramos de la 2, y 1.430 en los demás. Un remuestreo tiene siempre 47 meses completos. Como no todos duran lo mismo, sus días varían, de 1.417 a 1.441.
 
 **Son dos etapas.** La primera responde si el modelo ayuda, si gana dinero y si supera a BTC y ETH. Su resultado se guarda en `registro.db` antes de mostrarse, y no se cambia ni se repite. Las ocho pruebas van en la segunda, si hacen falta. Parten de las notas y las cuentas ya guardadas, y su programa también lo audita ChatGPT antes de correr.
 
@@ -304,13 +305,13 @@ Todas las cuentas empiezan el 1 de enero de 2022 con 20.000 USDT y terminan el 3
 - Si la detiene una falla del programa, la entrada queda pendiente. Se corrige la falla sin tocar ninguna regla, ChatGPT la revisa, y se corre esa prueba con las mismas notas, semillas y límites.
 - Si no está claro cuál de las dos fue, cuenta como regla.
 
-**Aprobar las ocho es muy difícil.** Con 47 intentos y 47 meses, la 6a exige un Sharpe anual de entre 1,9 y 2,1, según la forma de los rendimientos. El mejor que se ha visto en el proyecto es 1,38, el de BTC y ETH en la ronda 2. Si un modelo ayuda y se queda aquí, la respuesta no es bajar el límite, sino juntar evidencia nueva.
+**Aprobar las ocho es muy difícil.** Con 47 intentos y 47 meses, la 6a exige un Sharpe anual cercano a 2. Es una orientación: con las formas más comunes de los rendimientos sale entre 1,9 y 2,1, y con formas extremas puede quedar por fuera. Lo que decide es que la cifra corregida llegue a 0,95. El mejor que se ha visto en el proyecto es 1,38, el de BTC y ETH en la ronda 2. Si un modelo ayuda y se queda aquí, la respuesta no es bajar el límite, sino juntar evidencia nueva.
 
 ## Orden de trabajo
 
-1. ChatGPT critica estas reglas. *Las dos primeras propuestas ya pasaron por aquí; falta que revise esta.*
-2. Claude corrige o responde.
-3. Kaiser las aprueba y las sube a GitHub. Esa fecha demuestra que son anteriores a los resultados.
+1. ChatGPT critica estas reglas. *Hecho: aprobó la tercera propuesta.*
+2. Claude corrige o responde. *Hecho.*
+3. Kaiser las aprueba y las sube a GitHub. Esa fecha demuestra que son anteriores a los resultados. *Hecho: el 29 de diciembre de 2026.*
 4. Claude programa los datos, el modelo y el riesgo por señal, con sus pruebas, y corrige las observaciones B25 a B29. El riesgo de cada señal entra al motor como un dato más, sin cambiarle el código al vuelo como hace el programa de ensayo. Las ventas al mínimo de la prueba 1, que el de ensayo no sabe hacer, también quedan cubiertas. Antes de seguir, el programa pasa dos controles con mercados inventados:
    - Da lo mismo que `exploracion_ronda3.py`, mercado por mercado, en los primeros 40 de cada escenario.
    - En 800 nuevos, 400 sin tendencias y 400 con datos de otro mercado y la moneda por sorteo, salen como máximo 29 *mejoras demostradas* en cada grupo de 400. Es una alarma, no una garantía: si la suerte pasara 5 de cada 100 veces, la pasaría 98 de cada 100; si pasara 10, solo 4. Si salta, se busca la causa. Cambiar un límite obliga a volver al paso 1.

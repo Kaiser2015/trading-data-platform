@@ -23,7 +23,7 @@ En cada ronda entra una sola cosa nueva, y se queda solo si mejora al sistema an
 | --- | --- | --- |
 | 1 | Tendencia y FVG, solo en BTC y ETH | Hecha: las dos se descartaron (`RESULTADOS_ETAPA3.md`) |
 | 2 | Unas 30 monedas en una sola cuenta | Hecha: no mejora, y se descartó (`RESULTADOS_RONDA2.md`). ChatGPT sostuvo el veredicto |
-| 3 | ML: un modelo sencillo decide qué señales seguir y cuánto invertir | Reglas en `HIPOTESIS_RONDA3.md`, corregidas tras dos auditorías de ChatGPT. Falta que las revise otra vez y que Kaiser las apruebe |
+| 3 | ML: un modelo sencillo decide qué señales seguir y cuánto invertir | Reglas aprobadas el 29 de diciembre de 2026 (`HIPOTESIS_RONDA3.md`). Sigue el programa definitivo y su auditoría |
 | 4 | Perfil de volumen, flujo de órdenes, volatilidad y datos de futuros | Pendiente |
 | 5 | Noticias, ánimo del mercado, datos de la blockchain y eventos económicos | Pendiente |
 | 6 | Redes neuronales (opcional) | Pendiente |
