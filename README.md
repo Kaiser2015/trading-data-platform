@@ -52,15 +52,19 @@ flowchart LR
 | `validacion_ronda2.py` | Las ocho pruebas de la ronda 2 y la comparación con BTC y ETH |
 | `correr_ronda2.py` | La única corrida de esas pruebas con los datos reales, hecha el 27 de diciembre de 2026. Ya no corre más |
 | `ensayo_ronda2.py` | Las ocho pruebas en 200 mercados inventados donde ninguna regla tiene ventaja, y la prueba 3 sola en otros 1.000 |
+| `modelo_ronda3.py` | El modelo de la ronda 3: siete datos de cada señal, lo que aprende cada mes y la nota de 0 a 100 |
+| `validacion_ronda3.py` | Si la cuenta mejora cuando la nota decide cuánto se arriesga |
+| `correr_ronda3.py` | La única corrida de la ronda 3 con los datos reales. Falta que ChatGPT audite el programa |
+| `ensayo_ronda3.py` | Los dos controles que pasa el programa de la ronda 3 antes de usar datos reales |
 | `exploracion_ronda3.py` | Cómo se ensayaron las reglas propuestas para la ronda 3, solo con mercados inventados |
 | `reporte.py` | Tabla resumen, matriz de correlación y veredicto |
 | `tests.py` | 28 tests: casos a mano, invariantes y perturbación |
 | `tests_descarga.py` | 15 tests de la descarga, sin usar internet |
 | `tests_motor.py` | 52 tests de costos, riesgo, backtest realista y registro |
 | `tests_validacion.py` | 23 tests de las estrategias y de las ocho pruebas |
-| `tests_ronda2.py` | 113 tests de la ronda 2: descarga, listas, motor y pruebas |
-| `tests_ronda3.py` | 22 tests del ensayo de la ronda 3: los siete datos, el modelo y la decisión |
-| `auditorias/herramientas/` | Dos programas para comprobar la ronda 3: uno planta errores en el código y otro rehace un mercado con otras cuentas |
+| `tests_ronda2.py` | 123 tests de la ronda 2: descarga, listas, motor y pruebas |
+| `tests_ronda3.py` | 51 tests de la ronda 3: los siete datos, el modelo, la decisión, la corrida única y los controles |
+| `auditorias/herramientas/` | Programas para comprobar los demás: plantan errores en el código, rehacen los resultados con otras cuentas y cortan la corrida en momentos al azar |
 | `main.py` | Orquesta el pipeline completo |
 
 ---
@@ -87,7 +91,7 @@ python tests_validacion.py # tests de la etapa 3
 
 python descarga_ronda2.py  # ronda 2: velas de todos los pares contra USDT (puede tardar una hora)
 python tests_ronda2.py     # tests de la ronda 2
-python tests_ronda3.py     # tests del ensayo de la ronda 3
+python tests_ronda3.py     # tests de la ronda 3
 ```
 
 Con `pip install numba`, que es opcional, el motor de la ronda 2 corre unas 100 veces más rápido.
@@ -164,4 +168,4 @@ El proyecto dejó de seguir el calendario de estudio y avanza por rondas: más m
 
 - **Ronda 1:** tendencia y FVG en BTC y ETH. Las dos se descartaron (`docs/RESULTADOS_ETAPA3.md`).
 - **Ronda 2:** la misma tendencia con el riesgo repartido entre 30 monedas. No mejoró, y se descartó (`docs/RESULTADOS_RONDA2.md`).
-- **Ronda 3:** un modelo sencillo califica cada señal y decide cuánto arriesgar. Las reglas están aprobadas (`docs/HIPOTESIS_RONDA3.md`) y falta programarlas.
+- **Ronda 3:** un modelo sencillo califica cada señal y decide cuánto arriesgar. Las reglas están aprobadas (`docs/HIPOTESIS_RONDA3.md`) y el programa está escrito (`docs/DETALLES_RONDA3.md`). Falta la auditoría de ChatGPT, y después se corre una sola vez.

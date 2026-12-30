@@ -27,12 +27,15 @@ python tests_ronda2.py
 python tests_ronda3.py
 ```
 
+También las herramientas de `auditorias/herramientas/`. Trabajan en copias temporales y no escriben en el proyecto. `rehacer_ronda2.py` y `ensayo_general.py` necesitan `datos/`.
+
 Para cualquier otra prueba, copia los archivos a una carpeta temporal fuera del proyecto y trabaja ahí.
 
 ## Qué no puedes hacer
 
 - Abrir `datos/velas_1h_examen.parquet` ni los archivos de `datos/crudos/` desde diciembre de 2025. Son el examen final y se miran una sola vez, en la tarea 15.
-- Calcular sobre `datos/` los siete datos de la ronda 3, una nota o su relación con las ganancias. Sus reglas están aprobadas en `docs/HIPOTESIS_RONDA3.md`, pero nadie ve nada de eso hasta que audites el programa. Para probarlo usa mercados inventados (`exploracion_ronda3.inventar`), y no las semillas 90.000 a 90.399.
+- Calcular sobre `datos/` los siete datos de la ronda 3, una nota o su relación con las ganancias. Sus reglas están aprobadas en `docs/HIPOTESIS_RONDA3.md`, pero nadie ve nada de eso hasta que audites el programa. Para probarlo usa mercados inventados (`python ensayo_ronda3.py mucho 2`, o `ensayo_ronda3.armar_caso`), y no las semillas 90.000 a 90.399: son las del segundo control.
+- Correr `correr_ronda3.py --con-datos-reales`. Lo hace Claude, una sola vez, después de tu aprobación. Para verlo funcionar usa `ensayo_general.py`.
 - Probar otra versión de la estrategia sobre `datos/ronda2/`: otras monedas, otros números u otras reglas. Las ocho pruebas ya se corrieron, el 27 de diciembre de 2026, y no se repiten. Para revisar el veredicto sí puedes rehacer esas mismas cuentas, en una carpeta temporal y con una copia de `registro.db`.
 - Descargar datos de otras monedas. Los meses desde diciembre de 2025 no se descargan en ningún caso.
 - Correr `laboratorio.py` o `correr_experimento` dentro del proyecto. Escriben en `registro.db`, que cuenta cuántas variantes se han probado.

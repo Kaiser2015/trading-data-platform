@@ -8,8 +8,9 @@
 datos/
 *.parquet
 *.csv
-# Menos el resultado de la ronda 2, que sí se sube
+# Menos los resultados de cada ronda, que sí se suben
 !resultados/ronda2_*.csv
+!resultados/ronda3_*.csv
 
 # Archivos de Python
 __pycache__/

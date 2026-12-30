@@ -4,6 +4,9 @@ La más reciente va arriba. Una decisión no se borra: si cambia, se agrega otra
 
 | Fecha | Decisión | Razón |
 | --- | --- | --- |
+| 2026-12-30 | **El programa de la ronda 3 se sube a GitHub dos veces:** ya terminado, antes de correr los 800 mercados reservados, y después, con su resultado | La primera subida demuestra que el programa no se ajustó después de verlos. Kaiser lo aprobó con el plan de la tarea R3.4 |
+| 2026-12-30 | Si una auditoría obliga a cambiar el programa de la ronda 3, se corren otra vez los mismos 800 mercados, y las dos corridas quedan guardadas | Las reglas reservaron unas semillas, pero no decían qué hacer en ese caso. Usar otras cada vez permitiría escoger las que salgan mejor. Kaiser lo aprobó con el mismo plan |
+| 2026-12-30 | Todo programa que sostenga una decisión se guarda en el proyecto, también los que solo comparan opciones | Con el chat que se borró por error se perdieron los que compararon árboles, más monedas y otras formas de decidir. Sus resultados están escritos en las reglas, pero ya no se pueden repetir |
 | 2026-12-29 | **Kaiser aprueba las reglas de la ronda 3** (`HIPOTESIS_RONDA3.md`). Son para la estrategia de tendencia: otra estrategia necesitaría las suyas | Antes de ver un resultado con datos reales. ChatGPT las había aprobado en su tercera auditoría |
 | 2026-12-29 | Al cerrar cada etapa se sigue en un chat nuevo, en Claude y en ChatGPT. Lo que hace falta saber para seguir queda en `RELEVO.md` | Lo pidió Kaiser. Un chat muy largo se resume solo, y en cada resumen se pueden perder detalles |
 | 2026-12-29 | La ronda 3 se corre en dos etapas. La primera responde si el modelo ayuda y si gana dinero, se guarda y no se toca. Si después una de las ocho pruebas no se puede completar, el modelo no entra al sistema | Lo pidió ChatGPT (hallazgo R3S-03). Así nadie tiene que escoger qué hacer después de ver un resultado. Es parte de las reglas aprobadas |

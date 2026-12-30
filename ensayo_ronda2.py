@@ -203,8 +203,11 @@ def ensayar(semilla: int) -> dict:
 
 
 def sharpe_rapido(capital: np.ndarray) -> float:
-    """Sharpe diario de una cuenta que empieza a las 00:00. Es el de validacion_ronda2.sharpe_de, sin pasar por pandas."""
-    cierres = np.r_[CAPITAL_CARTERA, capital[23::24]]
+    """Sharpe diario de una cuenta que empieza a las 00:00. Es el de validacion_ronda2.sharpe_de, sin pasar por pandas.
+
+    Un último día incompleto también cuenta, con su último capital (sexta auditoría, B28).
+    """
+    cierres = np.r_[CAPITAL_CARTERA, capital[23::24], capital[len(capital) - len(capital) % 24:][-1:]]
     return sharpe_de_rendimientos(np.diff(cierres) / cierres[:-1])
 
 
@@ -213,11 +216,17 @@ def medir_prueba_3(semilla: int, ventaja: float = 0.0) -> dict:
 
     También cuenta cuántos superaría si se comparara el Sharpe, que fue la otra
     forma de corregir la prueba que se consideró.
+
+    Raises:
+        ValueError: si alguna cifra no es un número. Un Sharpe que no existe no
+            es una derrota (sexta auditoría, B27).
     """
     datos = armar_datos(mercado_inventado(semilla, ventaja), completos=False)
     capital = simular(datos.mercado, datos.senales(PRINCIPAL), riesgo=PRINCIPAL.riesgo)[0]
     azar, _ = calendarios_al_azar(datos, lambda x: (ganancia_final(x), sharpe_rapido(x)))
     ganancia, sharpe = ganancia_final(capital), sharpe_rapido(capital)
+    if not (np.isfinite(azar).all() and np.isfinite([ganancia, sharpe]).all()):
+        raise ValueError(f"hay cuentas sin un resultado definido en el mercado {semilla}")
     return {'semilla': semilla, 'ganancia': round(ganancia, 2), 'sharpe_anual': round(sharpe * 365 ** 0.5, 4),
             'azar_superado': int(gana_mas(ganancia, azar[:, 0]).sum()),
             'azar_superado_en_sharpe': int(supera(sharpe, azar[:, 1]).sum()),

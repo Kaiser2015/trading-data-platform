@@ -2,6 +2,18 @@
 
 Lo más reciente va arriba. Una entrada por entrega.
 
+## 2026-12-30: el programa de la ronda 3
+
+- **El programa definitivo está terminado.** Le pone una nota a cada señal, arriesga según la nota y decide si eso mejora la cuenta. Se escribió siguiendo las reglas, aparte del programa con que se ensayaron. Nadie ha calculado nada de esta ronda con datos reales.
+- **El motor recibe el riesgo de cada señal como un dato más.** Si todas arriesgan lo normal, da lo mismo que antes hasta el último decimal: en 1.551 cuentas inventadas y en las 14 de la ronda 2, rehechas con los datos reales en una copia del registro.
+- **Corregidas las cinco observaciones pendientes de la ronda 2** (B25 a B29). Cada una tiene una prueba que falla sin la corrección. El veredicto de la ronda 2 no cambia.
+- **Pasa el primer control:** da lo mismo que el programa de ensayo en los 280 mercados.
+- **Ensayo general:** la corrida completa terminó bien tres veces con la descarga de Kaiser y precios inventados, y dio lo mismo al rehacerla por otro camino.
+- **Tres decisiones nuevas** en `DECISIONES.md`: subir el programa antes y después de los 800 mercados reservados, repetir esos mismos si hay que corregir algo, y guardar en el proyecto todo programa que sostenga una decisión.
+- `tests_ronda2.py` pasa de 113 a 123 pruebas, y `tests_ronda3.py`, de 22 a 51. Se plantaron 182 errores en el programa, de a uno, y las pruebas los notan todos.
+- Nuevo: `DETALLES_RONDA3.md`, y cuatro herramientas más en `auditorias/herramientas/`.
+- Falta que Kaiser suba el programa a GitHub. Después Claude corre los 800 mercados reservados, y ChatGPT audita. El examen final sigue cerrado.
+
 ## 2026-12-29: Kaiser aprueba las reglas de la ronda 3
 
 - **Las reglas quedan aprobadas,** antes de calcular nada con datos reales. Desde ahora el texto no se cambia.

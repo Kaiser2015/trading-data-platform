@@ -4,8 +4,9 @@ exploracion_ronda3.py — Cómo se ensayaron las reglas propuestas para la ronda
 Repite la tabla «Qué tan bien decide» de docs/HIPOTESIS_RONDA3.md. Solo usa
 mercados inventados: no lee datos/ ni escribe en registro.db.
 
-No es el programa de la ronda 3. Ese se escribe cuando Kaiser apruebe las
-reglas, con sus pruebas, y tendrá que dar lo mismo que este.
+No es el programa de la ronda 3. Ese se escribió aparte, siguiendo las reglas
+(modelo_ronda3.py y validacion_ronda3.py), y tiene que dar lo mismo que este en
+los primeros 40 mercados de cada escenario (ver ensayo_ronda3.py).
 
 Uso (con numba; sin él funciona igual, mucho más lento):
     python exploracion_ronda3.py mucho 4      cuatro mercados de un escenario
@@ -17,7 +18,6 @@ hace las ocho pruebas.
 """
 from __future__ import annotations
 
-import inspect
 import json
 import math
 import sys
@@ -31,19 +31,13 @@ from typing import NamedTuple
 import numpy as np
 import pandas as pd
 
-import cartera
-from cartera import CostosCartera, Mercado, RiesgoCartera, armar_mercado, mes_de_cada_hora, senales_en_lista, tabla_de_puestos
+from cartera import (CostosCartera, Mercado, RiesgoCartera, armar_mercado, mes_de_cada_hora, senales_en_lista, simular,
+                     tabla_de_puestos)
 from descarga import lista_meses
 from descarga_ronda2 import PRIMER_MES, PRIMERA_LISTA, ULTIMO_MES
 from ensayo_ronda2 import DESDE_EL_INICIO, NACEN, _ondas, mercado_inventado
-from monedas import GRANDES, HORA, al_menos, listas_mensuales, resumir_por_dia, separar_monedas
+from monedas import GRANDES, HORA, Moneda, al_menos, listas_mensuales, resumir_por_dia, separar_monedas
 from validacion_ronda2 import FIN, INICIO, es_positivo, gana_mas, intervalo_diferencia, sharpe_de_rendimientos, sortear_meses
-
-try:
-    from numba import njit as compilar
-except ImportError:                         # funciona igual, pero cada mercado tarda varios minutos
-    def compilar(funcion):
-        return funcion
 
 # Lo que proponen las reglas
 PRINCIPAL = {'corta': 30, 'larga': 90, 'racha': 20, 'freno': 300, 'tope': 5}
@@ -143,10 +137,14 @@ def inventar(semilla: int, fuerza: float, depende_de: str | float | None,
 
 
 def preparar(velas: dict[str, pd.DataFrame], visible: np.ndarray | None = None) -> Caso:
-    """Arma el mercado, la lista de cada mes y las señales, y averigua cómo terminó cada una."""
+    """Separa las monedas y elige la lista de cada mes, como la descarga, y arma el caso."""
     monedas = [x for nombre, v in velas.items() for x in separar_monedas(nombre, v, FIN)]
     meses = [pd.Timestamp(x) for x in lista_meses(PRIMERA_LISTA, ULTIMO_MES)]
-    listas = listas_mensuales(resumir_por_dia(monedas), meses, MONEDAS_POR_MES)
+    return armar(monedas, listas_mensuales(resumir_por_dia(monedas), meses, MONEDAS_POR_MES), visible)
+
+
+def armar(monedas: list[Moneda], listas: pd.DataFrame, visible: np.ndarray | None = None) -> Caso:
+    """Arma el mercado y las señales de la lista de cada mes, y averigua cómo terminó cada una."""
     usadas = [x for x in monedas if x.nombre in set(listas['moneda']) | set(GRANDES)]
     m = armar_mercado(usadas, HISTORIA, FIN, [(480, 240)])
     mes, enero = mes_de_cada_hora(m.horas), m.hora(INICIO)
@@ -167,38 +165,20 @@ def preparar(velas: dict[str, pd.DataFrame], visible: np.ndarray | None = None) 
 # LA CUENTA, CON UN RIESGO POR SEÑAL
 # =============================================================================
 
-def _motor_con_pesos():
-    """El motor de la ronda 2 con una sola expresión cambiada: el riesgo de cada compra se multiplica por su peso."""
-    codigo = inspect.getsource(cartera._recorrer).replace('@compilar\n', '')
-    for antes, despues in [('antes * por_operacion', 'antes * por_operacion * peso[e]'),
-                           ('comision, desde, hasta):', 'comision, desde, hasta, peso):')]:
-        assert codigo.count(antes) == 1
-        codigo = codigo.replace(antes, despues)
-    nombres = dict(vars(cartera))
-    exec(codigo, nombres)
-    return compilar(nombres['_recorrer'])
-
-
-_MOTOR = _motor_con_pesos()
-
-
 def cuenta(m: Mercado, s: pd.DataFrame, peso: np.ndarray, costos: CostosCartera = CostosCartera(),
            riesgo: RiesgoCartera = RiesgoCartera(), desde: int = 0) -> tuple:
-    """Como cartera.simular, pero cada señal arriesga su peso por lo normal. Con peso cero no se compra.
+    """cartera.simular con el peso de cada señal: cuántas veces lo normal arriesga. Con peso cero no se compra.
+
+    Hasta el 29 de diciembre de 2026 el motor no recibía ese dato, y este programa le cambiaba el código al vuelo. Da
+    lo mismo de las dos formas.
 
     Raises:
-        ValueError: si algún peso no es un número desde cero. Sin esta revisión, una nota indefinida borraría su
-            señal sin avisar. También si se piden ventas al mínimo de la vela: son de la prueba 1, que aquí no se hace.
+        ValueError: si algún peso no es un número desde cero (lo revisa el motor). También si se piden ventas al mínimo
+            de la vela: son de la prueba 1, que aquí no se hace.
     """
     if costos.prob_stop_al_minimo:
         raise ValueError("este programa no ensaya las ventas al mínimo de la prueba 1")
-    if not (np.isfinite(peso) & (peso >= 0)).all():
-        raise ValueError("hay una señal sin nota")
-    s, peso = s[peso > 0], peso[peso > 0]
-    return _MOTOR(m.abre, m.minimo, m.cierra, m.opera, m.atr, m.muere, costos.deslizamiento(m.monedas),
-                  *(s[c].to_numpy(np.int64) for c in ('moneda', 'enciende', 'apaga')), np.zeros(len(s), dtype=bool), 20_000.0,
-                  riesgo.por_operacion, riesgo.total, riesgo.multiplo_atr, riesgo.caida_maxima, costos.comision, desde,
-                  len(m.horas), peso)
+    return simular(m, s.assign(peso=peso), costos, riesgo, desde=desde)
 
 
 def diarios(capital: np.ndarray, horas: pd.DatetimeIndex) -> np.ndarray:

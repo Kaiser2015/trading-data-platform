@@ -1,23 +1,20 @@
 # Relevo: para seguir en un chat nuevo
 
-Actualizado el 29 de diciembre de 2026. Se pone al día al cerrar cada etapa. Con este archivo y los que nombra, un chat nuevo de Claude puede seguir sin haber visto los anteriores.
+Actualizado el 30 de diciembre de 2026. Se pone al día al cerrar cada etapa. Con este archivo y los que nombra, un chat nuevo de Claude puede seguir sin haber visto los anteriores.
 
 ## Dónde vamos
 
-Etapa 3, ronda 3: aprendizaje automático sobre la estrategia de tendencia. **Las reglas están aprobadas** por ChatGPT y por Kaiser (`HIPOTESIS_RONDA3.md`). Nadie ha calculado nada de esta ronda con datos reales, y el examen final sigue cerrado.
+Etapa 3, ronda 3: aprendizaje automático sobre la estrategia de tendencia. Las reglas están aprobadas (`HIPOTESIS_RONDA3.md`), y **el programa está terminado** (`DETALLES_RONDA3.md`). Nadie ha calculado nada de esta ronda con datos reales, y el examen final sigue cerrado.
 
-**Sigue la tarea R3.4: el programa definitivo.**
+El programa ya pasó el primer control: da lo mismo que el de ensayo en 280 mercados inventados. **Falta el segundo, los 800 mercados reservados,** y después la auditoría de ChatGPT.
 
-## Qué hay que hacer en la R3.4
+## Qué sigue
 
-Mandan las reglas, sobre todo «Cómo se decide», «Las cuentas, con detalle» y «Orden de trabajo». Antes de escribir código, Claude propone un plan y espera la aprobación de Kaiser.
-
-1. **El motor.** El riesgo de cada señal entra a `cartera.py` como un dato más. El programa de ensayo cambia el código del motor al vuelo, y el definitivo no puede hacerlo. Si todas las señales arriesgan lo normal, debe dar lo mismo que hoy, cifra por cifra, también en la ronda 2.
-2. **Las correcciones B25 a B29.** Están en `DETALLES_RONDA2.md`, en «Antes de usar otra vez este código».
-3. **El modelo.** Los siete datos, el aprendizaje de cada mes, las notas, la decisión y todo lo que las reglas piden informar.
-4. **La corrida única,** con el procedimiento de `correr_ronda2.py`: reservar el registro, calcular, guardar todo en `registro.db` y solo entonces mostrar. Es la primera etapa. Las ocho pruebas son la segunda, y se programan solo si hacen falta.
-5. **Los dos controles.** Dar lo mismo que `exploracion_ronda3.py` en los primeros 40 mercados de cada escenario, y después correr los 800 reservados (semillas 90.000 a 90.399). Los reservados se corren una sola vez, con el programa ya terminado.
-6. **La auditoría de ChatGPT,** en un chat nuevo de ChatGPT. Antes de ella no se usa ningún dato real.
+1. **Kaiser sube el programa a GitHub.** Esa fecha demuestra que no se ajustó después de ver los reservados.
+2. **Claude comprueba que GitHub tenga el mismo código** y corre los 800, una sola vez: `python ensayo_ronda3.py --reservados`. Pasan si salen como máximo 29 mejoras demostradas en cada grupo de 400. Si salen más, se busca la causa y se le muestra a Kaiser antes de tocar nada. No se cambia ningún límite.
+3. **Claude entrega el resultado** y el mensaje para ChatGPT. Kaiser sube otra vez.
+4. **ChatGPT audita** en un chat nuevo. Cada hallazgo se corrige o se responde. Antes de su aprobación no se usa ningún dato real.
+5. **Claude corre la primera etapa,** una sola vez: `python correr_ronda3.py --con-datos-reales`. Las ocho pruebas son la segunda etapa, y se programan solo si hacen falta.
 
 ChatGPT ya avisó qué va a mirar si se llega a las ocho pruebas: que cada nota siga con su señal al reordenar el calendario de la prueba 3, y que en la 6b todas las variantes reciban los mismos meses sorteados.
 
@@ -27,7 +24,9 @@ ChatGPT ya avisó qué va a mirar si se llega a las ocho pruebas: que cada nota 
 - **Con Kaiser:** español sencillo, sin inglés ni jerga de estadística. Respuestas cortas, pocos pasos y los comandos exactos de PowerShell.
 - **Con ChatGPT:** Claude escribe el mensaje y Kaiser lo pega. ChatGPT responde en su chat, y Kaiser trae el enlace. Claude lo lee completo en el navegador integrado de la app de escritorio.
 - **Cada hallazgo** se repite primero con mercados inventados. Después se corrige, con una prueba que falle sin la corrección, y se responde en `auditorias/`.
+- **Si cambia el programa de la ronda 3,** aunque sea una letra, hay que repetir los dos controles: `python ensayo_ronda3.py --igual`, y después los mismos 800 reservados. La corrida anterior no se borra.
 - **Claude no sube nada a GitHub.** Deja los archivos en la carpeta de Kaiser, y él los sube.
+- **Todo programa que sostenga una decisión se guarda en el proyecto,** también los que solo comparan opciones.
 - **Chats nuevos:** al cerrar cada etapa, en Claude y en ChatGPT. Claude avisa cuándo.
 
 ## Cómo se entrega
@@ -40,9 +39,18 @@ ChatGPT ya avisó qué va a mirar si se llega a las ocho pruebas: que cada nota 
 
 ## Herramientas
 
-- `auditorias/herramientas/errores_plantados.py` planta errores en el código, de a uno, y mira si las pruebas los notan. La lista de la ronda 3 tiene 74. El programa definitivo necesita la suya.
-- `auditorias/herramientas/rehacer_mercado.py` rehace un mercado inventado siguiendo solo las reglas escritas, con otro código.
-- **Corridas largas.** El ensayo completo son 2.600 mercados, y tarda entre cuatro y cinco horas con dos núcleos. Cada proceso usa hasta 1,5 GB de memoria. Conviene guardar cada mercado apenas termina, para poder seguir si algo se corta.
+Están en `auditorias/herramientas/`, y cada una explica cómo se usa. Trabajan en copias temporales.
+
+| Herramienta | Qué hace |
+| --- | --- |
+| `errores_plantados.py` | Planta errores en el código, de a uno, y mira si las pruebas los notan |
+| `rehacer_mercado.py` | Rehace la primera etapa siguiendo solo las reglas, con otro código. Sirve con mercados inventados y con una corrida ya guardada |
+| `ensayo_general.py` | La corrida completa con la descarga de verdad y precios inventados |
+| `cortes_al_azar.py` | Mata la corrida en momentos al azar y comprueba que quede guardado todo o nada |
+| `comparar_motores.py` | Compara el motor de hoy con el de otra versión |
+| `rehacer_ronda2.py` | Rehace las 14 cuentas de la ronda 2 con el motor de hoy |
+
+**Corridas largas.** El primer control tarda media hora con dos núcleos, y los 800 reservados, hora y media. Los dos guardan cada mercado apenas termina, y siguen donde iban si algo se corta.
 
 ## Pendientes que no son de esta ronda
 

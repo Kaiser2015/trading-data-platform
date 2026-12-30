@@ -16,8 +16,11 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+import sqlite3
 from collections.abc import Callable, Iterator
+from contextlib import closing
 from dataclasses import dataclass, field
+from datetime import datetime
 from pathlib import Path
 
 import numpy as np
@@ -33,8 +36,8 @@ from descarga_ronda2 import huellas_de_archivos, version_datos
 from estrategia import CAPITAL_INICIAL
 from estrategias import tendencia
 from laboratorio import senal_de_ejemplo
-from monedas import GRANDES, HORA, al_menos, leer_monedas, supera
-from registro import contar_intentos, correr_experimento, huella_datos, leer_registro, version_motor, version_senal
+from monedas import GRANDES, HORA, Moneda, al_menos, leer_monedas, supera
+from registro import contar_intentos, correr_experimento, huella_datos, version_motor, version_senal
 from riesgo import MARGEN, Riesgo
 from validacion import (CAMBIO_SENSIBILIDAD, CORTE_TRAMOS, EXIGIDO, PERDIDA_MAXIMA_REGIMEN, RETENCION_MINIMA, UMBRAL_MES,
                         caida_maxima, cuenta_total, deflated_sharpe, sharpe_diario, variantes_de_sensibilidad)
@@ -157,6 +160,7 @@ def mover_calendario(senales: pd.DataFrame, puestos: np.ndarray, meses: np.ndarr
     siguen siéndolo. Una señal que cruza el final se cierra ahí: se vende en la
     apertura de la última hora, con sus costos. Si en esa hora la moneda no
     opera, no se puede vender, y la posición queda abierta a su último precio.
+    Si las señales traen `peso`, cada una conserva el suyo.
 
     Args:
         puestos: la lista de cada mes.
@@ -173,8 +177,9 @@ def mover_calendario(senales: pd.DataFrame, puestos: np.ndarray, meses: np.ndarr
     if (moneda < 0).any():
         raise ValueError("hay un mes con menos monedas que puestos: la prueba 3 no dice a cuál pasar la señal")
     orden = np.lexsort((puesto, enciende))
-    return pd.DataFrame({'moneda': moneda[orden], 'enciende': enciende[orden], 'apaga': apaga[orden],
-                         'puesto': puesto[orden]})
+    movidas = pd.DataFrame({'moneda': moneda[orden], 'enciende': enciende[orden], 'apaga': apaga[orden],
+                            'puesto': puesto[orden]})
+    return movidas.assign(peso=senales['peso'].to_numpy()[orden]) if 'peso' in senales else movidas
 
 
 def ganancia_final(capital: np.ndarray) -> float:
@@ -347,8 +352,13 @@ def sortear_meses(cuantos: int, semilla: int = 0) -> np.ndarray:
 
 
 def _sumas_por_mes(x: np.ndarray, dias: pd.DatetimeIndex) -> np.ndarray:
-    """Suma los valores diarios de cada mes. `x` tiene un día por fila."""
-    return pd.DataFrame(x, index=dias).groupby([dias.year, dias.month]).sum().to_numpy()
+    """Suma los valores diarios de cada mes. `x` tiene un día por fila.
+
+    Si falta el valor de un día, la suma de su mes queda indefinida. pandas lo
+    saltaría sin avisar (sexta auditoría, B26).
+    """
+    tabla, meses = pd.DataFrame(x, index=dias), [dias.year, dias.month]
+    return np.where(tabla.isna().groupby(meses).any(), np.nan, tabla.groupby(meses).sum())
 
 
 def sin_redondeo(rendimientos: np.ndarray) -> np.ndarray:
@@ -448,7 +458,7 @@ def tipo_de_cada_mes(m: Mercado, listas: np.ndarray) -> np.ndarray:
 
 
 def retornos_ronda1(velas: pd.DataFrame, **registro) -> dict[str, np.ndarray]:
-    """Rendimientos diarios de las 17 variantes de la ronda 1, para la prueba 6b.
+    """Rendimientos diarios de las 17 variantes de la ronda 1, para la prueba 6b, sin el redondeo.
 
     Las vuelve a correr por la puerta del registro. Como son idénticas a las que
     ya están, no agrega ninguna: solo comprueba que dan lo mismo.
@@ -456,7 +466,7 @@ def retornos_ronda1(velas: pd.DataFrame, **registro) -> dict[str, np.ndarray]:
     inicial = CAPITAL_INICIAL * velas['ticker'].nunique()
 
     def correr(*args, **k) -> np.ndarray:
-        return sharpe_diario(cuenta_total(correr_experimento(velas, *args, **k, **registro)[0]), inicial)[1]
+        return sin_redondeo(sharpe_diario(cuenta_total(correr_experimento(velas, *args, **k, **registro)[0]), inicial)[1])
     salida = {'ejemplo_mes1': correr('ejemplo_mes1', 'Ninguna ventaja esperada: solo comprueba que el motor '
                                      'funciona con datos reales.', {}, senal_de_ejemplo)}
     for h in validacion.HIPOTESIS.values():
@@ -469,10 +479,33 @@ class CorridaRechazadaError(Exception):
     """Las ocho pruebas no se pueden correr: ya dieron un resultado, o falta algo para empezar."""
 
 
-def ya_validada(ruta: Path) -> bool:
+def ya_validada(ruta: Path, estrategia: str = ESTRATEGIA) -> bool:
     """Si el registro ya tiene experimentos de esta ronda."""
-    filas = leer_registro(ruta)
-    return not filas.empty and bool((filas['estrategia'] == ESTRATEGIA).any())
+    if not ruta.exists():
+        return False
+    with closing(sqlite3.connect(ruta)) as con:
+        if con.execute("SELECT 1 FROM sqlite_master WHERE name = 'experimentos'").fetchone() is None:
+            return False
+        return con.execute('SELECT 1 FROM experimentos WHERE estrategia = ?', (estrategia,)).fetchone() is not None
+
+
+def tomar_turno(ruta: Path, ronda: str) -> None:
+    """Anota que una validación empezó a escribir en este registro. Cada ronda tiene un solo turno.
+
+    Mirar si hay experimentos no basta: dos programas que empiezan a la vez no ven
+    ninguno, y calculan los dos (sexta auditoría, B25). SQLite solo le acepta la
+    anotación al primero. El turno no se devuelve, tampoco si la validación se
+    corta: cada una se hace en una copia nueva del registro (ver correr_ronda2.py).
+
+    Raises:
+        CorridaRechazadaError: si otra validación ya lo tomó.
+    """
+    with closing(sqlite3.connect(ruta)) as con, con:
+        con.execute('CREATE TABLE IF NOT EXISTS turnos (ronda TEXT PRIMARY KEY, empezo TEXT NOT NULL)')
+        try:
+            con.execute('INSERT INTO turnos VALUES (?, ?)', (ronda, datetime.now().isoformat(timespec='seconds')))
+        except sqlite3.IntegrityError:
+            raise CorridaRechazadaError(f"Otra validación de la {ronda} ya empezó en este registro") from None
 
 
 def cifras_indefinidas(cifras: dict | list | tuple, dentro_de: str = '') -> list[str]:
@@ -549,7 +582,8 @@ def validar(datos: Datos, avisar: Callable[[str], None], senal: Callable = tende
             nadie escriba en registro.db por descuido (ver correr_ronda2.py).
 
     Raises:
-        CorridaRechazadaError: si el registro ya tiene una validación.
+        CorridaRechazadaError: si el registro ya tiene una validación, o si otra
+            empezó en él.
         RuntimeError: si los tres cálculos de ganancia no coinciden, si el
             registro tiene variantes que no se tuvieron en cuenta, o si alguna
             cifra queda indefinida.
@@ -560,6 +594,7 @@ def validar(datos: Datos, avisar: Callable[[str], None], senal: Callable = tende
     """
     if ya_validada(ruta):
         raise CorridaRechazadaError("El registro ya tiene experimentos de esta ronda: las ocho pruebas no se repiten")
+    tomar_turno(ruta, 'ronda 2')
     m, principal, lista = datos.mercado, datos.senales(PRINCIPAL), datos.puestos_de(PRINCIPAL)
     corte, anual, huellas = m.hora(CORTE_TRAMOS), math.sqrt(365), huellas_de_la_validacion(datos)
 
@@ -679,9 +714,8 @@ def validar(datos: Datos, avisar: Callable[[str], None], senal: Callable = tende
     return informe, pd.DataFrame({'principal': capital, 'comparacion': comparacion.curva['capital']}), diarios
 
 
-def cargar_datos(carpeta: Path = CARPETA_DATOS, revisados: dict[str, str] = DATOS_REVISADOS,
-                 ronda1_revisada: str = RONDA1_REVISADA) -> Datos:
-    """Arma el mercado con lo que dejó descarga_ronda2.py, y carga las velas de la ronda 1.
+def exigir_datos_revisados(carpeta: Path, revisados: dict[str, str], ronda1_revisada: str) -> pd.DataFrame:
+    """Comprueba que la descarga y las velas de la ronda 1 sean las que se revisaron.
 
     Args:
         revisados: huella de cada archivo que se acepta (ver DATOS_REVISADOS).
@@ -690,9 +724,11 @@ def cargar_datos(carpeta: Path = CARPETA_DATOS, revisados: dict[str, str] = DATO
     Raises:
         FileNotFoundError: si falta la descarga.
         ValueError: si los datos los armó otra versión del código, si algún
-            archivo falta, sobra o no es el que se revisó, si las velas de la
-            ronda 1 cambiaron, si BTC y ETH no son iguales en las dos rondas, o
-            si hay velas del examen.
+            archivo falta, sobra o no es el que se revisó, o si las velas de la
+            ronda 1 cambiaron.
+
+    Returns:
+        Las velas de la ronda 1, con sus indicadores.
     """
     ronda2 = carpeta / 'ronda2'
     if not (ronda2 / 'origen.json').exists():
@@ -706,16 +742,42 @@ def cargar_datos(carpeta: Path = CARPETA_DATOS, revisados: dict[str, str] = DATO
     ronda1 = agregar_indicadores(cargar_velas_diseno(carpeta))
     if huella_datos(ronda1, ronda1.assign(senal=0))['huella'] != ronda1_revisada:
         raise ValueError("las velas de la ronda 1 no son las que se usaron entonces. Pásale este mensaje a Claude")
+    return ronda1
 
-    def revisadas():
-        for x in leer_monedas(ronda2):
-            if x.velas.index[-1] >= INICIO_EXAMEN:
-                raise ValueError(f"{x.nombre} trae velas del examen final")
-            yield x
-    variantes = {(v.entrada, v.salida) for v in [PRINCIPAL, *variantes_de_la_prueba_7()]}
-    mercado = armar_mercado(revisadas(), INICIO, FIN, sorted(variantes))
-    puestos = tabla_de_puestos(mercado, pd.read_csv(ronda2 / 'listas.csv', parse_dates=['mes']))
+
+def monedas_descargadas(carpeta: Path) -> Iterator[Moneda]:
+    """Las monedas de la descarga, de a una. Se detiene si alguna trae velas del examen final."""
+    for x in leer_monedas(carpeta / 'ronda2'):
+        if x.velas.index[-1] >= INICIO_EXAMEN:
+            raise ValueError(f"{x.nombre} trae velas del examen final")
+        yield x
+
+
+def listas_descargadas(carpeta: Path) -> pd.DataFrame:
+    """La lista de cada mes: mes, puesto (de 1 a 36), moneda y volumen_mediano."""
+    return pd.read_csv(carpeta / 'ronda2' / 'listas.csv', parse_dates=['mes'])
+
+
+def exigir_mismos_precios(m: Mercado, ronda1: pd.DataFrame) -> None:
+    """Se detiene si BTC y ETH no tienen los mismos precios que en la ronda 1, desde enero de 2020."""
     for g in GRANDES:
-        if not np.array_equal(ronda1.loc[ronda1['ticker'] == g, 'close'], mercado.cierra[mercado.monedas.index(g)]):
+        if not np.array_equal(ronda1.loc[ronda1['ticker'] == g, 'close'], m.cierra[m.monedas.index(g), m.hora(INICIO):]):
             raise ValueError(f"las velas de {g} no son las mismas que en la ronda 1")
+
+
+def cargar_datos(carpeta: Path = CARPETA_DATOS, revisados: dict[str, str] = DATOS_REVISADOS,
+                 ronda1_revisada: str = RONDA1_REVISADA) -> Datos:
+    """Arma el mercado con lo que dejó descarga_ronda2.py, y carga las velas de la ronda 1.
+
+    Raises:
+        FileNotFoundError: si falta la descarga.
+        ValueError: si los datos no son los que se revisaron (ver
+            exigir_datos_revisados), si BTC y ETH no son iguales en las dos
+            rondas, o si hay velas del examen.
+    """
+    ronda1 = exigir_datos_revisados(carpeta, revisados, ronda1_revisada)
+    variantes = {(v.entrada, v.salida) for v in [PRINCIPAL, *variantes_de_la_prueba_7()]}
+    mercado = armar_mercado(monedas_descargadas(carpeta), INICIO, FIN, sorted(variantes))
+    puestos = tabla_de_puestos(mercado, listas_descargadas(carpeta))
+    exigir_mismos_precios(mercado, ronda1)
     return Datos(mercado, puestos, ronda1)

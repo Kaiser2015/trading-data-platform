@@ -1,7 +1,7 @@
 """
 cartera.py — Módulo 15: una sola cuenta para muchas monedas.
 
-Es el motor de la ronda 2. Las reglas están aprobadas en
+Es el motor desde la ronda 2. Las reglas están aprobadas en
 docs/HIPOTESIS_RONDA2.md. Cada hora, en este orden:
 
   1. En la apertura vende lo que perdió la señal en la vela anterior.
@@ -14,6 +14,10 @@ El motor no recibe una columna de señal por moneda, como el de la ronda 1, sino
 una tabla con una fila por señal: en qué moneda, cuándo se enciende y cuándo se
 apaga. Así la prueba contra el azar puede mover todo el calendario y dejar dos
 señales en la misma moneda, que cuentan como dos posiciones.
+
+La tabla puede traer una columna `peso`: cuántas veces lo normal arriesga cada
+señal. La ronda 3 la usa para arriesgar más en las que un modelo califica mejor.
+Sin esa columna, todas arriesgan lo normal.
 
 Con `pip install numba` el motor se compila y corre unas 100 veces más rápido.
 Sin numba funciona igual y da los mismos resultados.
@@ -50,16 +54,16 @@ except ImportError:
 CAPITAL_CARTERA = 20_000.0          # USDT simulados, una sola cuenta
 CODIGO_CARTERA = ['cartera.py', 'riesgo.py']
 
-# Cómo termina cada señal. Las cinco primeras se compraron; las otras cinco, no:
+# Cómo termina cada señal. Las cinco primeras se compraron; las otras seis, no:
 # no quedaba riesgo ni efectivo, nunca se pudo operar a tiempo, no se podía poner
-# un stop válido, la cuenta ya estaba detenida, o venía encendida desde antes de
-# que empezara la cuenta.
+# un stop válido, la cuenta ya estaba detenida, venía encendida desde antes de que
+# empezara la cuenta, o su peso era cero.
 FINALES = ['abierta', 'señal', 'stop', 'parada', 'perdida', 'sin espacio', 'sin operar', 'inválida', 'cuenta detenida',
-           'anterior']
-ABIERTA, SENAL, STOP, PARADA, PERDIDA, SIN_ESPACIO, SIN_OPERAR, INVALIDA, DETENIDA, ANTERIOR = FINALES
+           'anterior', 'peso cero']
+(ABIERTA, SENAL, STOP, PARADA, PERDIDA, SIN_ESPACIO, SIN_OPERAR, INVALIDA, DETENIDA, ANTERIOR, PESO_CERO) = FINALES
 # El motor compilado no maneja textos: usa la posición en FINALES
-(_ABIERTA, _SENAL, _STOP, _PARADA, _PERDIDA, _SIN_ESPACIO, _SIN_OPERAR, _INVALIDA, _DETENIDA,
- _ANTERIOR) = range(len(FINALES))
+(_ABIERTA, _SENAL, _STOP, _PARADA, _PERDIDA, _SIN_ESPACIO, _SIN_OPERAR, _INVALIDA, _DETENIDA, _ANTERIOR,
+ _PESO_CERO) = range(len(FINALES))
 
 
 @dataclass(frozen=True)
@@ -273,12 +277,13 @@ def _alcanza(valor: float, limite: float) -> bool:
 
 
 @compilar
-def _recorrer(abre, minimo, cierra, opera, atr, muere, desliz, moneda, enciende, apaga, al_minimo,
+def _recorrer(abre, minimo, cierra, opera, atr, muere, desliz, moneda, enciende, apaga, peso, al_minimo,
               capital_inicial, por_operacion, riesgo_total, multiplo_atr, caida_maxima, comision, desde, hasta):
     """Recorre las horas en orden. Solo usa números y arreglos, para poder compilarse.
 
     Las señales deben venir ordenadas por `enciende`. En la hora i solo se
-    conoce la señal y el ATR de la vela i-1, ya cerrada.
+    conoce la señal y el ATR de la vela i-1, ya cerrada. Una señal de peso cero
+    no pide turno: para las demás es como si no estuviera.
     """
     n = len(moneda)
     compra, venta, final = np.full(n, -1), np.full(n, -1), np.full(n, _SIN_OPERAR)
@@ -289,6 +294,9 @@ def _recorrer(abre, minimo, cierra, opera, atr, muere, desliz, moneda, enciende,
     n_abiertas, n_esperan, siguiente = 0, 0, 0
     efectivo, maximo, parada = capital_inicial, capital_inicial, -1
 
+    for e in range(n):
+        if peso[e] == 0:
+            final[e] = _PESO_CERO
     while siguiente < n and enciende[siguiente] < desde:
         final[siguiente] = _ANTERIOR
         siguiente += 1
@@ -313,8 +321,9 @@ def _recorrer(abre, minimo, cierra, opera, atr, muere, desliz, moneda, enciende,
             # 2. Compras en la apertura. Una señal nueva espera a la primera hora con
             #    operaciones, mientras siga encendida. Después de ese turno no hay otro.
             while siguiente < n and enciende[siguiente] < i:
-                esperan[n_esperan] = siguiente
-                n_esperan += 1
+                if peso[siguiente] > 0:
+                    esperan[n_esperan] = siguiente
+                    n_esperan += 1
                 siguiente += 1
             if n_esperan > 0:
                 antes = capital[i - 1 - desde]                              # capital al cierre de la vela anterior
@@ -337,7 +346,7 @@ def _recorrer(abre, minimo, cierra, opera, atr, muere, desliz, moneda, enciende,
                             continue
                         pago = entrada * (1 + comision)
                         recibo = limite * (1 - desliz[m]) * (1 - comision)
-                        stop[e], pagado[e], riesgo[e] = limite, entrada, antes * por_operacion
+                        stop[e], pagado[e], riesgo[e] = limite, entrada, antes * por_operacion * peso[e]
                         cantidad[e] = riesgo[e] / (pago - recibo)
                         costo += cantidad[e] * pago
                         arriesgado += riesgo[e]
@@ -399,7 +408,17 @@ def simular(m: Mercado, senales: pd.DataFrame, costos: CostosCartera = CostosCar
     """Corre el motor y devuelve sus arreglos tal como salen. Para un resultado legible, ver backtest_cartera.
 
     El azar de prob_stop_al_minimo se fija por señal: la misma semilla da el
-    mismo destino a cada señal aunque cambien las operaciones anteriores.
+    mismo destino a cada señal aunque cambien las operaciones anteriores. Una de
+    peso cero también recibe su número, así que no cambia la suerte de las demás.
+
+    Args:
+        senales: moneda, enciende y apaga, en orden de llegada (ver
+            senales_en_lista). Si trae `peso`, cada señal arriesga ese número de
+            veces lo normal, y con cero no se compra.
+
+    Raises:
+        ValueError: si el capital o el período no sirven, si las señales vienen
+            en desorden o sin moneda, o si algún peso no es un número desde cero.
     """
     hasta = len(m.horas) if hasta is None else hasta
     if not (math.isfinite(capital_inicial) and capital_inicial > 0 and 0 <= desde < hasta <= len(m.horas)):
@@ -409,11 +428,14 @@ def simular(m: Mercado, senales: pd.DataFrame, costos: CostosCartera = CostosCar
         raise ValueError("las señales deben venir en orden de llegada")
     if not senales['moneda'].between(0, len(m.monedas) - 1).all():          # -1 sería la última de la tabla
         raise ValueError("hay señales sin moneda")
+    peso = senales['peso'].to_numpy(float) if 'peso' in senales else np.ones(len(senales))
+    if not (np.isfinite(peso) & (peso >= 0)).all():                         # indefinido, borraría su señal sin avisar
+        raise ValueError("hay una señal sin un peso válido")
     usadas = enciende < hasta
     al_minimo = np.random.default_rng(costos.semilla).random(len(senales)) < costos.prob_stop_al_minimo
     return _recorrer(m.abre, m.minimo, m.cierra, m.opera, m.atr, m.muere, costos.deslizamiento(m.monedas),
                      senales['moneda'].to_numpy(np.int64)[usadas], enciende[usadas],
-                     senales['apaga'].to_numpy(np.int64)[usadas], al_minimo[usadas], float(capital_inicial),
+                     senales['apaga'].to_numpy(np.int64)[usadas], peso[usadas], al_minimo[usadas], float(capital_inicial),
                      float(riesgo.por_operacion), float(riesgo.total), float(riesgo.multiplo_atr),
                      float(riesgo.caida_maxima), float(costos.comision), desde, hasta)
 
@@ -530,7 +552,8 @@ def correr_experimento_cartera(m: Mercado, senales: pd.DataFrame, estrategia: st
     rondas.
 
     Args:
-        senales: salida de senales_en_lista().
+        senales: salida de senales_en_lista(), con su `peso` si no todas
+            arriesgan lo normal. El peso también identifica el experimento.
         parametros: los números de esta variante, incluidas las monedas.
         senal: la función con que se armó el mercado; su código queda en el registro.
         huellas: lo que no cambia esta cuenta pero sí la validación a la que
@@ -546,9 +569,13 @@ def correr_experimento_cartera(m: Mercado, senales: pd.DataFrame, estrategia: st
     resultado = backtest_cartera(m, senales, costos, riesgo, capital_inicial, desde, hasta)
     metricas = _metricas_a_dict(resultado.metricas)
 
-    exacta, redondeada = m.huellas
     compras = senales[['moneda', 'enciende', 'apaga']].to_numpy(np.int64).tobytes()
-    entrada = [hashlib.sha256(h.encode('ascii') + compras).hexdigest()[:12] for h in (exacta, redondeada)]
+    pesos = [b'', b'']
+    if 'peso' in senales and (senales['peso'] != 1).any():                  # si todas arriesgan lo normal, es la de siempre
+        peso = senales['peso'].to_numpy(float)
+        pesos = [peso.tobytes(), (np.round(peso, 8) + 0.0).tobytes()]
+    exacta, _ = m.huellas
+    entrada = [hashlib.sha256(h.encode('ascii') + compras + p).hexdigest()[:12] for h, p in zip(m.huellas, pesos)]
     datos = {'monedas': int(senales['moneda'].nunique()), 'desde': str(m.horas[0]), 'hasta': str(m.horas[hasta - 1]),
              'huella': exacta, 'entrada': entrada[0], 'entrada_redondeada': entrada[1], **(huellas or {})}
     if desde:

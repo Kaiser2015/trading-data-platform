@@ -1,6 +1,6 @@
 # Cómo se programó la ronda 2
 
-Las reglas aprobadas están en `HIPOTESIS_RONDA2.md`. Este archivo dice dónde está programada cada una y qué hace el programa en los casos que las reglas no describen. Se escribió el 25 de diciembre de 2026 y se corrigió el 26 y el 27, tras las cinco auditorías de ChatGPT, antes de que nadie viera un resultado con datos reales. Después de verlo solo se agregó «Antes de usar otra vez este código».
+Las reglas aprobadas están en `HIPOTESIS_RONDA2.md`. Este archivo dice dónde está programada cada una y qué hace el programa en los casos que las reglas no describen. Se escribió el 25 de diciembre de 2026 y se corrigió el 26 y el 27, tras las cinco auditorías de ChatGPT, antes de que nadie viera un resultado con datos reales. Después de verlo solo se agregó y se cumplió «Antes de usar otra vez este código».
 
 ## Dónde está cada cosa
 
@@ -12,7 +12,7 @@ Las reglas aprobadas están en `HIPOTESIS_RONDA2.md`. Este archivo dice dónde e
 | `validacion_ronda2.py` | Las ocho pruebas y la decisión frente a BTC y ETH |
 | `correr_ronda2.py` | La única corrida de las ocho pruebas con los datos reales |
 | `ensayo_ronda2.py` | Las ocho pruebas en 200 mercados inventados, y la prueba 3 sola en otros 1.000 |
-| `tests_ronda2.py` | 113 pruebas de todo lo anterior |
+| `tests_ronda2.py` | 123 pruebas de todo lo anterior |
 
 La señal es la misma función de la ronda 1, `estrategias.tendencia`, sin cambios. Los módulos de la ronda 1 tampoco cambiaron.
 
@@ -116,13 +116,15 @@ Kaiser corrió la descarga el 26 de diciembre de 2026, y la repitió después de
 
 **Antes de otra descarga** hay que hacer dos mejoras en la lectura (B22 y B23 de la quinta auditoría). Una primera fila que dice `open_time` se salta aunque el resto sean números, un carácter nulo corta un número sin avisar, y `separar_monedas` pierde una vela que no está en la hora exacta si se usa sin `revisar_velas`. No se cambió ahora porque obligaría a repetir la descarga, y sus ocho archivos ya están revisados. Se comprobó que no afecta los datos actuales. En las 227 monedas que usa el motor hay 10.819 comienzos de mes, y ninguno perdió su primera vela. La descarga ya mira que cada vela de los 711 pares esté en su hora exacta, y no encontró ninguna fuera. Un carácter nulo solo se vería en los archivos originales, y cada uno coincide con la suma de control que publica Binance.
 
-**Antes de usar otra vez este código,** por ejemplo en la ronda 3, hay que corregir cinco puntos menores de la sexta auditoría. Ninguno cambia el resultado del 27 de diciembre. El código queda igual mientras ChatGPT revisa ese resultado.
+**Antes de usar otra vez este código** había que corregir cinco puntos menores de la sexta auditoría. Se corrigieron el 30 de diciembre de 2026, para la ronda 3, cada uno con una prueba que falla sin la corrección. Ninguno cambia el resultado del 27 de diciembre: las 14 cuentas, el intervalo de la diferencia y el límite de la prueba 6b se rehicieron con el código corregido y dan lo mismo (`auditorias/herramientas/rehacer_ronda2.py`).
 
-- **B25.** `validar()` sola no impide que dos programas calculen a la vez. Lo impide `correr_ronda2.py`.
-- **B26.** `intervalo_diferencia` debe dar una cifra indefinida si falta el rendimiento de un día. Hoy lo salta, aunque la validación completa se detiene por otro lado.
-- **B27.** En el ensayo de la prueba 3, un Sharpe indefinido debe detener el programa y no contarse como una derrota.
-- **B28.** `sharpe_rapido` no mira un último día incompleto.
-- **B29.** Los rendimientos de la ronda 1 se guardan antes de quitarles el redondeo, y los de la ronda 2, después.
+- **B25.** `validar()` toma un turno en el registro antes de calcular. Si dos programas empiezan a la vez, SQLite solo se lo da a uno. Antes lo impedía únicamente `correr_ronda2.py`.
+- **B26.** `intervalo_diferencia` da una cifra indefinida si falta el rendimiento de un día. Antes lo saltaba.
+- **B27.** En el ensayo de la prueba 3, un Sharpe indefinido detiene el programa. Antes contaba como una derrota.
+- **B28.** `sharpe_rapido` mira también un último día incompleto.
+- **B29.** Los rendimientos de la ronda 1 se guardan sin el redondeo, igual que los de la ronda 2.
+
+El motor recibe además cuánto arriesga cada señal. Sin ese dato, todo es como estaba.
 
 ## El ensayo
 
