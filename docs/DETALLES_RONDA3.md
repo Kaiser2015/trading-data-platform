@@ -94,7 +94,16 @@ Las 16 cuentas son la de 30 monedas con y sin notas, las mismas dos con costos p
 Son los del «Orden de trabajo» de las reglas. Los hace `ensayo_ronda3.py`, solo con mercados inventados.
 
 1. **Da lo mismo que el ensayo.** Pasó el 30 de diciembre de 2026: los 280 mercados, 40 de cada escenario, dan las mismas 23 cifras en los dos programas. El margen es de una milmillonésima, porque suman en otro orden. El detalle está en `resultados/ensayo_ronda3_igual.json`.
-2. **Los 800 mercados reservados.** Se corren cuando este programa ya esté en GitHub. Si salen más de 29 mejoras demostradas en uno de los dos grupos, se busca la causa sin cambiar ningún límite. Quedan en `resultados/ensayo_ronda3_reservados.json`.
+2. **Los 800 mercados reservados.** Pasó el mismo día, con la versión `c8ed5d9`, que Kaiser había subido antes a GitHub. En estos mercados los datos no dicen para dónde va el precio, así que una mejora demostrada es un aprobado por suerte. El máximo era 29 en cada grupo.
+
+| 400 mercados de cada grupo | Mejora demostrada | Mejora sin demostrar | No mejora | Pasarían a las ocho pruebas |
+| --- | --- | --- | --- | --- |
+| No hay tendencias | **16 (4,0 %)** | 216 | 168 | 10 |
+| Hay tendencias, pero los datos son de otro mercado | **15 (3,8 %)** | 173 | 212 | 14 |
+
+En los mercados con que se ensayaron las reglas habían sido 5,5 % y 3,8 %. Con el margen de error, la suerte pasa entre 2 y 6 de cada 100 veces en los dos grupos. Hasta las ocho pruebas habrían llegado 10 y 14 de cada 400, cerca de 3 de cada 100: frenar esos casos es su trabajo.
+
+El detalle de cada mercado está en `resultados/ensayo_ronda3_reservados.json`. Las 800 decisiones se recalcularon aparte con las cifras guardadas, y cuatro mercados se rehicieron completos con `rehacer_mercado.py`. Todo coincide.
 
 El programa no toca los reservados si el primer control no pasó con esa misma versión del código. Si una auditoría obliga a cambiar algo, los dos controles se repiten con los mismos mercados. La corrida anterior de los reservados no se borra: la nueva queda en otro archivo, con un número (acuerdo del 30 de diciembre de 2026, en `DECISIONES.md`).
 

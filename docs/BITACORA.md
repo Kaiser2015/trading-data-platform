@@ -2,6 +2,14 @@
 
 Lo más reciente va arriba. Una entrada por entrega.
 
+## 2026-12-30: la ronda 3 pasa su segundo control
+
+- Kaiser subió el programa a GitHub a las 11:58 (versión `c8ed5d9`). Claude comprobó que los 88 archivos fueran los mismos, y desde esa copia corrió los 800 mercados reservados, una sola vez.
+- **Pasa.** Salieron 16 mejoras demostradas de 400 sin tendencias, y 15 de 400 con datos de otro mercado. El máximo era 29 en cada grupo. Ahí los datos no dicen para dónde va el precio: es lo que deja pasar la suerte, cerca de 4 de cada 100 veces.
+- Las 800 decisiones se recalcularon aparte, y cuatro mercados se rehicieron completos con otro código. Todo coincide.
+- No se cambió ninguna línea del programa. Nadie ha calculado nada de esta ronda con datos reales, y el examen final sigue cerrado.
+- **Queda cerrada la tarea R3.4.** Sigue la auditoría de ChatGPT. El mensaje está en `auditorias/para_chatgpt/`.
+
 ## 2026-12-30: el programa de la ronda 3
 
 - **El programa definitivo está terminado.** Le pone una nota a cada señal, arriesga según la nota y decide si eso mejora la cuenta. Se escribió siguiendo las reglas, aparte del programa con que se ensayaron. Nadie ha calculado nada de esta ronda con datos reales.

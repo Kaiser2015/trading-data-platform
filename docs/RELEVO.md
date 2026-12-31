@@ -6,15 +6,15 @@ Actualizado el 30 de diciembre de 2026. Se pone al día al cerrar cada etapa. Co
 
 Etapa 3, ronda 3: aprendizaje automático sobre la estrategia de tendencia. Las reglas están aprobadas (`HIPOTESIS_RONDA3.md`), y **el programa está terminado** (`DETALLES_RONDA3.md`). Nadie ha calculado nada de esta ronda con datos reales, y el examen final sigue cerrado.
 
-El programa ya pasó el primer control: da lo mismo que el de ensayo en 280 mercados inventados. **Falta el segundo, los 800 mercados reservados,** y después la auditoría de ChatGPT.
+Es la versión `c8ed5d9`, y pasó sus dos controles el 30 de diciembre: da lo mismo que el de ensayo en 280 mercados inventados, y en los 800 reservados salieron 16 y 15 mejoras demostradas, con un máximo de 29 por grupo. **Sigue la auditoría de ChatGPT** (tarea R3.5).
 
 ## Qué sigue
 
-1. **Kaiser sube el programa a GitHub.** Esa fecha demuestra que no se ajustó después de ver los reservados.
-2. **Claude comprueba que GitHub tenga el mismo código** y corre los 800, una sola vez: `python ensayo_ronda3.py --reservados`. Pasan si salen como máximo 29 mejoras demostradas en cada grupo de 400. Si salen más, se busca la causa y se le muestra a Kaiser antes de tocar nada. No se cambia ningún límite.
-3. **Claude entrega el resultado** y el mensaje para ChatGPT. Kaiser sube otra vez.
-4. **ChatGPT audita** en un chat nuevo. Cada hallazgo se corrige o se responde. Antes de su aprobación no se usa ningún dato real.
-5. **Claude corre la primera etapa,** una sola vez: `python correr_ronda3.py --con-datos-reales`. Las ocho pruebas son la segunda etapa, y se programan solo si hacen falta.
+1. **ChatGPT audita** en un chat nuevo. El mensaje está en `auditorias/para_chatgpt/2026-12-30-programa-ronda-3.md`. Kaiser trae el enlace del informe a un chat nuevo de Claude.
+2. **Claude repite cada hallazgo,** lo corrige con una prueba o lo responde, y lo deja escrito en `auditorias/`. Si cambia el programa, se repiten los dos controles.
+3. **Con la aprobación de ChatGPT, Claude corre la primera etapa,** una sola vez: `python correr_ronda3.py --con-datos-reales`. Necesita `datos/` de la carpeta de Kaiser. Antes de esa aprobación no se usa ningún dato real.
+4. **Después de guardada,** se rehace por otro camino con `auditorias/herramientas/rehacer_mercado.py --corrida`, se escriben los resultados y ChatGPT intenta tumbar el veredicto.
+5. Las ocho pruebas son la segunda etapa. Se programan solo si la primera dice que hacen falta.
 
 ChatGPT ya avisó qué va a mirar si se llega a las ocho pruebas: que cada nota siga con su señal al reordenar el calendario de la prueba 3, y que en la 6b todas las variantes reciban los mismos meses sorteados.
 
